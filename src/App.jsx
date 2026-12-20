@@ -5,6 +5,7 @@ import Page404 from "./pages/Page404";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import ResetPassword from "./pages/ResetPassword";
 import { ToastContainer } from "react-toastify";
 import Dashboard from "./pages/Dashboard";
 
@@ -25,6 +26,11 @@ const App = () => {
           />
           <Route exact path="/signin" element={<SignIn />} />
           <Route exact path="/signup" element={<SignUp />} />
+          <Route
+            exact
+            path="/reset-password"
+            element={<ResetPassword />}
+          />
           <Route path="*" element={<Page404 />} />
         </Routes>
         <ToastContainer theme="dark" />

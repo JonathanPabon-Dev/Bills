@@ -30,6 +30,26 @@ export const AuthProvider = ({ children }) => {
     return { success: true };
   };
 
+  const resetPassword = async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}reset-password`,
+    });
+
+    if (error) {
+      return { success: false, error };
+    }
+    return { success: true };
+  };
+
+  const updatePassword = async (password) => {
+    const { error } = await supabase.auth.updateUser({ password });
+
+    if (error) {
+      return { success: false, error };
+    }
+    return { success: true };
+  };
+
   const signUp = async (email, password) => {
     const { data, error } = await supabase.auth.signUp({ email, password });
 
@@ -50,7 +70,17 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ session, user, signIn, signOut, signUp }}>
+    <AuthContext.Provider
+      value={{
+        session,
+        user,
+        signIn,
+        signOut,
+        signUp,
+        resetPassword,
+        updatePassword,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
