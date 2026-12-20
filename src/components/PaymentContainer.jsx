@@ -229,6 +229,49 @@ const PaymentContainer = () => {
     ? Math.min(100, Math.round((summary.totalPaid / summary.totalAmount) * 100))
     : 0;
 
+  const methodBreakdown = useMemo(() => {
+    const palette = [
+      "hsl(var(--pending))",
+      "hsl(var(--paid))",
+      "hsl(var(--partial))",
+      "hsl(var(--overdue))",
+    ];
+    const entries = Object.entries(summary?.methods || {})
+      .filter(([, amount]) => Number(amount) > 0)
+      .sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((acc, [, amount]) => acc + Number(amount), 0);
+    if (!total) return [];
+    const rawPercents = entries.map(([, amount]) => (Number(amount) / total) * 100);
+    const percents = rawPercents.map(Math.floor);
+    let remainder = 100 - percents.reduce((acc, value) => acc + value, 0);
+    const byFraction = rawPercents
+      .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+      .sort((a, b) => b.fraction - a.fraction);
+    let cursor = 0;
+    while (remainder > 0) {
+      percents[byFraction[cursor % byFraction.length].index] += 1;
+      remainder -= 1;
+      cursor += 1;
+    }
+    return entries.map(([key, amount], index) => ({
+      key: key || "none",
+      label: key || t("summary.noMethod"),
+      percent: percents[index],
+      color: palette[index % palette.length],
+    }));
+  }, [summary, t]);
+
+  const methodPie = useMemo(() => {
+    let cursor = 0;
+    return methodBreakdown
+      .map((method) => {
+        const start = cursor;
+        cursor += method.percent;
+        return `${method.color} ${start}% ${cursor}%`;
+      })
+      .join(", ");
+  }, [methodBreakdown]);
+
   return (
     <div className="my-7 pb-20 md:pb-0">
       <div className="mb-4 hidden items-center justify-between gap-3 md:flex">
@@ -316,9 +359,9 @@ const PaymentContainer = () => {
               </section>
               <section
                 aria-label={t("summary.title")}
-                className="grid grid-cols-[1.1fr_1fr] grid-rows-2 gap-2.5 pt-4 md:grid-cols-3 md:grid-rows-1 md:gap-3 md:pt-0"
+                className="grid grid-cols-2 gap-2.5 pt-4 md:grid-cols-[1.35fr_0.7fr_0.7fr_1.45fr] md:gap-3 md:pt-0"
               >
-                <div className="row-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] border-paid bg-card p-4 md:row-span-1 md:h-[116px] md:rounded-[20px] md:px-[18px]">
+                <div className="col-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] border-paid bg-card p-4 md:col-span-1 md:h-[140px] md:rounded-[20px] md:px-[18px]">
                   <div>
                     <span className="inline-flex h-6 items-center rounded-full bg-paid px-2.5 text-xs font-semibold text-status-ink">
                       {t("summary.paid")}
@@ -327,25 +370,30 @@ const PaymentContainer = () => {
                       {formatMoney(summary.totalPaid)}
                     </p>
                   </div>
-                  <div className="md:flex md:items-center md:gap-3">
-                    <div
-                      role="img"
-                      aria-label={t("summary.progressAria", {
-                        percent: paidPercent,
-                      })}
-                      className="h-1.5 overflow-hidden rounded-full bg-muted md:flex-1"
-                    >
+                  <div>
+                    <span className="mb-1 block text-right text-[11px] font-medium text-muted-foreground tabular-nums">
+                      {formatMoney(summary.totalAmount)}
+                    </span>
+                    <div className="flex items-center gap-3">
                       <div
-                        className="h-full rounded-full bg-paid"
-                        style={{ width: `${paidPercent}%` }}
-                      />
+                        role="img"
+                        aria-label={t("summary.progressAria", {
+                          percent: paidPercent,
+                        })}
+                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                      >
+                        <div
+                          className="h-full rounded-full bg-paid"
+                          style={{ width: `${paidPercent}%` }}
+                        />
+                      </div>
+                      <p className="text-xs font-semibold text-muted-foreground">
+                        {t("summary.ofTotal", { percent: paidPercent })}
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs font-semibold text-muted-foreground md:mt-0">
-                      {t("summary.ofTotal", { percent: paidPercent })}
-                    </p>
                   </div>
                 </div>
-                <div className="flex flex-col rounded-3xl border-[1.5px] border-pending bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-pending bg-card p-4 md:h-[140px] md:rounded-[20px] md:px-[18px]">
                   <span className="inline-flex h-6 items-center self-start rounded-full bg-pending px-2.5 text-xs font-semibold text-status-ink">
                     {t("summary.pending")}
                   </span>
@@ -353,13 +401,54 @@ const PaymentContainer = () => {
                     {summary.pendingCount}
                   </p>
                 </div>
-                <div className="flex flex-col rounded-3xl border-[1.5px] border-overdue bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-overdue bg-card p-4 md:h-[140px] md:rounded-[20px] md:px-[18px]">
                   <span className="inline-flex h-6 items-center self-start rounded-full bg-overdue px-2.5 text-xs font-semibold text-status-ink">
                     {t("summary.overdue")}
                   </span>
                   <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
                     {summary.overdueCount}
                   </p>
+                </div>
+                <div className="col-span-2 flex flex-col rounded-3xl border-[1.5px] border-border bg-card p-4 md:col-span-1 md:h-[140px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                  <span className="inline-flex h-6 items-center self-start rounded-full bg-muted px-2.5 text-xs font-semibold text-muted-foreground">
+                    {t("summary.methods")}
+                  </span>
+                  {methodBreakdown.length > 0 ? (
+                    <div className="mt-2 flex items-center gap-3.5">
+                      <div
+                        role="img"
+                        aria-label={t("summary.methodsAria", {
+                          breakdown: methodBreakdown
+                            .map((method) => `${method.label} ${method.percent}%`)
+                            .join(", "),
+                        })}
+                        className="size-14 shrink-0 rounded-full md:size-[68px]"
+                        style={{ background: `conic-gradient(${methodPie})` }}
+                      />
+                      <ul className="flex min-w-0 flex-1 flex-col gap-1 text-[13px]">
+                        {methodBreakdown.map((method) => (
+                          <li
+                            key={method.key}
+                            className="flex items-center gap-2 text-muted-foreground"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="size-2.5 shrink-0 rounded-[3px]"
+                              style={{ background: method.color }}
+                            />
+                            <span className="truncate">{method.label}</span>
+                            <span className="ml-auto font-semibold text-foreground tabular-nums">
+                              {method.percent}%
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {t("summary.noData")}
+                    </p>
+                  )}
                 </div>
               </section>
             </>

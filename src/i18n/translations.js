@@ -59,6 +59,10 @@ export const translations = {
     "summary.progressAria": "{percent}% of the total paid",
     "summary.allPeriods": "All periods",
     "summary.customPeriod": "Filtered period",
+    "summary.methods": "Payment methods",
+    "summary.methodsAria": "Payment method share: {breakdown}",
+    "summary.noMethod": "No method",
+    "summary.noData": "No data",
 
     "quickFilter.label": "Quick filters",
     "quickFilter.overdue": "Overdue",
@@ -194,6 +198,10 @@ export const translations = {
     "summary.progressAria": "{percent}% del total pagado",
     "summary.allPeriods": "Todos los períodos",
     "summary.customPeriod": "Período filtrado",
+    "summary.methods": "Métodos de pago",
+    "summary.methodsAria": "Reparto por medio de pago: {breakdown}",
+    "summary.noMethod": "Sin método",
+    "summary.noData": "Sin datos",
 
     "quickFilter.label": "Filtros rápidos",
     "quickFilter.overdue": "Vencidas",

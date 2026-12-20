@@ -49,6 +49,7 @@ const summary = {
   count: 2,
   pendingCount: 2,
   overdueCount: 3,
+  methods: { Efectivo: 300000, Transferencia: 413000, Crédito: 80000 },
 };
 
 beforeEach(() => {
@@ -76,6 +77,23 @@ describe("PaymentContainer", () => {
     const overdue = within(bento).getByText("Vencidas").parentElement;
     expect(within(pending).getByText("2")).toBeInTheDocument();
     expect(within(overdue).getByText("3")).toBeInTheDocument();
+  });
+
+  it("muestra el totalizador del mes y la torta por medio de pago", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    expect(within(bento).getByText(money(793000))).toBeInTheDocument();
+
+    const methods = within(bento).getByText("Métodos de pago").parentElement;
+    const pie = within(methods).getByRole("img");
+    expect(pie).toHaveAccessibleName(
+      "Reparto por medio de pago: Transferencia 52%, Efectivo 38%, Crédito 10%",
+    );
+    expect(within(methods).getByText("52%")).toBeInTheDocument();
+    expect(within(methods).getByText("38%")).toBeInTheDocument();
+    expect(within(methods).getByText("10%")).toBeInTheDocument();
   });
 
   it("lista los pagos como cards y como tabla", async () => {
@@ -144,6 +162,7 @@ describe("PaymentContainer", () => {
       count: 0,
       pendingCount: 0,
       overdueCount: 0,
+      methods: {},
     });
     renderWithLanguage(<PaymentContainer />);
 
