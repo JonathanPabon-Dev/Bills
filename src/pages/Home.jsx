@@ -1,37 +1,51 @@
 import { useNavigate } from "react-router-dom";
 import OnlinePaymentsImg from "../assets/OnlinePaymentsImg";
+import { Button } from "../components/ui/button";
+import LanguageToggle from "../components/LanguageToggle";
+import { useLanguage } from "../hooks/useLanguage";
 
 const Home = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <>
-      <div className="m-auto flex size-full flex-col items-center gap-10">
-        <h1 className="text-center text-5xl font-bold uppercase">
-          Bills Payment Report
+      <div className="fixed right-4 top-4 z-10">
+        <LanguageToggle />
+      </div>
+      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center gap-6 px-4 py-10 sm:gap-10">
+        <h1 className="text-balance text-center text-3xl font-semibold tracking-tight md:text-5xl">
+          {t("home.title")}
         </h1>
-        <div className="w-[80%] max-w-[500px]">
+        <p className="max-w-sm text-balance text-center text-base text-muted-foreground">
+          {t("home.subtitle")}
+        </p>
+        <div className="w-full max-w-[320px] sm:max-w-[500px]">
           <OnlinePaymentsImg />
         </div>
-        <div className="flex gap-10">
-          <button
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-6">
+          <Button
+            variant="outline"
+            size="lg"
             type="button"
-            className="rounded-lg border-2 border-indigo-500 px-3 py-2 font-semibold hover:border-indigo-700 hover:bg-indigo-700 hover:text-slate-200"
+            className="w-full sm:w-auto"
             onClick={() => {
               navigate("signin");
             }}
           >
-            Sign In
-          </button>
-          <button
+            {t("auth.signIn")}
+          </Button>
+          <Button
+            variant="primary"
+            size="lg"
             type="button"
-            className="rounded-lg border-2 border-indigo-500 bg-indigo-500 px-3 py-2 font-semibold text-slate-200 hover:border-indigo-700 hover:bg-indigo-700"
+            className="w-full sm:w-auto"
             onClick={() => {
               navigate("signup");
             }}
           >
-            Sign Up
-          </button>
+            {t("auth.signUp")}
+          </Button>
         </div>
       </div>
     </>

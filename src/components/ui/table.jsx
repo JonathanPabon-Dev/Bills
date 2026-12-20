@@ -39,7 +39,7 @@ const TableRow = forwardRef(({ className, ...props }, ref) => (
   <tr
     ref={ref}
     className={cn(
-      "transition-colors hover:bg-gray-50 dark:hover:bg-gray-800",
+      "transition-colors hover:bg-muted/40",
       className,
     )}
     {...props}
@@ -56,7 +56,7 @@ const TableHead = forwardRef(({ className, ...props }, ref) => (
   <th
     ref={ref}
     className={cn(
-      "whitespace-nowrap h-10 px-4 text-left align-middle font-medium text-gray-500 dark:text-gray-400",
+      "whitespace-nowrap h-11 px-4 text-left align-middle text-xs font-medium text-muted-foreground",
       className,
     )}
     {...props}
@@ -73,7 +73,7 @@ const TableCell = forwardRef(({ className, ...props }, ref) => (
   <td 
     ref={ref} 
     className={cn(
-      "whitespace-nowrap p-3 align-middle",
+      "whitespace-nowrap px-4 py-3 align-middle text-sm",
       className
     )} 
     {...props} 

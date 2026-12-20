@@ -11,7 +11,7 @@ import Dashboard from "./pages/Dashboard";
 const App = () => {
   return (
     <AuthProvider>
-      <div className="flex min-h-screen w-full flex-col bg-slate-200 text-slate-800 dark:bg-slate-900 dark:text-slate-200">
+      <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
         <Routes>
           <Route exact path="/" element={<Home />} />
           <Route

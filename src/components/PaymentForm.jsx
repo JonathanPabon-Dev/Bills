@@ -1,8 +1,21 @@
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { billNameList, methodsList } from "../utils/utils";
+import { Button } from "./ui/button";
+import { useLanguage } from "../hooks/useLanguage";
 
-const PaymentForm = ({ paymentData, onSubmit, onCancel }) => {
+const fieldClass =
+  "mt-1 w-full rounded-md border border-input bg-field px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+const PaymentForm = ({
+  paymentData,
+  onSubmit,
+  onCancel,
+  submitting = false,
+  error = "",
+}) => {
+  const { t, locale } = useLanguage();
+
   const initialData = {
     billName: "",
     paymentDeadline: "",
@@ -43,16 +56,16 @@ const PaymentForm = ({ paymentData, onSubmit, onCancel }) => {
   return (
     <>
       <form onSubmit={handleSubmit} className="my-4 flex flex-col gap-3">
-        <label>
-          Bill Name
+        <label className="block text-sm font-medium">
+          {t("config.billName")}
           <select
             name="billName"
             value={payment.billName}
             onChange={handleChange}
-            className="mt-1 w-full rounded-md bg-slate-600 p-2"
+            className={fieldClass}
             required
           >
-            <option value="">Select an option</option>
+            <option value="">{t("config.selectOption")}</option>
             {billNameList.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.name}
@@ -62,33 +75,33 @@ const PaymentForm = ({ paymentData, onSubmit, onCancel }) => {
         </label>
 
         {payment.billName === "Otro" && (
-          <label>
-            Description
+          <label className="block text-sm font-medium">
+            {t("config.description")}
             <input
               type="text"
               name="description"
               value={payment.description}
               onChange={handleChange}
-              className="mt-1 w-full rounded-md bg-slate-600 p-2"
+              className={fieldClass}
               required={payment.billName === "Otro"}
             />
           </label>
         )}
 
-        <label>
-          Payment Deadline
+        <label className="block text-sm font-medium">
+          {t("config.paymentDeadline")}
           <input
             type="date"
             name="paymentDeadline"
             value={payment.paymentDeadline}
             onChange={handleChange}
-            className="mt-1 w-full rounded-md bg-slate-600 p-2"
+            className={fieldClass}
             required
           />
         </label>
 
-        <label>
-          Amount
+        <label className="block text-sm font-medium">
+          {t("config.amount")}
           <input
             type="number"
             name="amount"
@@ -96,28 +109,28 @@ const PaymentForm = ({ paymentData, onSubmit, onCancel }) => {
             min={0}
             value={payment.amount || ""}
             onChange={handleChange}
-            className="mt-1 w-full rounded-md bg-slate-600 p-2"
+            className={fieldClass}
             required
           />
         </label>
 
-        <label>
-          Payment Date
+        <label className="block text-sm font-medium">
+          {t("config.paymentDate")}
           <input
             type="datetime-local"
             name="paymentDate"
             value={
               payment.paymentDate
-                ? payment.paymentDate.toLocaleString("es-CO")
+                ? payment.paymentDate.toLocaleString(locale)
                 : ""
             }
             onChange={handleChange}
-            className="mt-1 w-full rounded-md bg-slate-600 p-2"
+            className={fieldClass}
           />
         </label>
 
-        <label>
-          Total Paid
+        <label className="block text-sm font-medium">
+          {t("config.totalPaid")}
           <input
             type="number"
             name="totalPaid"
@@ -125,19 +138,19 @@ const PaymentForm = ({ paymentData, onSubmit, onCancel }) => {
             step={0.01}
             value={payment.totalPaid || ""}
             onChange={handleChange}
-            className="mt-1 w-full rounded-md bg-slate-600 p-2"
+            className={fieldClass}
           />
         </label>
 
-        <label>
-          Payment Method
+        <label className="block text-sm font-medium">
+          {t("config.paymentMethod")}
           <select
             name="paymentMethod"
             value={payment.paymentMethod || ""}
             onChange={handleChange}
-            className="mt-1 w-full rounded-md bg-slate-600 p-2"
+            className={fieldClass}
           >
-            <option value="">Select an option</option>
+            <option value="">{t("config.selectOption")}</option>
             {methodsList.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.name}
@@ -146,20 +159,22 @@ const PaymentForm = ({ paymentData, onSubmit, onCancel }) => {
           </select>
         </label>
 
+        {error && (
+          <p role="alert" className="text-sm text-red-500">
+            {error}
+          </p>
+        )}
         <div className="mt-3 flex justify-end gap-3">
-          <button
-            type="button"
-            className="w-fit rounded-md bg-slate-700 px-5 py-2 hover:bg-slate-800"
-            onClick={handleCancel}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="w-fit rounded-md bg-blue-700 px-5 py-2 hover:bg-blue-800"
-          >
-            {paymentData ? "Save Changes" : "Send"}
-          </button>
+          <Button variant="muted" type="button" onClick={handleCancel}>
+            {t("form.cancel")}
+          </Button>
+          <Button variant="primary" type="submit" disabled={submitting}>
+            {submitting
+              ? t("form.sending")
+              : paymentData
+                ? t("form.saveChanges")
+                : t("form.send")}
+          </Button>
         </div>
       </form>
     </>
@@ -170,6 +185,8 @@ PaymentForm.propTypes = {
   paymentData: PropTypes.object,
   onSubmit: PropTypes.func,
   onCancel: PropTypes.func,
+  submitting: PropTypes.bool,
+  error: PropTypes.string,
 };
 
 export default PaymentForm;

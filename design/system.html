@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bills · sistema de diseño</title>
+    <style>
+      :root {
+        --background: 220 20% 97%;
+        --foreground: 222 47% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 11%;
+        --muted: 220 14% 93%;
+        --muted-foreground: 220 9% 42%;
+        --border: 220 13% 88%;
+        --input: 220 13% 85%;
+        --field: 0 0% 100%;
+        --ring: 222 65% 45%;
+        --primary: 222 65% 45%;
+        --primary-foreground: 0 0% 100%;
+        --success: 152 55% 32%;
+        --success-foreground: 0 0% 100%;
+        --danger: 0 65% 47%;
+        --danger-foreground: 0 0% 100%;
+      }
+      .dark {
+        --background: 222 47% 11%;
+        --foreground: 210 40% 96%;
+        --card: 222 38% 15%;
+        --card-foreground: 210 40% 96%;
+        --muted: 220 25% 20%;
+        --muted-foreground: 218 16% 68%;
+        --border: 219 22% 24%;
+        --input: 219 22% 28%;
+        --field: 222 34% 18%;
+        --ring: 219 90% 70%;
+        --primary: 219 90% 70%;
+        --primary-foreground: 222 47% 11%;
+        --success: 152 50% 45%;
+        --success-foreground: 152 60% 8%;
+        --danger: 0 70% 62%;
+        --danger-foreground: 0 60% 8%;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: hsl(var(--background));
+        color: hsl(var(--foreground));
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+      main { max-width: 1280px; margin: 0 auto; padding: 40px 32px 72px; }
+      header { border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
+      header div { max-width: 1280px; margin: 0 auto; padding: 20px 32px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+      h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+      .meta { color: hsl(var(--muted-foreground)); font-size: 13px; }
+      section { margin-top: 40px; }
+      h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      h3 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: hsl(var(--muted-foreground)); }
+      .grid { display: grid; gap: 24px; }
+      .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .swatch { border: 1px solid hsl(var(--border)); border-radius: 12px; overflow: hidden; background: hsl(var(--card)); }
+      .swatch .chip { height: 72px; }
+      .swatch .info { padding: 10px 12px; font-size: 12px; color: hsl(var(--muted-foreground)); }
+      .swatch .info b { display: block; font-size: 12px; font-weight: 600; color: hsl(var(--foreground)); }
+      .surface { border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 20px; }
+      .surface.dark { background: hsl(222 47% 11%); color: hsl(210 40% 96%); border-color: hsl(219 22% 24%); }
+      .surface.dark .meta { color: hsl(218 16% 68%); }
+      .type-row { display: flex; align-items: baseline; gap: 24px; padding: 10px 0; border-bottom: 1px solid hsl(var(--border)); }
+      .type-row:last-child { border-bottom: 0; }
+      .type-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: hsl(var(--muted-foreground)); width: 150px; flex: none; }
+      .rows { display: flex; flex-direction: column; gap: 8px; }
+      .space-row { display: flex; align-items: center; gap: 16px; }
+      .space-row span { width: 90px; flex: none; font-size: 12px; color: hsl(var(--muted-foreground)); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .bar { height: 12px; border-radius: 3px; background: hsl(var(--primary)); }
+      .radius-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      .radius-box { border: 1px solid hsl(var(--border)); background: hsl(var(--muted)); padding: 16px; font-size: 12px; color: hsl(var(--muted-foreground)); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+      .btn:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+      .btn-md { height: 40px; padding: 0 16px; }
+      .btn-sm { height: 36px; padding: 0 12px; }
+      .btn-icon { width: 40px; height: 40px; padding: 0; font-size: 14px; }
+      .v-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+      .v-success { background: hsl(var(--success)); color: hsl(var(--success-foreground)); }
+      .v-danger { background: hsl(var(--danger)); color: hsl(var(--danger-foreground)); }
+      .v-outline { background: hsl(var(--field)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
+      .v-ghost { background: transparent; color: hsl(var(--foreground)); }
+      .v-muted { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+      .v-link { background: transparent; color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 4px; }
+      .field { margin-top: 4px; width: 100%; height: 40px; border-radius: 6px; border: 1px solid hsl(var(--input)); background: hsl(var(--field)); color: hsl(var(--foreground)); padding: 0 12px; font: inherit; }
+      .field:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 0; }
+      .label { display: block; font-size: 14px; font-weight: 500; }
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+      .chip { display: inline-flex; min-height: 36px; align-items: center; border-radius: 6px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 0 12px; font-size: 14px; font-weight: 500; }
+      .chip.active { border-color: hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+      .pill { display: inline-block; border-radius: 9999px; padding: 4px 10px; font-size: 12px; font-weight: 500; }
+      .pill-paid { background: hsl(var(--success) / 0.12); color: hsl(var(--success)); }
+      .pill-pending { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+      .pill-partial { background: hsl(var(--primary) / 0.12); color: hsl(var(--primary)); }
+      .pill-overdue { background: hsl(var(--danger) / 0.12); color: hsl(var(--danger)); }
+      .card { border: 1px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 12px; padding: 16px; }
+      .card-title { font-size: 16px; font-weight: 600; }
+      .card-amount { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 12px 0 4px; }
+      .card-meta { color: hsl(var(--muted-foreground)); font-size: 14px; display: flex; justify-content: space-between; }
+      .paid-panel { display: flex; justify-content: space-between; border-radius: 6px; background: hsl(var(--muted)); padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th { height: 44px; padding: 0 16px; text-align: left; font-size: 12px; font-weight: 500; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
+      td { padding: 12px 16px; border-bottom: 1px solid hsl(var(--border)); }
+      tbody tr:last-child td { border-bottom: 0; }
+      tbody tr:hover { background: hsl(var(--muted) / 0.4); }
+      .num { text-align: right; font-variant-numeric: tabular-nums; }
+      tfoot { border-top: 1px solid hsl(var(--border)); background: hsl(var(--muted) / 0.3); font-weight: 600; }
+      .dialog { max-width: 400px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 20px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+      .dialog h4 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .col { display: flex; flex-direction: column; gap: 8px; }
+      .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Bills · sistema de diseño</h1>
+        <span class="meta">Sincronizado desde src/index.css · tailwind.config.js · componentes</span>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>Color · tema claro</h2>
+        <div class="swatches">
+          <div class="swatch"><div class="chip" style="background: hsl(220 20% 97%)"></div><div class="info"><b>background</b>220 20% 97%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(222 47% 11%)"></div><div class="info"><b>foreground</b>222 47% 11%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(0 0% 100%)"></div><div class="info"><b>card</b>0 0% 100%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(220 14% 93%)"></div><div class="info"><b>muted</b>220 14% 93%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(220 9% 42%)"></div><div class="info"><b>muted-foreground</b>220 9% 42%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(220 13% 88%)"></div><div class="info"><b>border</b>220 13% 88%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(220 13% 85%)"></div><div class="info"><b>input</b>220 13% 85%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(222 65% 45%)"></div><div class="info"><b>primary / ring</b>222 65% 45%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(152 55% 32%)"></div><div class="info"><b>success</b>152 55% 32%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(0 65% 47%)"></div><div class="info"><b>danger</b>0 65% 47%</div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Color · tema oscuro</h2>
+        <div class="swatches">
+          <div class="swatch"><div class="chip" style="background: hsl(222 47% 11%)"></div><div class="info"><b>background</b>222 47% 11%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(222 38% 15%)"></div><div class="info"><b>card</b>222 38% 15%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(220 25% 20%)"></div><div class="info"><b>muted</b>220 25% 20%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(218 16% 68%)"></div><div class="info"><b>muted-foreground</b>218 16% 68%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(219 22% 24%)"></div><div class="info"><b>border</b>219 22% 24%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(219 22% 28%)"></div><div class="info"><b>input</b>219 22% 28%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(222 34% 18%)"></div><div class="info"><b>field</b>222 34% 18%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(219 90% 70%)"></div><div class="info"><b>primary / ring</b>219 90% 70%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(152 50% 45%)"></div><div class="info"><b>success</b>152 50% 45%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(0 70% 62%)"></div><div class="info"><b>danger</b>0 70% 62%</div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tipografía · Inter (stack del sistema)</h2>
+        <div class="surface">
+          <div class="type-row"><code>text-xs · 12</code><span style="font-size: 12px">Encabezado de tabla, etiquetas, contadores</span></div>
+          <div class="type-row"><code>text-sm · 14</code><span style="font-size: 14px">Metadatos, etiquetas de formulario, menús, botones</span></div>
+          <div class="type-row"><code>text-base · 16</code><span style="font-size: 16px; font-weight: 600">Título de la factura</span></div>
+          <div class="type-row"><code>text-lg · 18</code><span style="font-size: 18px">Glifo de tema ☾</span></div>
+          <div class="type-row"><code>text-xl · 20</code><span style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Pagos</span></div>
+          <div class="type-row"><code>text-3xl · 30</code><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">$240.000</span></div>
+          <div class="type-row"><code>text-5xl · 48</code><span style="font-size: 48px; font-weight: 600; letter-spacing: -0.02em">Bills Payment Report</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Espaciado · base 4px</h2>
+        <div class="surface rows">
+          <div class="space-row"><span>4 (gap-1)</span><div class="bar" style="width: 4px"></div></div>
+          <div class="space-row"><span>8 (gap-2)</span><div class="bar" style="width: 8px"></div></div>
+          <div class="space-row"><span>12 (gap-3)</span><div class="bar" style="width: 12px"></div></div>
+          <div class="space-row"><span>16 (p-4)</span><div class="bar" style="width: 16px"></div></div>
+          <div class="space-row"><span>20 (p-5)</span><div class="bar" style="width: 20px"></div></div>
+          <div class="space-row"><span>24 (gap-6)</span><div class="bar" style="width: 24px"></div></div>
+          <div class="space-row"><span>32 (p-8)</span><div class="bar" style="width: 32px"></div></div>
+          <div class="space-row"><span>40 (p-10)</span><div class="bar" style="width: 40px"></div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Radio y sombra</h2>
+        <div class="radius-row">
+          <div class="radius-box" style="border-radius: 6px">rounded-md · 6 · controles</div>
+          <div class="radius-box" style="border-radius: 12px">rounded-xl · 12 · superficies</div>
+          <div class="radius-box" style="border-radius: 9999px">rounded-full · 9999 · estado</div>
+          <div class="radius-box" style="border-radius: 12px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)">shadow-lg · solo overlays</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Botones</h2>
+        <div class="surface">
+          <div class="row" style="gap: 12px">
+            <button class="btn btn-md v-primary" type="button">Primary</button>
+            <button class="btn btn-md v-success" type="button">Success</button>
+            <button class="btn btn-md v-danger" type="button">Danger</button>
+            <button class="btn btn-md v-outline" type="button">Outline</button>
+            <button class="btn btn-md v-ghost" type="button">Ghost</button>
+            <button class="btn btn-md v-muted" type="button">Muted</button>
+            <a class="btn btn-md v-link" href="#botones">Link</a>
+            <button class="btn btn-icon v-outline" type="button" aria-label="Icono 40">＋</button>
+            <button class="btn btn-sm v-primary" type="button">sm · 36</button>
+            <button class="btn btn-md v-primary" type="button" disabled style="opacity: 0.5">Disabled</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Campos, chips y estados</h2>
+        <div class="duo">
+          <div class="surface col">
+            <label class="label" for="sys-name">Bill Name<select id="sys-name" class="field"><option>Select an option</option><option>Agua</option></select></label>
+            <label class="label" for="sys-amount">Amount<input id="sys-amount" class="field" type="number" value="240000" /></label>
+            <span class="meta">Foco visible: anillo 2px <code>--ring</code> con offset 2px.</span>
+          </div>
+          <div class="surface col">
+            <div class="chips">
+              <button class="chip" type="button">Overdue</button>
+              <button class="chip" type="button">Today</button>
+              <button class="chip active" type="button" aria-pressed="true">This month</button>
+              <button class="chip" type="button">Next 30 days</button>
+            </div>
+            <div class="chips" style="margin-top: 8px">
+              <span class="pill pill-paid">Paid</span>
+              <span class="pill pill-partial">Partial</span>
+              <span class="pill pill-overdue">Overdue</span>
+              <span class="pill pill-pending">Pending</span>
+            </div>
+            <span class="meta">El estado nunca es solo color: siempre lleva etiqueta.</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Card de pago (móvil) y tabla (escritorio)</h2>
+        <div class="duo">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start">
+              <div>
+                <div class="card-title">Agua</div>
+                <span class="pill pill-paid" style="margin-top: 8px">Paid</span>
+              </div>
+              <button class="btn btn-md v-ghost" type="button" aria-label="Actions" style="color: hsl(var(--muted-foreground) / 0.6); width: 40px; height: 40px">⋮</button>
+            </div>
+            <div class="card-amount">$240.000</div>
+            <div class="card-meta"><span>📅 09/01/2027</span><span>💵 07/01/2027</span></div>
+            <div class="paid-panel"><span class="meta">Valor pagado</span><b style="font-variant-numeric: tabular-nums">$240.000</b></div>
+          </div>
+          <div class="card" style="padding: 0">
+            <table>
+              <thead>
+                <tr><th>Factura</th><th>Vencimiento</th><th class="num">Monto</th><th>Estado</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>Agua</b></td><td>09/01/2027</td><td class="num">$240.000</td><td><span class="pill pill-paid">Paid</span></td><td class="num"><button class="btn btn-sm v-outline" type="button">Editar</button></td></tr>
+                <tr><td><b>Luz</b></td><td>04/01/2027</td><td class="num">$184.500</td><td><span class="pill pill-overdue">Overdue</span></td><td class="num"><button class="btn btn-sm v-outline" type="button">Editar</button></td></tr>
+                <tr><td><b>Gas</b></td><td>28/12/2026</td><td class="num">$85.000</td><td><span class="pill pill-pending">Pending</span></td><td class="num"><button class="btn btn-sm v-outline" type="button">Editar</button></td></tr>
+              </tbody>
+              <tfoot><tr><td colspan="2">Total</td><td class="num">$509.500</td><td colspan="2"></td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Overlay · diálogo y menú</h2>
+        <div class="duo">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sys-dialog-title">
+            <h4 id="sys-dialog-title">Filters</h4>
+            <div class="col">
+              <label class="label" for="sys-f1">Bill Name<select id="sys-f1" class="field"><option>Select an option</option></select></label>
+              <label class="label" for="sys-f2">Deadline Since<input id="sys-f2" class="field" type="date" /></label>
+            </div>
+            <div class="row" style="justify-content: flex-end; margin-top: 16px">
+              <button class="btn btn-md v-outline" type="button">Close</button>
+            </div>
+            <p class="meta" style="margin: 12px 0 0">Foco inicial en el primer campo, Tab atrapado, Escape y backdrop cierran, el foco vuelve al disparador.</p>
+          </div>
+          <div class="surface" style="padding: 0; max-width: 192px; overflow: hidden">
+            <div role="menu" aria-label="Actions">
+              <p class="meta" style="padding: 10px 12px; margin: 0; border-bottom: 1px solid hsl(var(--border))">prueba@prueba.com</p>
+              <button class="btn v-ghost" type="button" role="menuitem" style="display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 0">Switch to dark theme</button>
+              <button class="btn v-ghost" type="button" role="menuitem" style="display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 0">Español</button>
+              <div style="border-top: 1px solid hsl(var(--border))"></div>
+              <button class="btn v-ghost" type="button" role="menuitem" style="display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 0; color: hsl(var(--danger)); font-weight: 500">Cerrar sesión</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Movimiento</h2>
+        <div class="surface">
+          <p style="margin: 0 0 8px"><b>transition-colors</b> en botones, chips y filas · <b>grid-template-rows + opacity</b> 200ms ease-out en el acordeón de la card · <b>rotate 200ms</b> en el chevron · <b>animate-pulse</b> en el skeleton.</p>
+          <p class="meta" style="margin: 0">Con <code>prefers-reduced-motion: reduce</code> todas las animaciones y transiciones bajan a 0.01ms.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

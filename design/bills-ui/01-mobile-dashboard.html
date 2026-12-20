@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bills · móvil · dashboard</title>
+    <style>
+      :root {
+        /* sistema actual (dark) */
+        --background: 222 47% 11%;
+        --card: 222 38% 15%;
+        --muted: 220 25% 20%;
+        --muted-foreground: 218 16% 68%;
+        --border: 219 22% 24%;
+        --foreground: 210 40% 96%;
+        --ring: 219 90% 70%;
+        /* propuesta: superficies de estado */
+        --status-ink: 222 47% 11%;
+        --paid: 79 75% 78%;
+        --pending: 194 72% 80%;
+        --partial: 268 55% 86%;
+        --overdue: 5 85% 84%;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: hsl(var(--background));
+        color: hsl(var(--foreground));
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+      :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 6px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+      /* top bar */
+      .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+      .brand { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      .brand svg { color: hsl(var(--paid)); }
+      .icon-btn {
+        width: 40px; height: 40px; border: 0; border-radius: 9999px; background: transparent;
+        color: hsl(var(--muted-foreground)); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .icon-btn:hover { background: hsl(var(--muted)); }
+
+      /* hero */
+      .hero { text-align: center; padding: 12px 16px 0; }
+      .hero .kicker { margin: 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
+      .hero h1 {
+        margin: 4px 0 2px; font-size: 40px; line-height: 1.1; font-weight: 600;
+        letter-spacing: -0.025em; font-variant-numeric: tabular-nums;
+      }
+      .hero .sub { margin: 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
+
+      /* bento */
+      .bento { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; padding: 18px 16px 0; height: 194px; }
+      .tile { border-radius: 24px; padding: 14px 16px; color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1.5px solid hsl(var(--border)); display: flex; flex-direction: column; min-width: 0; }
+      .tile-big { grid-row: span 2; justify-content: space-between; }
+      .tile .label { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: hsl(var(--status-ink)); background: hsl(var(--paid)); }
+      .tile .value { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .tile .count { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .tile-paid { border-color: hsl(var(--paid)); }
+      .tile-pending { border-color: hsl(var(--pending)); }
+      .tile-pending .label { background: hsl(var(--pending)); }
+      .tile-overdue { border-color: hsl(var(--overdue)); }
+      .tile-overdue .label { background: hsl(var(--overdue)); }
+      .progress { height: 6px; border-radius: 9999px; background: hsl(var(--muted)); overflow: hidden; }
+      .progress i { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--paid)); }
+      .progress-note { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: hsl(var(--muted-foreground)); }
+
+      /* chips */
+      .chips { display: flex; gap: 8px; padding: 18px 16px 0; overflow: hidden; }
+      .chip {
+        flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 16px;
+        border: 0; border-radius: 9999px; background: hsl(var(--card)); color: hsl(var(--muted-foreground));
+        font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+      }
+      .chip[aria-pressed="true"] { background: hsl(var(--paid)); color: hsl(var(--status-ink)); font-weight: 600; }
+
+      /* list */
+      .list { padding: 0 16px 96px; }
+      .list-head { display: flex; align-items: baseline; justify-content: space-between; padding: 18px 2px 4px; }
+      .list-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      .list-head span { font-size: 13px; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
+      .cards { display: flex; flex-direction: column; gap: 18px; padding-top: 12px; }
+
+      .bill {
+        position: relative; border-radius: 24px; padding: 16px;
+        color: hsl(var(--foreground)); background: hsl(var(--card));
+        border: 1.5px solid hsl(var(--paid));
+      }
+      .bill.pending { border-color: hsl(var(--pending)); }
+      .bill.partial { border-color: hsl(var(--partial)); }
+      .bill.overdue { border-color: hsl(var(--overdue)); }
+      .bill .tag {
+        position: absolute; top: -13px; left: 16px;
+        display: inline-flex; align-items: center; height: 24px; padding: 0 10px;
+        border-radius: 9999px; font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+        background: hsl(var(--paid)); color: hsl(var(--status-ink));
+      }
+      .bill.pending .tag { background: hsl(var(--pending)); }
+      .bill.partial .tag { background: hsl(var(--partial)); }
+      .bill.overdue .tag { background: hsl(var(--overdue)); }
+      .bill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .bill-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      .bill .dots {
+        width: 32px; height: 32px; margin: -6px -6px 0 0; border: 0; border-radius: 9999px;
+        background: transparent; color: hsl(var(--muted-foreground) / 0.7); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .bill-amount { margin: 2px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .bill-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 500; color: hsl(var(--muted-foreground)); }
+      .bill-meta span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+      .bill-chevron { display: flex; justify-content: center; margin-top: 6px; color: hsl(var(--muted-foreground) / 0.7); }
+      .bill.partial .progress i { background: hsl(var(--partial)); }
+
+      /* fab */
+      .fab {
+        position: fixed; right: 20px; bottom: 24px; width: 58px; height: 58px; border: 0; border-radius: 9999px;
+        background: hsl(var(--paid)); color: hsl(var(--status-ink));
+        display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></svg>
+        <span>Bills</span>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Acciones" aria-haspopup="menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="month-total">
+        <p class="kicker">Enero 2027</p>
+        <h1 id="month-total"><span class="sr-only">Falta pagar </span>$1.395.500</h1>
+        <p class="sub">Falta pagar · 6 facturas</p>
+      </section>
+
+      <section class="bento" aria-label="Resumen del mes">
+        <div class="tile tile-big tile-paid" style="grid-row: span 2">
+          <div>
+            <div class="label">Pagado</div>
+            <div class="value">$476.000</div>
+          </div>
+          <div>
+            <div class="progress" role="img" aria-label="25% del total pagado"><i style="width: 25%"></i></div>
+            <p class="progress-note">25% del total</p>
+          </div>
+        </div>
+        <div class="tile tile-pending" style="grid-column: 2; grid-row: 1">
+          <div class="label">Pendientes</div>
+          <div class="count">2</div>
+        </div>
+        <div class="tile tile-overdue" style="grid-column: 2; grid-row: 2">
+          <div class="label">Vencidas</div>
+          <div class="count">1</div>
+        </div>
+      </section>
+
+      <nav class="chips" aria-label="Filtros rápidos">
+        <button class="chip" type="button" aria-pressed="false">Vencidas</button>
+        <button class="chip" type="button" aria-pressed="false">Hoy</button>
+        <button class="chip" type="button" aria-pressed="true">Este mes</button>
+        <button class="chip" type="button" aria-pressed="false">Próximos 30 días</button>
+        <button class="chip" type="button" aria-pressed="false">Todas</button>
+      </nav>
+
+      <section class="list" aria-labelledby="bills-heading">
+        <div class="list-head">
+          <h2 id="bills-heading">Facturas</h2>
+          <span>6</span>
+        </div>
+        <div class="cards">
+          <article class="bill paid">
+            <span class="tag">Pagado</span>
+            <div class="bill-head">
+              <span class="bill-name">Agua</span>
+              <button class="dots" type="button" aria-label="Acciones de Agua" aria-haspopup="menu" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
+              </button>
+            </div>
+            <p class="bill-amount">$240.000</p>
+            <p class="bill-meta">
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>09/01/2027</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg>07/01/2027</span>
+            </p>
+            <span class="bill-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
+          </article>
+
+          <article class="bill overdue">
+            <span class="tag">Vencido</span>
+            <div class="bill-head">
+              <span class="bill-name">Arriendo</span>
+              <button class="dots" type="button" aria-label="Acciones de Arriendo" aria-haspopup="menu" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
+              </button>
+            </div>
+            <p class="bill-amount">$980.000</p>
+            <p class="bill-meta">
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>05/01/2027</span>
+            </p>
+            <span class="bill-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
+          </article>
+
+          <article class="bill partial">
+            <span class="tag">Parcial</span>
+            <div class="bill-head">
+              <span class="bill-name">TcDavivienda</span>
+              <button class="dots" type="button" aria-label="Acciones de TcDavivienda" aria-haspopup="menu" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
+              </button>
+            </div>
+            <p class="bill-amount">$320.000</p>
+            <p class="bill-meta">
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>15/01/2027</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg>$162.200</span>
+            </p>
+            <div class="progress" style="margin-top: 10px" role="img" aria-label="51% pagado"><i style="width: 51%"></i></div>
+            <span class="bill-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
+          </article>
+
+          <article class="bill pending">
+            <span class="tag">Pendiente</span>
+            <div class="bill-head">
+              <span class="bill-name">Movistar</span>
+              <button class="dots" type="button" aria-label="Acciones de Movistar" aria-haspopup="menu" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
+              </button>
+            </div>
+            <p class="bill-amount">$62.000</p>
+            <p class="bill-meta">
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>20/01/2027</span>
+            </p>
+            <span class="bill-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab" type="button" aria-label="Agregar pago">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    </button>
+  </body>
+</html>
