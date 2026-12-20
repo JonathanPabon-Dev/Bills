@@ -18,6 +18,8 @@ import {
   currentMonthKey,
   formatMoney,
   initialFilters,
+  localDateTime,
+  methodsList,
   monthKeyFromFilters,
   monthRange,
   quickFilters,
@@ -126,6 +128,8 @@ const PaymentContainer = () => {
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [markingIds, setMarkingIds] = useState([]);
+  const markingRef = useRef(new Set());
 
   const quickFilterPresets = useMemo(
     () => quickFilters.map((filter) => ({ ...filter, value: filter.get() })),
@@ -202,6 +206,49 @@ const PaymentContainer = () => {
           });
       }
     });
+  };
+
+  const handleMarkPaid = async (payment) => {
+    if (markingRef.current.has(payment.id)) return;
+    markingRef.current.add(payment.id);
+    setMarkingIds([...markingRef.current]);
+    try {
+      let paymentMethod = payment.paymentMethod;
+      if (!paymentMethod) {
+        const styles = getComputedStyle(document.documentElement);
+        const result = await Swal.fire({
+          text: t("confirm.markPaidTitle"),
+          input: "select",
+          inputOptions: Object.fromEntries(
+            methodsList.map((method) => [method.value, method.name]),
+          ),
+          showCancelButton: true,
+          confirmButtonColor: `hsl(${styles.getPropertyValue("--success")})`,
+          cancelButtonColor: `hsl(${styles.getPropertyValue("--danger")})`,
+          confirmButtonText: t("confirm.markPaidConfirm"),
+          cancelButtonText: t("confirm.cancel"),
+        });
+        if (!result.isConfirmed || !result.value) return;
+        paymentMethod = result.value;
+      }
+      const response = await PaymentService.updatePayment({
+        ...payment,
+        paymentMethod,
+        totalPaid: payment.amount,
+        paymentDate: localDateTime(),
+      });
+      if (!response || response.status !== 204) {
+        throw new Error(t("toast.updateError"));
+      }
+      toast.success(t("toast.paid"));
+      loadData(pagination.page);
+    } catch (error) {
+      console.error("Error marking payment as paid:", error);
+      toast.error(t("toast.updateError"));
+    } finally {
+      markingRef.current.delete(payment.id);
+      setMarkingIds([...markingRef.current]);
+    }
   };
 
   const handleClearFilters = () => {
@@ -675,6 +722,8 @@ const PaymentContainer = () => {
               payments={storedPayments}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              onMarkPaid={handleMarkPaid}
+              markingIds={markingIds}
               pagination={pagination}
               onPageChange={handlePageChange}
               pageSize={pagination.pageSize}

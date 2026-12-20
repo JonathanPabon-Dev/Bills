@@ -99,6 +99,7 @@ export const translations = {
     "list.statusPending": "Pending",
     "list.editPayment": "Edit payment",
     "list.deletePayment": "Delete payment",
+    "list.markPaid": "Mark as paid",
     "list.noResults": "No results.",
     "list.showing": "Showing {from} to {to} of {total} entries",
     "list.pageOf": "Page {page} of {totalPages}",
@@ -119,6 +120,8 @@ export const translations = {
     "toast.updated": "Record updated successfully",
     "toast.deleted": "Record deleted successfully",
     "toast.deleteError": "Error deleting record",
+    "toast.paid": "Bill marked as paid",
+    "toast.updateError": "Error updating record",
     "toast.loadError": "Error loading payments",
 
     "errors.create": "Could not create the record",
@@ -128,6 +131,8 @@ export const translations = {
     "confirm.deleteTitle": "Confirm delete record?",
     "confirm.delete": "Delete",
     "confirm.cancel": "Cancel",
+    "confirm.markPaidTitle": "Choose the payment method",
+    "confirm.markPaidConfirm": "Mark as paid",
 
     "notFound.title": "Page not found",
     "notFound.backPrefix": "Back to ",
@@ -240,6 +245,7 @@ export const translations = {
     "list.statusPending": "Pendiente",
     "list.editPayment": "Editar pago",
     "list.deletePayment": "Eliminar pago",
+    "list.markPaid": "Marcar como pagado",
     "list.noResults": "Sin resultados.",
     "list.showing": "Mostrando {from} a {to} de {total} registros",
     "list.pageOf": "Página {page} de {totalPages}",
@@ -260,6 +266,8 @@ export const translations = {
     "toast.updated": "Registro actualizado",
     "toast.deleted": "Registro eliminado",
     "toast.deleteError": "Error al eliminar el registro",
+    "toast.paid": "Factura marcada como pagada",
+    "toast.updateError": "Error al actualizar el registro",
     "toast.loadError": "Error al cargar los pagos",
 
     "errors.create": "No se pudo crear el registro",
@@ -269,6 +277,8 @@ export const translations = {
     "confirm.deleteTitle": "¿Eliminar el registro?",
     "confirm.delete": "Eliminar",
     "confirm.cancel": "Cancelar",
+    "confirm.markPaidTitle": "Elige el medio de pago",
+    "confirm.markPaidConfirm": "Marcar como pagado",
 
     "notFound.title": "Página no encontrada",
     "notFound.backPrefix": "Volver al ",
