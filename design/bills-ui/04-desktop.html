@@ -67,7 +67,7 @@
       .bento { display: grid; grid-template-columns: 1.35fr 0.7fr 0.7fr 1.45fr; gap: 12px; margin-bottom: 18px; }
       .tile { border-radius: 20px; padding: 12px 18px 14px; color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1.5px solid hsl(var(--border)); display: flex; flex-direction: column; justify-content: space-between; height: 140px; }
       .tile .label.neutral { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
-      .totalizer { display: block; text-align: right; margin-bottom: 4px; font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
+      .totalizer { font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .pie-row { display: flex; align-items: center; gap: 14px; }
       .pie { flex: none; width: 68px; height: 68px; border-radius: 50%; background: conic-gradient(hsl(var(--paid)) 0 21%, hsl(var(--pending)) 21% 83%, hsl(var(--partial)) 83% 100%); }
       .legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 0; }
@@ -82,7 +82,15 @@
       .tile-pending .label { background: hsl(var(--pending)); }
       .tile-overdue { border-color: hsl(var(--overdue)); }
       .tile-overdue .label { background: hsl(var(--overdue)); }
-      .progress { height: 6px; border-radius: 9999px; background: hsl(var(--muted)); overflow: hidden; }
+      .progress { position: relative; height: 6px; border-radius: 9999px; background: hsl(var(--muted)); }
+      .tip {
+        position: absolute; left: 0; bottom: calc(100% + 10px); transform: translateX(-50%);
+        padding: 4px 8px; border-radius: 8px; background: hsl(var(--foreground)); color: hsl(var(--background));
+        font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; pointer-events: none;
+        opacity: 0; transition: opacity 0.15s ease;
+      }
+      .tip::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: hsl(var(--foreground)); }
+      .progress:hover .tip, .progress:focus-visible .tip { opacity: 1; }
       .progress i { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--paid)); }
       .tile-paid .foot { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; color: hsl(var(--muted-foreground)); }
       .tile-paid .progress { flex: 1; }
@@ -148,9 +156,12 @@
       <section class="bento" aria-label="Resumen del mes">
         <div class="tile tile-paid">
           <div><div class="label">Pagado</div><div class="value" style="margin-top: 4px">$476.000</div></div>
-          <div>
+          <div class="foot">
+            <div class="progress" role="img" tabindex="0" aria-label="25% del total pagado">
+              <i style="width: 25%"></i>
+              <span class="tip" style="left: 25%">25% del total</span>
+            </div>
             <span class="totalizer">$1.871.500</span>
-            <div class="foot"><div class="progress" role="img" aria-label="25% del total pagado"><i style="width: 25%"></i></div><span class="progress-note">25% del total</span></div>
           </div>
         </div>
         <div class="tile tile-pending"><div class="label">Pendientes</div><div class="count">4</div></div>

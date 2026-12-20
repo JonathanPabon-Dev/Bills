@@ -107,8 +107,8 @@
       .bill.pending { border-color: hsl(var(--pending)); }
       .bill.partial { border-color: hsl(var(--partial)); }
       .bill.overdue { border-color: hsl(var(--overdue)); }
+      .head-right { display: inline-flex; align-items: center; gap: 4px; }
       .bill .tag {
-        position: absolute; top: -13px; left: 16px;
         display: inline-flex; align-items: center; height: 24px; padding: 0 10px;
         border-radius: 9999px; font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
         background: hsl(var(--paid)); color: hsl(var(--status-ink));
@@ -116,10 +116,10 @@
       .bill.pending .tag { background: hsl(var(--pending)); }
       .bill.partial .tag { background: hsl(var(--partial)); }
       .bill.overdue .tag { background: hsl(var(--overdue)); }
-      .bill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .bill-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .bill-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
       .bill .dots {
-        width: 32px; height: 32px; margin: -6px -6px 0 0; border: 0; border-radius: 9999px;
+        width: 32px; height: 32px; margin: 0; border: 0; border-radius: 9999px;
         background: transparent; color: hsl(var(--muted-foreground) / 0.7); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
       }
       .bill-amount { margin: 2px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -152,7 +152,7 @@
       <section class="hero" aria-labelledby="month-total">
         <p class="kicker">Enero 2027</p>
         <h1 id="month-total"><span class="sr-only">Falta pagar </span>$1.395.500</h1>
-        <p class="sub">Falta pagar · 6 facturas</p>
+        <p class="sub">6 facturas</p>
       </section>
 
       <section class="bento" aria-label="Resumen del mes">
@@ -204,13 +204,14 @@
           <span>6</span>
         </div>
         <div class="cards">
-          <article class="bill paid">
-            <span class="tag">Pagado</span>
-            <div class="bill-head">
+          <article class="bill paid">            <div class="bill-head">
               <span class="bill-name">Agua</span>
-              <button class="dots" type="button" aria-label="Acciones de Agua" aria-haspopup="menu" aria-expanded="false">
+              <span class="head-right">
+                <span class="tag">Pagado</span>
+                <button class="dots" type="button" aria-label="Acciones de Agua" aria-haspopup="menu" aria-expanded="false">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
               </button>
+              </span>
             </div>
             <p class="bill-amount">$240.000</p>
             <p class="bill-meta">
@@ -220,13 +221,14 @@
             <span class="bill-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
           </article>
 
-          <article class="bill overdue">
-            <span class="tag">Vencido</span>
-            <div class="bill-head">
+          <article class="bill overdue">            <div class="bill-head">
               <span class="bill-name">Arriendo</span>
-              <button class="dots" type="button" aria-label="Acciones de Arriendo" aria-haspopup="menu" aria-expanded="false">
+              <span class="head-right">
+                <span class="tag">Vencido</span>
+                <button class="dots" type="button" aria-label="Acciones de Arriendo" aria-haspopup="menu" aria-expanded="false">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
               </button>
+              </span>
             </div>
             <p class="bill-amount">$980.000</p>
             <p class="bill-meta">
@@ -235,13 +237,14 @@
             <span class="bill-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
           </article>
 
-          <article class="bill partial">
-            <span class="tag">Parcial</span>
-            <div class="bill-head">
+          <article class="bill partial">            <div class="bill-head">
               <span class="bill-name">TcDavivienda</span>
-              <button class="dots" type="button" aria-label="Acciones de TcDavivienda" aria-haspopup="menu" aria-expanded="false">
+              <span class="head-right">
+                <span class="tag">Parcial</span>
+                <button class="dots" type="button" aria-label="Acciones de TcDavivienda" aria-haspopup="menu" aria-expanded="false">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
               </button>
+              </span>
             </div>
             <p class="bill-amount">$320.000</p>
             <p class="bill-meta">
@@ -252,13 +255,14 @@
             <span class="bill-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
           </article>
 
-          <article class="bill pending">
-            <span class="tag">Pendiente</span>
-            <div class="bill-head">
+          <article class="bill pending">            <div class="bill-head">
               <span class="bill-name">Movistar</span>
-              <button class="dots" type="button" aria-label="Acciones de Movistar" aria-haspopup="menu" aria-expanded="false">
+              <span class="head-right">
+                <span class="tag">Pendiente</span>
+                <button class="dots" type="button" aria-label="Acciones de Movistar" aria-haspopup="menu" aria-expanded="false">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" /></svg>
               </button>
+              </span>
             </div>
             <p class="bill-amount">$62.000</p>
             <p class="bill-meta">

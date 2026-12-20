@@ -108,11 +108,18 @@
       .tile-pending .label { background: hsl(var(--pending)); }
       .tile-overdue { border-color: hsl(var(--overdue)); }
       .tile-overdue .label { background: hsl(var(--overdue)); }
-      .totalizer { display: block; text-align: right; margin-bottom: 4px; font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .totalizer { font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .progress-row { display: flex; align-items: center; gap: 12px; }
-      .progress { flex: 1; height: 6px; border-radius: 9999px; background: hsl(var(--muted)); overflow: hidden; }
+      .progress { position: relative; flex: 1; height: 6px; border-radius: 9999px; background: hsl(var(--muted)); }
       .progress i { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--paid)); }
-      .progress-note { font-size: 12px; font-weight: 600; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+      .tip {
+        position: absolute; left: 0; bottom: calc(100% + 10px); transform: translateX(-50%);
+        padding: 4px 8px; border-radius: 8px; background: hsl(var(--foreground)); color: hsl(var(--background));
+        font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; pointer-events: none;
+        opacity: 0; transition: opacity 0.15s ease;
+      }
+      .tip::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: hsl(var(--foreground)); }
+      .progress:hover .tip, .progress:focus-visible .tip { opacity: 1; }
 
       .pie-row { display: flex; align-items: center; gap: 14px; }
       .pie {
@@ -230,12 +237,12 @@
             <span class="label">Pagado</span>
             <div class="value" style="margin-top: 4px">$402.200</div>
           </div>
-          <div>
-            <span class="totalizer">$1.871.500</span>
-            <div class="progress-row">
-              <div class="progress" role="img" aria-label="21% del total pagado"><i style="width: 21%"></i></div>
-              <span class="progress-note">21% del total</span>
+          <div class="progress-row">
+            <div class="progress" role="img" tabindex="0" aria-label="21% del total pagado">
+              <i style="width: 21%"></i>
+              <span class="tip" style="left: 21%">21% del total</span>
             </div>
+            <span class="totalizer">$1.871.500</span>
           </div>
         </div>
 
@@ -418,7 +425,7 @@
       <p class="notes">
         <b>Qué cambia en este artboard</b>
         <ul>
-          <li><b>Totalizador del mes</b> en la card «Pagado»: <code>$1.871.500</code> en 11px muted abajo a la derecha, sobre el porcentaje y la barra; el valor pagado ($402.200) y «21% del total» se mantienen.</li>
+          <li><b>Totalizador del mes</b> en la card «Pagado»: <code>$1.871.500</code> en 11px muted a la derecha de la barra, en el lugar donde estaba el porcentaje; el porcentaje («21% del total») ahora aparece como tooltip sobre el punto de avance de la barra al hacer hover o foco. El valor pagado ($402.200) se mantiene.</li>
           <li><b>Filtros sin modal</b>: se retiran el diálogo y sus botones; queda un botón «Filtros» que agrupa las opciones, a la izquierda de «Agregar pago» y separado por una línea vertical. El popover se cierra al elegir una opción, al tocar fuera o con Escape.</li>
           <li><b>Header</b>: solo el correo con una flecha; el menú desplegable muestra tema, idioma y «Cerrar sesión» en rojo, igual que en móvil.</li>
           <li><b>Tabla sin totalizador</b>: se eliminó el pie de totales; los importes del período viven en el bento.</li>
