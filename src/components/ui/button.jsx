@@ -20,6 +20,7 @@ Button.propTypes = {
   className: PropTypes.string,
   variant: PropTypes.oneOf([
     'primary',
+    'accent',
     'success',
     'danger',
     'outline',

@@ -20,6 +20,14 @@
     --success-foreground: 0 0% 100%;
     --danger: 0 65% 47%;
     --danger-foreground: 0 0% 100%;
+    /* acento menta de acción + superficies pastel de estado (iguales en claro y oscuro: van sobre --card) */
+    --accent: 79 75% 78%;
+    --accent-foreground: 222 47% 11%;
+    --paid: 79 75% 78%;
+    --pending: 194 72% 80%;
+    --partial: 268 55% 86%;
+    --overdue: 5 85% 84%;
+    --status-ink: 222 47% 11%;
   }
 
   .dark {
@@ -39,6 +47,13 @@
     --success-foreground: 152 60% 8%;
     --danger: 0 70% 62%;
     --danger-foreground: 0 60% 8%;
+    --accent: 79 75% 78%;
+    --accent-foreground: 222 47% 11%;
+    --paid: 79 75% 78%;
+    --pending: 194 72% 80%;
+    --partial: 268 55% 86%;
+    --overdue: 5 85% 84%;
+    --status-ink: 222 47% 11%;
   }
 
   html {
