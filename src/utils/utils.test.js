@@ -1,0 +1,156 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  defaultDate,
+  formatDate,
+  formatMoney,
+  formatPaymentDate,
+  isoToday,
+  parseLocalDate,
+  paymentStatus,
+  quickFilters,
+} from "./utils";
+
+describe("utils · fechas", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 30));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("defaultDate devuelve el día 1 del mes actual", () => {
+    expect(defaultDate()).toBe("2027-01-01");
+  });
+
+  it("isoToday devuelve la fecha local en YYYY-MM-DD", () => {
+    expect(isoToday()).toBe("2027-01-15");
+  });
+
+  it("parseLocalDate interpreta date-only sin corrimiento de zona", () => {
+    const date = parseLocalDate("2027-01-09");
+    expect(date.getFullYear()).toBe(2027);
+    expect(date.getMonth()).toBe(0);
+    expect(date.getDate()).toBe(9);
+  });
+
+  it("parseLocalDate interpreta datetime y descarta valores inválidos", () => {
+    const date = parseLocalDate("2027-01-09T23:45:00");
+    expect(date.getHours()).toBe(23);
+    expect(date.getMinutes()).toBe(45);
+    expect(parseLocalDate("no-es-fecha")).toBeNull();
+    expect(parseLocalDate(null)).toBeNull();
+  });
+
+  it("formatDate y formatPaymentDate usan el locale pedido", () => {
+    expect(formatDate("2027-01-09", "en-US")).toBe("01/09/2027");
+    expect(formatPaymentDate("2027-01-09T09:05:00", "en-US")).toBe(
+      "01/09/2027 09:05",
+    );
+    expect(formatDate("2027-01-09", "es-CO")).toBe("09/01/2027");
+  });
+
+  it("formatMoney agrupa miles y tolera vacíos", () => {
+    expect(formatMoney(1395500, "en-US")).toBe("$1,395,500");
+    expect(formatMoney(null, "en-US")).toBe("$0");
+  });
+});
+
+describe("utils · quickFilters", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 30));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const valueOf = (id) => quickFilters.find((f) => f.id === id).get();
+
+  it("overdue vence hasta ayer", () => {
+    expect(valueOf("overdue")).toEqual({
+      deadlineSince: "",
+      deadlineUntil: "2027-01-14",
+    });
+  });
+
+  it("today cubre solo el día de hoy", () => {
+    expect(valueOf("today")).toEqual({
+      deadlineSince: "2027-01-15",
+      deadlineUntil: "2027-01-15",
+    });
+  });
+
+  it("month arranca el día 1 sin tope", () => {
+    expect(valueOf("month")).toEqual({
+      deadlineSince: "2027-01-01",
+      deadlineUntil: "",
+    });
+  });
+
+  it("next30 cubre de hoy a 30 días", () => {
+    expect(valueOf("next30")).toEqual({
+      deadlineSince: "2027-01-15",
+      deadlineUntil: "2027-02-14",
+    });
+  });
+
+  it("all no aplica fechas", () => {
+    expect(valueOf("all")).toEqual({ deadlineSince: "", deadlineUntil: "" });
+  });
+});
+
+describe("utils · paymentStatus", () => {
+  const today = "2027-01-15";
+
+  it("pagado cuando lo pagado alcanza el monto", () => {
+    expect(
+      paymentStatus(
+        { amount: 100, totalPaid: 100, paymentDeadline: "2026-12-01" },
+        today,
+      ),
+    ).toBe("paid");
+  });
+
+  it("parcial cuando hay pago pero no alcanza y no venció", () => {
+    expect(
+      paymentStatus(
+        { amount: 100, totalPaid: 40, paymentDeadline: today },
+        today,
+      ),
+    ).toBe("partial");
+  });
+
+  it("vencido tiene prioridad sobre parcial", () => {
+    expect(
+      paymentStatus(
+        { amount: 100, totalPaid: 40, paymentDeadline: "2027-01-14" },
+        today,
+      ),
+    ).toBe("overdue");
+  });
+
+  it("pendiente cuando no hay pagos y no venció", () => {
+    expect(
+      paymentStatus(
+        { amount: 100, totalPaid: null, paymentDeadline: "2027-02-01" },
+        today,
+      ),
+    ).toBe("pending");
+  });
+
+  it("el día de vencimiento todavía no está vencido", () => {
+    expect(
+      paymentStatus(
+        { amount: 100, totalPaid: 0, paymentDeadline: today },
+        today,
+      ),
+    ).toBe("pending");
+  });
+
+  it("sin fecha de vencimiento no vence", () => {
+    expect(paymentStatus({ amount: 100, totalPaid: 0 }, today)).toBe("pending");
+  });
+});
