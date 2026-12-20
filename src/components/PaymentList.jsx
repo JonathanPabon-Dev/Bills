@@ -9,7 +9,6 @@ import {
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
 } from "../assets/Icons";
-import { billNameList } from "../utils/utils";
 import {
   formatDate,
   formatMoney,
@@ -28,12 +27,14 @@ import {
 } from "./ui/table";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
+import { useCatalog } from "../hooks/useCatalog";
 import PaymentCard from "./PaymentCard";
 
-const displayName = (payment) =>
+const displayName = (payment, billNames) =>
   payment.billName === "Otro"
     ? payment.description
-    : billNameList.find((r) => r.value === payment.billName)?.name;
+    : billNames.find((r) => r.value === payment.billName)?.name ||
+      payment.billName;
 
 const PaymentList = ({
   payments = [],
@@ -46,6 +47,7 @@ const PaymentList = ({
   pageSize = 10,
 }) => {
   const { t, locale } = useLanguage();
+  const { billNames } = useCatalog();
   const [openCardId, setOpenCardId] = useState(null);
   const todayISO = isoToday();
 
@@ -183,7 +185,7 @@ const PaymentList = ({
                     className="border-b border-border last:border-0 hover:bg-muted/40"
                   >
                     <TableCell className="font-semibold">
-                      {displayName(payment)}
+                      {displayName(payment, billNames)}
                     </TableCell>
                     <TableCell className="tabular-nums">
                       {formatDate(payment.paymentDeadline, locale)}

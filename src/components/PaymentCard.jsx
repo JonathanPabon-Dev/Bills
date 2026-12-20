@@ -7,7 +7,6 @@ import {
   faHandHoldingDollar,
 } from "@fortawesome/free-solid-svg-icons";
 import { ChevronRightIcon } from "../assets/Icons";
-import { billNameList } from "../utils/utils";
 import {
   formatDate,
   formatMoney,
@@ -18,14 +17,17 @@ import {
 } from "../utils/utils";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
+import { useCatalog } from "../hooks/useCatalog";
 
-const displayName = (payment) =>
+const displayName = (payment, billNames) =>
   payment.billName === "Otro"
     ? payment.description
-    : billNameList.find((r) => r.value === payment.billName)?.name;
+    : billNames.find((r) => r.value === payment.billName)?.name ||
+      payment.billName;
 
 const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete, onMarkPaid, isMarking = false }) => {
   const { t, locale } = useLanguage();
+  const { billNames } = useCatalog();
   const [openMenu, setOpenMenu] = useState(false);
 
   useEffect(() => {
@@ -69,7 +71,7 @@ const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete, onMarkPaid
         className="w-full rounded-3xl text-left"
       >
         <span className="block truncate pr-28 text-base font-semibold tracking-tight">
-          {displayName(payment)}
+          {displayName(payment, billNames)}
         </span>
         <span className="mb-1 mt-0.5 block text-[26px] font-bold leading-tight tracking-tight tabular-nums">
           {formatMoney(amount, locale)}
