@@ -16,6 +16,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Cuenta:** registro e inicio de sesión con Supabase Auth; recuperación de contraseña por correo; rutas privadas protegidas.
 - **Preferencias:** español/inglés y tema claro/oscuro.
 - **Estados de UI:** esqueleto de carga, error con reintento y estados vacíos.
+- **Instalable (PWA):** manifest con íconos 192/512 y maskable, y service worker que registra `sw.js` bajo el base de la app; cachea los assets con hash de Vite para arranques más rápidos (los datos de Supabase siguen requiriendo conexión).
 
 ## Stack
 
@@ -92,7 +93,9 @@ src/components/   panel, tabla, tarjetas, formulario, header, UI base
 src/context/      sesión (AuthContext)
 src/i18n/         traducciones es/en
 src/pages/        Home, Dashboard, SignIn, SignUp, Page404
+src/pwa/          registro del service worker
 src/utils/        fechas, montos, estados y filtros
+public/           manifest.webmanifest, sw.js e íconos de la PWA
 design/           sistema de diseño y artboards HTML
 odd/              especificaciones y tareas de las features
 ```
