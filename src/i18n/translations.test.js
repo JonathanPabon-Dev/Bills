@@ -18,6 +18,14 @@ describe("i18n · paridad de claves", () => {
     }
   });
 
+  it("mantiene la redacción en español de las etiquetas clave", () => {
+    expect(translations.es["config.paymentDeadline"]).toBe("Vencimiento");
+    expect(translations.es["quickFilter.label"]).toBe("Filtros rápidos");
+    expect(translations.es["auth.wrongEmail"]).toBe("Formato de correo inválido");
+    expect(translations.es["form.saveChanges"]).toBe("Guardar cambios");
+    expect(translations.es["list.pageOf"]).toBe("Página {page} de {totalPages}");
+  });
+
   it("conserva los mismos placeholders en cada idioma", () => {
     const placeholders = (text) => (text.match(/\{[a-zA-Z]+\}/g) || []).sort();
 

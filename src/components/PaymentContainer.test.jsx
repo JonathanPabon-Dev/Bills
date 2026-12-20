@@ -47,8 +47,8 @@ const summary = {
   totalPaid: 461000,
   remaining: 332000,
   count: 2,
-  pendingCount: 1,
-  overdueCount: 1,
+  pendingCount: 2,
+  overdueCount: 3,
 };
 
 beforeEach(() => {
@@ -72,8 +72,10 @@ describe("PaymentContainer", () => {
     expect(within(bento).getByText("Pagado")).toBeInTheDocument();
     expect(within(bento).getByText(money(461000))).toBeInTheDocument();
     expect(within(bento).getByText("58% del total")).toBeInTheDocument();
-    expect(within(bento).getByText("Pendientes")).toBeInTheDocument();
-    expect(within(bento).getByText("Vencidas")).toBeInTheDocument();
+    const pending = within(bento).getByText("Pendientes").parentElement;
+    const overdue = within(bento).getByText("Vencidas").parentElement;
+    expect(within(pending).getByText("2")).toBeInTheDocument();
+    expect(within(overdue).getByText("3")).toBeInTheDocument();
   });
 
   it("lista los pagos como cards y como tabla", async () => {
@@ -85,6 +87,8 @@ describe("PaymentContainer", () => {
 
   it("aplica el filtro rápido al tocar un chip", async () => {
     const user = userEvent.setup();
+    const today = new Date();
+    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     renderWithLanguage(<PaymentContainer />);
     await screen.findByText(money(332000));
 
@@ -92,8 +96,6 @@ describe("PaymentContainer", () => {
     await user.click(chip);
 
     expect(chip).toHaveAttribute("aria-pressed", "true");
-    const today = new Date();
-    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     await waitFor(() =>
       expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
         { deadlineSince: iso, deadlineUntil: iso, billName: "" },
