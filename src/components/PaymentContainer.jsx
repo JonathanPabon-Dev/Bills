@@ -38,7 +38,8 @@ PaymentSkeleton.propTypes = {
 };
 
 const PaymentContainer = () => {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const [summary, setSummary] = useState(null);
   const [paymentData, setPaymentData] = useState(null);
   const [storedPayments, setStoredPayments] = useState([]);
   const [pagination, setPagination] = useState({
@@ -136,6 +137,9 @@ const PaymentContainer = () => {
       const currentPageSize = pagination.pageSize;
       setLoading(true);
       setLoadError("");
+      PaymentService.getPaymentsSummary(filters)
+        .then((data) => setSummary(data))
+        .catch(() => setSummary(null));
       PaymentService.getPayments(filters, newPage, currentPageSize)
         .then((response) => {
           if (response) {
@@ -197,16 +201,48 @@ const PaymentContainer = () => {
     filters.deadlineSince !== initialFilters.deadlineSince ||
     filters.deadlineUntil !== initialFilters.deadlineUntil;
 
+  const formatMoney = (value) => `$${Number(value || 0).toLocaleString(locale)}`;
+
+  const periodLabel = useMemo(() => {
+    const since = filters.deadlineSince;
+    const monthStart = /^(\d{4})-(\d{2})-01$/.exec(since || "");
+    if (!since && !filters.deadlineUntil) return t("summary.allPeriods");
+    if (monthStart && !filters.deadlineUntil) {
+      const date = new Date(Number(monthStart[1]), Number(monthStart[2]) - 1, 1);
+      const label = date.toLocaleDateString(locale, {
+        month: "long",
+        year: "numeric",
+      });
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+    return t("summary.customPeriod");
+  }, [filters, locale, t]);
+
+  const paidPercent = summary?.totalAmount
+    ? Math.min(100, Math.round((summary.totalPaid / summary.totalAmount) * 100))
+    : 0;
+
   return (
-    <div className="my-7">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight md:text-3xl">
-          {toggleForm
-            ? paymentData
-              ? t("list.editPayment")
-              : t("dashboard.newPayment")
-            : t("dashboard.payments")}
-        </h2>
+    <div className="my-7 pb-20 md:pb-0">
+      <div
+        className={`mb-4 items-center justify-between gap-3 ${
+          toggleForm ? "flex" : "hidden md:flex"
+        }`}
+      >
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight md:text-3xl">
+            {toggleForm
+              ? paymentData
+                ? t("list.editPayment")
+                : t("dashboard.newPayment")
+              : t("dashboard.payments")}
+          </h2>
+          {!toggleForm && summary && (
+            <p className="mt-1 hidden text-sm text-muted-foreground md:block">
+              {periodLabel} · {t("summary.bills", { count: summary.count })}
+            </p>
+          )}
+        </div>
         {!toggleForm && (
           <div className="flex gap-2">
             <Button
@@ -256,7 +292,75 @@ const PaymentContainer = () => {
         </>
       ) : (
         <>
-          <div className="-my-1 mb-3 flex flex-nowrap gap-2 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
+          {summary && (
+            <>
+              <section
+                aria-labelledby="period-total"
+                className="pt-1 text-center md:hidden"
+              >
+                <p className="text-[13px] text-muted-foreground">{periodLabel}</p>
+                <h2
+                  id="period-total"
+                  className="mt-1 text-[40px] font-semibold leading-none tracking-tight tabular-nums"
+                >
+                  {formatMoney(summary.remaining)}
+                </h2>
+                <p className="mt-1.5 text-[13px] text-muted-foreground">
+                  {t("summary.remaining")} ·{" "}
+                  {t("summary.bills", { count: summary.count })}
+                </p>
+              </section>
+              <section
+                aria-label={t("summary.title")}
+                className="grid grid-cols-[1.1fr_1fr] grid-rows-2 gap-2.5 pt-4 md:grid-cols-3 md:grid-rows-1 md:gap-3 md:pt-0"
+              >
+                <div className="row-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] border-paid bg-card p-4 md:row-span-1 md:h-[116px] md:rounded-[20px] md:px-[18px]">
+                  <div>
+                    <span className="inline-flex h-6 items-center rounded-full bg-paid px-2.5 text-xs font-semibold text-status-ink">
+                      {t("summary.paid")}
+                    </span>
+                    <p className="mt-1 text-[22px] font-semibold tracking-tight tabular-nums md:text-2xl">
+                      {formatMoney(summary.totalPaid)}
+                    </p>
+                  </div>
+                  <div className="md:flex md:items-center md:gap-3">
+                    <div
+                      role="img"
+                      aria-label={t("summary.progressAria", {
+                        percent: paidPercent,
+                      })}
+                      className="h-1.5 overflow-hidden rounded-full bg-muted md:flex-1"
+                    >
+                      <div
+                        className="h-full rounded-full bg-paid"
+                        style={{ width: `${paidPercent}%` }}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-xs font-semibold text-muted-foreground md:mt-0">
+                      {t("summary.ofTotal", { percent: paidPercent })}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col rounded-3xl border-[1.5px] border-pending bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                  <span className="inline-flex h-6 items-center self-start rounded-full bg-pending px-2.5 text-xs font-semibold text-status-ink">
+                    {t("summary.pending")}
+                  </span>
+                  <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
+                    {summary.pendingCount}
+                  </p>
+                </div>
+                <div className="flex flex-col rounded-3xl border-[1.5px] border-overdue bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                  <span className="inline-flex h-6 items-center self-start rounded-full bg-overdue px-2.5 text-xs font-semibold text-status-ink">
+                    {t("summary.overdue")}
+                  </span>
+                  <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
+                    {summary.overdueCount}
+                  </p>
+                </div>
+              </section>
+            </>
+          )}
+          <div className="-my-1 mb-3 mt-4 flex flex-nowrap gap-2 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
             {quickFilterPresets.map((filter) => {
               const active =
                 filters.deadlineSince === filter.value.deadlineSince &&

@@ -47,6 +47,18 @@ export const translations = {
     "dashboard.emptyBody":
       "Record your first bill to start tracking deadlines and amounts.",
     "dashboard.addPayment": "Add payment",
+    "dashboard.bills": "Bills",
+
+    "summary.title": "Period summary",
+    "summary.remaining": "Still to pay",
+    "summary.bills": "{count} bills",
+    "summary.paid": "Paid",
+    "summary.pending": "Pending",
+    "summary.overdue": "Overdue",
+    "summary.ofTotal": "{percent}% of total",
+    "summary.progressAria": "{percent}% of the total paid",
+    "summary.allPeriods": "All periods",
+    "summary.customPeriod": "Filtered period",
 
     "quickFilter.overdue": "Overdue",
     "quickFilter.today": "Today",
@@ -64,6 +76,7 @@ export const translations = {
     "list.colTotalPaid": "Total Paid",
     "list.colPaymentMethod": "Payment Method",
     "list.colActions": "Actions",
+    "list.colStatus": "Status",
     "list.total": "Total",
     "list.totalPaid": "Total paid",
     "list.dueShort": "Due",
@@ -165,6 +178,18 @@ export const translations = {
     "dashboard.emptyBody":
       "Registrá tu primera factura para empezar a seguir vencimientos y montos.",
     "dashboard.addPayment": "Agregar pago",
+    "dashboard.bills": "Facturas",
+
+    "summary.title": "Resumen del período",
+    "summary.remaining": "Falta pagar",
+    "summary.bills": "{count} facturas",
+    "summary.paid": "Pagado",
+    "summary.pending": "Pendientes",
+    "summary.overdue": "Vencidas",
+    "summary.ofTotal": "{percent}% del total",
+    "summary.progressAria": "{percent}% del total pagado",
+    "summary.allPeriods": "Todos los períodos",
+    "summary.customPeriod": "Período filtrado",
 
     "quickFilter.overdue": "Vencidas",
     "quickFilter.today": "Hoy",
@@ -182,6 +207,7 @@ export const translations = {
     "list.colTotalPaid": "Total pagado",
     "list.colPaymentMethod": "Medio de pago",
     "list.colActions": "Acciones",
+    "list.colStatus": "Estado",
     "list.total": "Total",
     "list.totalPaid": "Total pagado",
     "list.dueShort": "Vence",

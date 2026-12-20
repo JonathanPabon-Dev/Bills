@@ -1,6 +1,68 @@
 import { supabase, validateConnection } from "../supabase/supabaseClient";
 
+const applyPaymentFilters = (query, filters = {}) => {
+  let filtered = query;
+  if (filters.billName !== undefined && filters.billName !== "") {
+    filtered = filtered.eq("billName", filters.billName);
+  }
+  if (filters.deadlineSince !== undefined && filters.deadlineSince !== "") {
+    filtered = filtered.gte("paymentDeadline", filters.deadlineSince);
+  }
+  if (filters.deadlineUntil !== undefined && filters.deadlineUntil !== "") {
+    filtered = filtered.lte("paymentDeadline", filters.deadlineUntil);
+  }
+  return filtered;
+};
+
+export const summarizeBills = (bills = [], today = new Date()) => {
+  const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return bills.reduce(
+    (acc, bill) => {
+      const amount = Number(bill.amount || 0);
+      const paid = Number(bill.totalPaid || 0);
+      const isPaid = amount > 0 && paid >= amount;
+      const isOverdue =
+        !isPaid &&
+        Boolean(bill.paymentDeadline) &&
+        String(bill.paymentDeadline).slice(0, 10) < todayISO;
+      acc.totalAmount += amount;
+      acc.totalPaid += paid;
+      acc.remaining += Math.max(amount - paid, 0);
+      acc.count += 1;
+      if (isOverdue) acc.overdueCount += 1;
+      else if (!isPaid) acc.pendingCount += 1;
+      return acc;
+    },
+    {
+      totalAmount: 0,
+      totalPaid: 0,
+      remaining: 0,
+      count: 0,
+      pendingCount: 0,
+      overdueCount: 0,
+    },
+  );
+};
+
 const PaymentService = {
+  getPaymentsSummary: async (filters = {}) => {
+    try {
+      if (!validateConnection) {
+        throw new Error("Connection error!");
+      }
+      const query = applyPaymentFilters(
+        supabase.from("bills").select("amount, totalPaid, paymentDeadline"),
+        filters,
+      );
+      const { data, error } = await query;
+      if (error) throw error;
+      return summarizeBills(data || []);
+    } catch (error) {
+      console.error("Error fetching payments summary:", error);
+      throw error;
+    }
+  },
+
   getPayments: async (filters = {}, page = 1, pageSize = 10) => {
     try {
       if (!validateConnection) {
