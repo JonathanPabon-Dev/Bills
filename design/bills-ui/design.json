@@ -30,6 +30,20 @@
       "tradeoff": "La tabla mantiene disciplina (reglas, tabular-nums, acciones sutiles) con columna Estado en píldora pastel y bento de resumen con superficie blanca y borde pastel; el acento menta reemplaza al índigo como color de acción.",
       "width": 1440,
       "height": 900
+    },
+    {
+      "file": "05-mejoras-desktop.html",
+      "title": "Escritorio · mejoras (totalizador, filtros agrupados, torta de medios de pago)",
+      "tradeoff": "Gana el total del mes en la card de Pagado y el reparto por medio de pago, y los filtros salen del modal a un botón agrupado separado del Add; pierde el filtro por factura y rango de fechas que vivía en el modal, y la tabla deja de totalizar porque los importes viven en el bento.",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "06-mejoras-mobile.html",
+      "title": "Móvil · mejoras (bento de 4 cards y filtros sobre la lista)",
+      "tradeoff": "En móvil los filtros no se agrupan: vuelven como chips de una sola línea (scroll horizontal) entre el bento de resumen y la lista de registros, y el FAB queda solo abajo a la derecha. La torta ocupa una fila completa y el bento empuja la lista hacia abajo.",
+      "width": 430,
+      "height": 932
     }
   ]
 }

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "zcc77wvr",
+      "file": "05-mejoras-desktop.html",
+      "selector": "body > main > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+      "excerpt": "Total $1.871.500",
+      "comment": "Quita la palabra total.\nDebe ir abajo a la derecha sobre el % y la barra.",
+      "createdAt": "2026-12-20T03:17:00.168Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T03:19:41.067Z",
+      "resolvedAt": "2026-12-20T03:20:30.326Z",
+      "resolution": "Totalizador sin la palabra «Total» abajo a la derecha sobre % y barra; popover cierra al elegir opción y sin nota final; header solo con correo + flecha y menú desplegable."
+    },
+    {
+      "id": "871e80rb",
+      "file": "05-mejoras-desktop.html",
+      "selector": "#fpop",
+      "excerpt": "FILTROS RÁPIDOS Vencidas Hoy Este mes Próximos 30 días Todas Se oculta al tocar fuera o con Escape.",
+      "comment": "Cierra automático al seleccionar una opción.\nNo muestres el mensaje del final.",
+      "createdAt": "2026-12-20T03:17:47.107Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T03:19:41.067Z",
+      "resolvedAt": "2026-12-20T03:20:30.326Z",
+      "resolution": "Totalizador sin la palabra «Total» abajo a la derecha sobre % y barra; popover cierra al elegir opción y sin nota final; header solo con correo + flecha y menú desplegable."
+    },
+    {
+      "id": "m7gm8xig",
+      "file": "05-mejoras-desktop.html",
+      "selector": "body > header > div > div:nth-of-type(2)",
+      "excerpt": "prueba@prueba.com ☾ ES",
+      "comment": "Mostrar solo el correo y una flecha de menu desplegable para mostrar las demás opciones (similar a mobile)",
+      "createdAt": "2026-12-20T03:19:13.509Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T03:19:41.067Z",
+      "resolvedAt": "2026-12-20T03:20:30.326Z",
+      "resolution": "Totalizador sin la palabra «Total» abajo a la derecha sobre % y barra; popover cierra al elegir opción y sin nota final; header solo con correo + flecha y menú desplegable."
+    }
+  ]
+}
