@@ -132,6 +132,37 @@ const shiftDays = (days) => {
   return isoDate(date);
 };
 
+export const monthRange = (monthKey) => {
+  const match = /^(\d{4})-(\d{2})$/.exec(monthKey || "");
+  if (!match) return null;
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+  const month = String(monthIndex + 1).padStart(2, "0");
+  return {
+    deadlineSince: `${year}-${month}-01`,
+    deadlineUntil: `${year}-${month}-${String(lastDay).padStart(2, "0")}`,
+  };
+};
+
+export const shiftMonth = (monthKey, delta) => {
+  const match = /^(\d{4})-(\d{2})$/.exec(monthKey || "");
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1 + delta, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+};
+
+export const currentMonthKey = (now = new Date()) =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+export const monthKeyFromFilters = (filters = {}) => {
+  const match = /^(\d{4})-(\d{2})-01$/.exec(filters.deadlineSince || "");
+  if (!match) return null;
+  const key = `${match[1]}-${match[2]}`;
+  if (!filters.deadlineUntil) return key;
+  return monthRange(key).deadlineUntil === filters.deadlineUntil ? key : null;
+};
+
 export const initialFilters = {
   deadlineSince: defaultDate(),
   deadlineUntil: "",
