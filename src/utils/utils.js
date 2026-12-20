@@ -21,6 +21,101 @@ export const methodsList = [
   { value: "Crédito", name: "Tarjeta de Crédito" },
 ];
 
+export const parseLocalDate = (value) => {
+  if (!value) return null;
+  if (typeof value === "string") {
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (dateOnly) {
+      return new Date(
+        Number(dateOnly[1]),
+        Number(dateOnly[2]) - 1,
+        Number(dateOnly[3]),
+      );
+    }
+    const dateTime = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(value);
+    if (dateTime) {
+      return new Date(
+        Number(dateTime[1]),
+        Number(dateTime[2]) - 1,
+        Number(dateTime[3]),
+        Number(dateTime[4]),
+        Number(dateTime[5]),
+      );
+    }
+  }
+  const parsed = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
+export const formatDate = (value, locale) => {
+  const date = parseLocalDate(value);
+  if (!date) return value ? String(value) : "";
+  return date.toLocaleDateString(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+};
+
+export const formatPaymentDate = (value, locale) => {
+  const date = parseLocalDate(value);
+  if (!date) return value ? String(value) : "";
+  return `${formatDate(date, locale)} ${date.toLocaleTimeString(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  })}`;
+};
+
+export const formatMoney = (value, locale) =>
+  `$${Number(value || 0).toLocaleString(locale)}`;
+
+export const isoToday = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+
+export const paymentStatus = (payment, todayISO = isoToday()) => {
+  const amount = Number(payment.amount || 0);
+  const paid = Number(payment.totalPaid || 0);
+  const isPaid = amount > 0 && paid >= amount;
+  const isOverdue =
+    !isPaid &&
+    Boolean(payment.paymentDeadline) &&
+    String(payment.paymentDeadline).slice(0, 10) < todayISO;
+  if (isPaid) return "paid";
+  if (isOverdue) return "overdue";
+  if (paid > 0) return "partial";
+  return "pending";
+};
+
+export const statusStyles = {
+  paid: {
+    labelKey: "list.statusPaid",
+    border: "border-paid",
+    tag: "bg-paid text-status-ink",
+    bar: "bg-paid",
+  },
+  pending: {
+    labelKey: "list.statusPending",
+    border: "border-pending",
+    tag: "bg-pending text-status-ink",
+    bar: "bg-pending",
+  },
+  partial: {
+    labelKey: "list.statusPartial",
+    border: "border-partial",
+    tag: "bg-partial text-status-ink",
+    bar: "bg-partial",
+  },
+  overdue: {
+    labelKey: "list.statusOverdue",
+    border: "border-overdue",
+    tag: "bg-overdue text-status-ink",
+    bar: "bg-overdue",
+  },
+};
+
 export const defaultDate = () => {
   const now = new Date();
   const year = now.getFullYear();
@@ -28,8 +123,45 @@ export const defaultDate = () => {
   return `${year}-${month}-${"01"}`;
 };
 
+const isoDate = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const shiftDays = (days) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return isoDate(date);
+};
+
 export const initialFilters = {
   deadlineSince: defaultDate(),
   deadlineUntil: "",
   billName: "",
 };
+
+export const quickFilters = [
+  {
+    id: "overdue",
+    labelKey: "quickFilter.overdue",
+    get: () => ({ deadlineSince: "", deadlineUntil: shiftDays(-1) }),
+  },
+  {
+    id: "today",
+    labelKey: "quickFilter.today",
+    get: () => ({ deadlineSince: shiftDays(0), deadlineUntil: shiftDays(0) }),
+  },
+  {
+    id: "month",
+    labelKey: "quickFilter.month",
+    get: () => ({ deadlineSince: defaultDate(), deadlineUntil: "" }),
+  },
+  {
+    id: "next30",
+    labelKey: "quickFilter.next30",
+    get: () => ({ deadlineSince: shiftDays(0), deadlineUntil: shiftDays(30) }),
+  },
+  {
+    id: "all",
+    labelKey: "quickFilter.all",
+    get: () => ({ deadlineSince: "", deadlineUntil: "" }),
+  },
+];

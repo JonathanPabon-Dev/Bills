@@ -1,0 +1,35 @@
+{
+  "title": "Bills · rediseño pastel oscuro",
+  "brief": "Mejorar toda la app (móvil y escritorio) a partir de la referencia Dribbble 'Task and Project Management Mobile App': canvas azul noche, tarjetas con superficie única, borde y chip pastel por estado, resumen tipo bento y chips tipo píldora.",
+  "feature": "odd/tasks/bills-redesign.md",
+  "artboards": [
+    {
+      "file": "01-mobile-dashboard.html",
+      "title": "Móvil · dashboard",
+      "tradeoff": "Visual y escaneable: el estado se lee por borde pastel + chip pastel sobre una superficie única de card, así la lista no se vuelve un arcoíris. Se mantiene la etiqueta para no depender solo del color.",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "02-mobile-detail.html",
+      "title": "Móvil · tarjeta expandida y menú",
+      "tradeoff": "Mantiene el acordeón y el ⋮ arriba a la derecha; el detalle vive dentro de la card neutra y el acento pastel queda en borde, chip y barra de progreso cuando es parcial.",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "03-mobile-form.html",
+      "title": "Móvil · nuevo pago",
+      "tradeoff": "Formulario a pantalla completa con campos de 48px y monto protagónico; acción fija abajo (Guardar en menta). Es más alto que la pantalla y requiere scroll, a cambio de dedos cómodos y menos errores.",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "04-desktop.html",
+      "title": "Escritorio · dashboard (tema claro)",
+      "tradeoff": "La tabla mantiene disciplina (reglas, tabular-nums, acciones sutiles) con columna Estado en píldora pastel y bento de resumen con superficie blanca y borde pastel; el acento menta reemplaza al índigo como color de acción.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

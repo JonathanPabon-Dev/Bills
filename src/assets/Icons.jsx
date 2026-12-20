@@ -6,7 +6,7 @@ export const EditIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
@@ -33,7 +33,7 @@ export const CreateIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
@@ -53,20 +53,20 @@ export const DeleteIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
       d="M19 7L7 19"
       stroke={props.stroke}
-      strokeWidth={3}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
       d="M7 7L19 19"
       stroke={props.stroke}
-      strokeWidth={3}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -80,7 +80,7 @@ export const FilterIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
@@ -100,7 +100,7 @@ export const ResetFilterIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
@@ -120,7 +120,7 @@ export const ChevronLeftIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
@@ -140,7 +140,7 @@ export const ChevronRightIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
@@ -160,7 +160,7 @@ export const ChevronDoubleLeftIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path
@@ -180,7 +180,7 @@ export const ChevronDoubleRightIcon = (props) => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="size-full"
+    className="size-5"
     {...props}
   >
     <path

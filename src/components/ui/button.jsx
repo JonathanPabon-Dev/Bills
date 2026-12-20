@@ -19,14 +19,16 @@ Button.displayName = 'Button';
 Button.propTypes = {
   className: PropTypes.string,
   variant: PropTypes.oneOf([
-    'default',
-    'destructive',
+    'primary',
+    'accent',
+    'success',
+    'danger',
     'outline',
-    'secondary',
     'ghost',
+    'muted',
     'link',
   ]),
-  size: PropTypes.oneOf(['default', 'sm', 'lg', 'icon']),
+  size: PropTypes.oneOf(['sm', 'md', 'lg', 'icon', 'iconSm']),
   asChild: PropTypes.bool,
 };
 

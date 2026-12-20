@@ -2,9 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { toast } from "react-toastify";
+import { Button } from "../components/ui/button";
+import LanguageToggle from "../components/LanguageToggle";
+import { useLanguage } from "../hooks/useLanguage";
 
 const SignIn = () => {
   const { signIn } = useAuth();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPasword] = useState("");
   const [error, setError] = useState("");
@@ -15,7 +19,7 @@ const SignIn = () => {
   const handleSignIn = async (e) => {
     e.preventDefault();
     if (!validateEmail(email)) {
-      setEmailError("Wrong email format");
+      setEmailError(t("auth.wrongEmail"));
       return;
     }
     try {
@@ -44,50 +48,90 @@ const SignIn = () => {
   };
 
   const handleEmailBlur = () => {
-    setEmailError(!validateEmail(email) ? "Wrong email format" : "");
+    setEmailError(!validateEmail(email) ? t("auth.wrongEmail") : "");
   };
 
   return (
-    <div className="mx-auto flex min-h-screen w-[40%] min-w-80 max-w-md flex-col justify-center gap-3">
-      <h2 className="text-center text-2xl">Sign In</h2>
-      <p className="text-center">
-        Don&apos;t have an account?{" "}
-        <Link
-          to={"/signup"}
-          className="text-blue-300 underline underline-offset-2"
-        >
-          Sign up!
-        </Link>
-      </p>
-      <form onSubmit={handleSignIn}>
-        <div className="flex flex-col gap-2">
+    <>
+      <div className="fixed right-4 top-4 z-10">
+        <LanguageToggle />
+      </div>
+      <div className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-4 px-4 py-10">
+        <h2 className="text-balance text-center text-xl font-semibold tracking-tight">
+          {t("auth.signIn")}
+        </h2>
+        <p className="text-center text-sm">
+          {t("auth.noAccount")}{" "}
+          <Link
+            to={"/signup"}
+            className="text-primary underline underline-offset-2"
+          >
+            {t("auth.signUpLink")}
+          </Link>
+        </p>
+      <form
+        onSubmit={handleSignIn}
+        noValidate
+        className="flex flex-col rounded-3xl border border-border bg-card p-6 text-card-foreground"
+      >
+        <div className="flex flex-col">
+          <label htmlFor="signin-email" className="mt-4 text-sm font-medium">
+            {t("auth.email")}
+          </label>
           <input
-            placeholder="Email"
-            className={`mt-4 rounded-md p-3 outline-none dark:bg-slate-800 ${emailError ? "border-2 border-red-500" : ""}`}
+            id="signin-email"
+            name="email"
+            autoComplete="email"
+            placeholder={t("auth.emailPlaceholder")}
+            className={`mt-1 h-12 rounded-[14px] px-3.5 text-[15px] outline-none bg-field focus-visible:ring-2 focus-visible:ring-ring ${emailError ? "border-2 border-red-500" : "border border-input"}`}
             type="email"
+            aria-invalid={emailError ? "true" : "false"}
+            aria-describedby={emailError ? "signin-email-error" : undefined}
             onChange={(e) => setEmail(e.target.value)}
             required
             onBlur={handleEmailBlur}
           />
-          {emailError && <p className="text-red-500">{emailError}</p>}
+          {emailError && (
+            <p id="signin-email-error" role="alert" className="mt-1 text-sm text-red-500">
+              {emailError}
+            </p>
+          )}
+          <label htmlFor="signin-password" className="mt-4 text-sm font-medium">
+            {t("auth.password")}
+          </label>
           <input
-            placeholder="Password"
-            className="mt-4 rounded-md p-3 outline-none dark:bg-slate-800"
+            id="signin-password"
+            name="password"
+            autoComplete="current-password"
+            placeholder={t("auth.passwordPlaceholder")}
+            className="mt-1 h-12 rounded-[14px] border border-input bg-field px-3.5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             type="password"
             onChange={(e) => setPasword(e.target.value)}
             required
           />
-          {error && <p className="text-red-500">{error}</p>}
-          <button
+          {error && (
+            <p role="alert" className="mt-1 text-sm text-red-500">
+              {error}
+            </p>
+          )}
+          <Button
+            variant="accent"
             type="submit"
+            className="mt-5 h-12 w-full rounded-2xl text-[15px]"
             disabled={loading || emailError || email === ""}
-            className={`mt-4 w-full rounded-md bg-slate-600 p-2 ${loading || emailError || email === "" ? "cursor-not-allowed opacity-50" : "hover:bg-slate-700"}`}
           >
-            Sign In
-          </button>
+            {t("auth.signIn")}
+          </Button>
         </div>
       </form>
-    </div>
+      <Link
+        to="/"
+        className="text-center text-sm text-muted-foreground underline underline-offset-2"
+      >
+        {t("auth.backHome")}
+      </Link>
+      </div>
+    </>
   );
 };
 

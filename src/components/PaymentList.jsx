@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-// Pagination is handled by the parent component
 import {
   EditIcon,
   DeleteIcon,
@@ -11,6 +10,14 @@ import {
 } from "../assets/Icons";
 import { billNameList } from "../utils/utils";
 import {
+  formatDate,
+  formatMoney,
+  formatPaymentDate,
+  isoToday,
+  paymentStatus,
+  statusStyles,
+} from "../utils/utils";
+import {
   Table,
   TableBody,
   TableCell,
@@ -18,6 +25,14 @@ import {
   TableHeader,
   TableRow,
 } from "./ui/table";
+import { Button } from "./ui/button";
+import { useLanguage } from "../hooks/useLanguage";
+import PaymentCard from "./PaymentCard";
+
+const displayName = (payment) =>
+  payment.billName === "Otro"
+    ? payment.description
+    : billNameList.find((r) => r.value === payment.billName)?.name;
 
 const PaymentList = ({
   payments = [],
@@ -27,191 +42,232 @@ const PaymentList = ({
   onPageChange,
   pageSize = 10,
 }) => {
-  const [totalAmount, setTotalAmount] = useState(0);
-  const [totalPaid, setTotalPaid] = useState(0);
+  const { t, locale } = useLanguage();
+  const [openCardId, setOpenCardId] = useState(null);
+  const todayISO = isoToday();
 
-  // Calcular totales
-  useEffect(() => {
-    const accAmount = payments.reduce(
-      (acc, payment) => acc + payment.amount,
-      0,
-    );
-    const accPaid = payments.reduce(
-      (acc, payment) => acc + (payment.totalPaid || 0),
-      0,
-    );
-    setTotalAmount(accAmount);
-    setTotalPaid(accPaid);
-  }, [payments]);
+  const { totalAmount, totalPaid } = useMemo(
+    () => ({
+      totalAmount: payments.reduce(
+        (acc, payment) => acc + Number(payment.amount || 0),
+        0,
+      ),
+      totalPaid: payments.reduce(
+        (acc, payment) => acc + Number(payment.totalPaid || 0),
+        0,
+      ),
+    }),
+    [payments],
+  );
 
   const { page = 1, totalPages = 1, totalItems = 0 } = pagination;
   const startItem = Math.min((page - 1) * pageSize + 1, totalItems);
   const endItem = Math.min(page * pageSize, totalItems);
 
-  // Pagination is handled by the parent component through onPageChange
-
   const handlePageChange = (newPage) => {
-    console.log(newPage);
     const pageNumber = Math.max(1, Math.min(newPage, totalPages));
     if (pageNumber !== page) {
       onPageChange(pageNumber);
     }
   };
 
+  useEffect(() => {
+    if (!openCardId) return;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setOpenCardId(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [openCardId]);
+
+  const handleToggleCard = (id) =>
+    setOpenCardId((current) => (current === id ? null : id));
+
   const renderPagination = () => (
     <div className="flex flex-col items-center space-y-3 p-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-      <div className="text-muted-foreground text-center text-sm sm:text-left">
-        Showing {startItem} to {endItem} of {totalItems} entries
+      <div className="text-center text-sm text-muted-foreground sm:text-left">
+        {t("list.showing", {
+          from: startItem,
+          to: endItem,
+          total: totalItems,
+        })}
       </div>
       <div className="flex items-center space-x-2">
-        <button
-          className="rounded border p-1 disabled:opacity-50"
+        <Button
+          variant="outline"
+          size="iconSm"
           onClick={() => handlePageChange(1)}
           disabled={page <= 1}
-          aria-label="First page"
+          aria-label={t("list.firstPage")}
+          type="button"
         >
           <ChevronDoubleLeftIcon className="size-4" />
-        </button>
-        <button
-          className="rounded border p-1 disabled:opacity-50"
+        </Button>
+        <Button
+          variant="outline"
+          size="iconSm"
           onClick={() => handlePageChange(page - 1)}
           disabled={page <= 1}
-          aria-label="Previous page"
+          aria-label={t("list.previousPage")}
+          type="button"
         >
           <ChevronLeftIcon className="size-4" />
-        </button>
+        </Button>
         <span className="px-2 text-sm">
-          Page {page} of {totalPages}
+          {t("list.pageOf", { page, totalPages })}
         </span>
-        <button
-          className="rounded border p-1 disabled:opacity-50"
+        <Button
+          variant="outline"
+          size="iconSm"
           onClick={() => handlePageChange(page + 1)}
           disabled={page >= totalPages}
-          aria-label="Next page"
+          aria-label={t("list.nextPage")}
+          type="button"
         >
           <ChevronRightIcon className="size-4" />
-        </button>
-        <button
-          className="rounded border p-1 disabled:opacity-50"
+        </Button>
+        <Button
+          variant="outline"
+          size="iconSm"
           onClick={() => handlePageChange(totalPages)}
           disabled={page >= totalPages}
-          aria-label="Last page"
+          aria-label={t("list.lastPage")}
+          type="button"
         >
           <ChevronDoubleRightIcon className="size-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );
 
-  // Render the table
+  // Render the records: cards on small screens, table from md up
   return (
     <div className="flex flex-col space-y-4">
-      <div className="text-card-foreground rounded-lg border border-slate-300 bg-slate-100 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className="flex flex-col gap-4 md:hidden">
+        <div className="flex items-baseline justify-between px-0.5">
+          <h3 className="text-base font-semibold tracking-tight">
+            {t("dashboard.bills")}
+          </h3>
+          <span className="text-[13px] tabular-nums text-muted-foreground">
+            {totalItems}
+          </span>
+        </div>
+        <div className="flex flex-col gap-[18px]">
+          {payments.map((payment) => (
+            <PaymentCard
+              key={payment.id}
+              payment={payment}
+              expanded={openCardId === payment.id}
+              onToggle={handleToggleCard}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="hidden rounded-2xl border border-border bg-card text-card-foreground md:block">
         <Table>
-          <TableHeader className="bg-muted/50">
-            <TableRow className="text-center">
-              <TableHead className="text-center">Bill Name</TableHead>
-              <TableHead className="text-center">Deadline</TableHead>
-              <TableHead className="text-center">Amount</TableHead>
-              <TableHead className="text-center">Payment Date</TableHead>
-              <TableHead className="text-center">Total Paid</TableHead>
-              <TableHead className="text-center">Payment Method</TableHead>
-              <TableHead className="text-center">Actions</TableHead>
+          <TableHeader className="border-b border-border">
+            <TableRow className="hover:bg-transparent">
+              <TableHead>{t("list.colBillName")}</TableHead>
+              <TableHead>{t("list.colDeadline")}</TableHead>
+              <TableHead>{t("list.colPaymentDate")}</TableHead>
+              <TableHead className="text-right">{t("list.colAmount")}</TableHead>
+              <TableHead className="text-right">{t("list.colTotalPaid")}</TableHead>
+              <TableHead>{t("list.colPaymentMethod")}</TableHead>
+              <TableHead>{t("list.colStatus")}</TableHead>
+              <TableHead className="text-right" aria-label={t("list.colActions")} />
             </TableRow>
           </TableHeader>
           <TableBody>
             {payments.length > 0 ? (
-              payments.map((payment, index) => (
-                <TableRow
-                  key={payment.id}
-                  className={`hover:bg-muted/50 ${
-                    index % 2 === 0
-                      ? "bg-slate-200 dark:bg-gray-700"
-                      : "bg-slate-300 dark:bg-gray-800"
-                  }`}
-                >
-                  <TableCell className="font-medium">
-                    <div>
-                      {payment.billName === "Otro"
-                        ? payment.description
-                        : billNameList.find((r) => r.value === payment.billName)
-                            ?.name}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    {payment.paymentDeadline}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    $ {payment.amount.toLocaleString("en-us")}
-                  </TableCell>
-                  <TableCell>
-                    {payment.paymentDate
-                      ? payment.paymentDate
-                          .toLocaleString("es-ES", {
-                            year: "numeric",
-                            month: "2-digit",
-                            day: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            seconds: "0-digit",
-                            hour12: false,
-                          })
-                          .replace("T", " ")
-                          .slice(0, -3)
-                      : ""}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    $ {(payment.totalPaid || 0).toLocaleString("en-us")}
-                  </TableCell>
-                  <TableCell>{payment.paymentMethod || ""}</TableCell>
-                  <TableCell className="w-[120px] p-0">
-                    <div className="flex justify-center gap-2">
-                      <button
-                        onClick={() => onEdit(payment)}
-                        className="flex size-6 items-center justify-center rounded-md bg-blue-500 text-white transition-colors hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700"
-                        aria-label="Edit payment"
-                        type="button"
+              payments.map((payment) => {
+                const styles = statusStyles[paymentStatus(payment, todayISO)];
+                return (
+                  <TableRow
+                    key={payment.id}
+                    className="border-b border-border last:border-0 hover:bg-muted/40"
+                  >
+                    <TableCell className="font-semibold">
+                      {displayName(payment)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatDate(payment.paymentDeadline, locale)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatPaymentDate(payment.paymentDate, locale)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatMoney(payment.amount, locale)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatMoney(payment.totalPaid, locale)}
+                    </TableCell>
+                    <TableCell>{payment.paymentMethod || ""}</TableCell>
+                    <TableCell>
+                      <span
+                        className={`inline-flex h-[26px] items-center rounded-full px-2.5 text-xs font-semibold ${styles.tag}`}
                       >
-                        <EditIcon
-                          className="size-4 text-white"
-                          stroke="currentColor"
-                        />
-                      </button>
-                      <button
-                        onClick={() => onDelete(payment.id)}
-                        className="flex size-6 items-center justify-center rounded-md bg-red-500 text-white transition-colors hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700"
-                        aria-label="Delete payment"
-                        type="button"
-                      >
-                        <DeleteIcon
-                          className="size-4 text-white"
-                          stroke="currentColor"
-                        />
-                      </button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+                        {t(styles.labelKey)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="w-[100px] p-0 pr-4">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="iconSm"
+                          onClick={() => onEdit(payment)}
+                          aria-label={t("list.editPayment")}
+                          type="button"
+                          className="text-muted-foreground/75 hover:text-foreground"
+                        >
+                          <EditIcon
+                            className="size-[18px]"
+                            stroke="currentColor"
+                          />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="iconSm"
+                          onClick={() => onDelete(payment.id)}
+                          aria-label={t("list.deletePayment")}
+                          type="button"
+                          className="text-muted-foreground/75 hover:text-danger"
+                        >
+                          <DeleteIcon
+                            className="size-[18px]"
+                            stroke="currentColor"
+                          />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             ) : (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
-                  No results.
+                <TableCell colSpan={8} className="h-24 text-center">
+                  {t("list.noResults")}
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
-          <tfoot className="bg-muted/50 font-bold">
-            <TableRow>
-              <TableCell>Total</TableCell>
+          <tfoot
+            aria-live="polite"
+            className="border-t border-border bg-muted/40 font-semibold"
+          >
+            <TableRow className="hover:bg-transparent">
+              <TableCell>{t("list.total")}</TableCell>
               <TableCell />
-              <TableCell className="text-right">
-                <div>$ {totalAmount.toLocaleString("en-us")}</div>
-              </TableCell>
               <TableCell />
-              <TableCell className="text-right">
-                <div>$ {totalPaid.toLocaleString("en-us")}</div>
+              <TableCell className="text-right tabular-nums">
+                {formatMoney(totalAmount, locale)}
               </TableCell>
-              <TableCell colSpan={2} />
+              <TableCell className="text-right tabular-nums">
+                {formatMoney(totalPaid, locale)}
+              </TableCell>
+              <TableCell colSpan={3} />
             </TableRow>
           </tfoot>
         </Table>

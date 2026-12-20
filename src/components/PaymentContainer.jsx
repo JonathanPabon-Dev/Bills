@@ -1,15 +1,49 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import PaymentService from "../api/PaymentService";
 import PaymentForm from "./PaymentForm";
 import PaymentList from "./PaymentList";
-import { CreateIcon, FilterIcon, ResetFilterIcon } from "../assets/Icons";
+import { FilterIcon, ResetFilterIcon } from "../assets/Icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import FilterModal from "./FilterModal";
-import { defaultDate, initialFilters } from "../utils/utils";
+import { defaultDate, initialFilters, quickFilters } from "../utils/utils";
+import { Button } from "./ui/button";
+import { useLanguage } from "../hooks/useLanguage";
+
+const PaymentSkeleton = ({ label }) => (
+  <div role="status" aria-live="polite">
+    <span className="sr-only">{label}</span>
+    <div aria-hidden="true" className="flex flex-col gap-3">
+      {[0, 1, 2].map((item) => (
+        <div
+          key={item}
+          className="animate-pulse rounded-3xl border-[1.5px] border-border bg-card p-4 motion-reduce:animate-none"
+        >
+          <div className="h-5 w-16 rounded-full bg-muted" />
+          <div className="mt-3 h-4 w-1/3 rounded bg-muted" />
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="h-3 w-2/3 rounded bg-muted" />
+            <div className="h-3 w-1/2 rounded bg-muted" />
+            <div className="h-3 w-2/3 rounded bg-muted" />
+            <div className="h-3 w-1/2 rounded bg-muted" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+PaymentSkeleton.propTypes = {
+  label: PropTypes.string,
+};
 
 const PaymentContainer = () => {
+  const { t, locale } = useLanguage();
+  const [summary, setSummary] = useState(null);
+  const summaryRequestRef = useRef(0);
   const [paymentData, setPaymentData] = useState(null);
   const [storedPayments, setStoredPayments] = useState([]);
   const [pagination, setPagination] = useState({
@@ -22,58 +56,74 @@ const PaymentContainer = () => {
   const [toggleFilters, setToggleFilters] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
   const [hasFilters, setHasFilters] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (payment) => {
-    if (paymentData) {
-      PaymentService.updatePayment(payment).then((response) => {
-        if (response.status === 204) {
-          toast.success("Record updated successfully");
-          loadData();
-        } else {
-          toast.error("Error updatting record");
+  const quickFilterPresets = useMemo(
+    () => quickFilters.map((filter) => ({ ...filter, value: filter.get() })),
+    [],
+  );
+
+  const handleSubmit = async (payment) => {
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      if (paymentData) {
+        const response = await PaymentService.updatePayment(payment);
+        if (response.status !== 204) {
+          throw new Error(t("errors.update"));
         }
-      });
-    } else {
-      PaymentService.createPayment(payment).then((response) => {
-        if (response.status === 201) {
-          toast.success("Record created successfully");
-          loadData();
-        } else {
-          toast.error("Error creatting record");
+        toast.success(t("toast.updated"));
+      } else {
+        const response = await PaymentService.createPayment(payment);
+        if (response.status !== 201) {
+          throw new Error(t("errors.create"));
         }
-      });
+        toast.success(t("toast.created"));
+      }
+      setPaymentData(null);
+      setToggleForm(false);
+      loadData(1);
+    } catch (error) {
+      console.error("Error saving payment:", error);
+      setSubmitError(error?.message || t("errors.save"));
+    } finally {
+      setSubmitting(false);
     }
-    setPaymentData(null);
-    setToggleForm(!toggleForm);
   };
 
   const handleCancel = () => {
     setPaymentData(null);
+    setSubmitError("");
     setToggleForm(!toggleForm);
   };
 
   const handleEdit = (payment) => {
     setPaymentData(payment);
+    setSubmitError("");
     setToggleForm(!toggleForm);
   };
 
   const handleDelete = (paymentId) => {
+    const styles = getComputedStyle(document.documentElement);
     Swal.fire({
-      text: "Confirm delete record?",
+      text: t("confirm.deleteTitle"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#009c0d",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Delete",
-      cancelButtonText: "Cancel",
+      confirmButtonColor: `hsl(${styles.getPropertyValue("--success")})`,
+      cancelButtonColor: `hsl(${styles.getPropertyValue("--danger")})`,
+      confirmButtonText: t("confirm.delete"),
+      cancelButtonText: t("confirm.cancel"),
     }).then((result) => {
       if (result.isConfirmed) {
         PaymentService.deletePayment(paymentId).then((response) => {
           if (response.status === 204) {
-            toast.success("Recored deleted successfully");
+            toast.success(t("toast.deleted"));
             loadData();
           } else {
-            toast.error("Error deleting record");
+            toast.error(t("toast.deleteError"));
           }
         });
       }
@@ -89,6 +139,17 @@ const PaymentContainer = () => {
   const loadData = useCallback(
     (newPage = 1) => {
       const currentPageSize = pagination.pageSize;
+      setLoading(true);
+      setLoadError("");
+      const requestId = summaryRequestRef.current + 1;
+      summaryRequestRef.current = requestId;
+      PaymentService.getPaymentsSummary(filters)
+        .then((data) => {
+          if (summaryRequestRef.current === requestId) setSummary(data);
+        })
+        .catch(() => {
+          if (summaryRequestRef.current === requestId) setSummary(null);
+        });
       PaymentService.getPayments(filters, newPage, currentPageSize)
         .then((response) => {
           if (response) {
@@ -106,10 +167,12 @@ const PaymentContainer = () => {
         })
         .catch((error) => {
           console.error("Error loading payments:", error);
-          toast.error("Error loading payments");
-        });
+          setLoadError(error?.message || t("dashboard.loadErrorDefault"));
+          toast.error(t("toast.loadError"));
+        })
+        .finally(() => setLoading(false));
     },
-    [filters, pagination.pageSize],
+    [filters, pagination.pageSize, t],
   );
 
   const handlePageChange = (newPage) => {
@@ -143,56 +206,209 @@ const PaymentContainer = () => {
     );
   }, [filters]);
 
+  const hasActiveFilters =
+    filters.billName !== initialFilters.billName ||
+    filters.deadlineSince !== initialFilters.deadlineSince ||
+    filters.deadlineUntil !== initialFilters.deadlineUntil;
+
+  const formatMoney = (value) => `$${Number(value || 0).toLocaleString(locale)}`;
+
+  const periodLabel = useMemo(() => {
+    const since = filters.deadlineSince;
+    const monthStart = /^(\d{4})-(\d{2})-01$/.exec(since || "");
+    if (!since && !filters.deadlineUntil) return t("summary.allPeriods");
+    if (monthStart && !filters.deadlineUntil) {
+      const date = new Date(Number(monthStart[1]), Number(monthStart[2]) - 1, 1);
+      const month = date.toLocaleDateString(locale, { month: "long" });
+      return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${date.getFullYear()}`;
+    }
+    return t("summary.customPeriod");
+  }, [filters, locale, t]);
+
+  const paidPercent = summary?.totalAmount
+    ? Math.min(100, Math.round((summary.totalPaid / summary.totalAmount) * 100))
+    : 0;
+
   return (
-    <div className="container mx-auto my-7 max-w-fit">
-      <h2 className="text-center text-2xl font-bold uppercase md:text-3xl lg:text-5xl">
-        {toggleForm ? "Payment Form" : "Payment Table"}
-      </h2>
+    <div className="my-7 pb-20 md:pb-0">
+      <div className="mb-4 hidden items-center justify-between gap-3 md:flex">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight md:text-3xl">
+            {toggleForm
+              ? paymentData
+                ? t("list.editPayment")
+                : t("dashboard.newPayment")
+              : t("dashboard.payments")}
+          </h2>
+          {!toggleForm && summary && (
+            <p className="mt-1 hidden text-sm text-muted-foreground md:block">
+              {periodLabel} · {t("summary.bills", { count: summary.count })}
+            </p>
+          )}
+        </div>
+        {!toggleForm && (
+          <div className="flex gap-2">
+            <Button
+              variant="accent"
+              size="sm"
+              className="h-10 px-4 text-sm"
+              onClick={() => setToggleForm(!toggleForm)}
+              title={t("dashboard.addNew")}
+              aria-label={t("dashboard.addNew")}
+              type="button"
+            >
+              {t("dashboard.addPayment")}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="hidden md:inline-flex"
+              onClick={() => setToggleFilters(true)}
+              title={t("dashboard.filters")}
+              aria-label={t("dashboard.filters")}
+              type="button"
+            >
+              <FilterIcon stroke="currentColor" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className={hasFilters ? "hidden md:inline-flex" : "hidden"}
+              onClick={() => handleClearFilters()}
+              title={t("dashboard.clearFilters")}
+              aria-label={t("dashboard.clearFilters")}
+              type="button"
+            >
+              <ResetFilterIcon stroke="currentColor" />
+            </Button>
+          </div>
+        )}
+      </div>
       {toggleForm ? (
         <>
           <PaymentForm
             paymentData={paymentData}
             onSubmit={handleSubmit}
             onCancel={handleCancel}
+            submitting={submitting}
+            error={submitError}
           />
         </>
       ) : (
         <>
-          <div className="my-4 flex flex-row-reverse items-center justify-between gap-5">
-            <div className="flex gap-2">
-              <button
-                className="size-8 rounded bg-green-600 p-2 text-right font-bold text-white hover:bg-green-700"
-                onClick={() => setToggleForm(!toggleForm)}
-                title="Add New"
+          {summary && (
+            <>
+              <section
+                aria-labelledby="period-total"
+                className="pt-1 text-center md:hidden"
               >
-                <CreateIcon stroke={"#eee"} />
-              </button>
-              <button
-                className="size-8 rounded bg-slate-600 p-2 text-right font-bold text-white hover:bg-slate-700"
-                onClick={() => setToggleFilters(true)}
-                title="Filters"
+                <p className="text-[13px] text-muted-foreground">{periodLabel}</p>
+                <h2
+                  id="period-total"
+                  className="mt-1 text-[40px] font-semibold leading-none tracking-tight tabular-nums"
+                >
+                  {formatMoney(summary.remaining)}
+                </h2>
+                <p className="mt-1.5 text-[13px] text-muted-foreground">
+                  {t("summary.remaining")} ·{" "}
+                  {t("summary.bills", { count: summary.count })}
+                </p>
+              </section>
+              <section
+                aria-label={t("summary.title")}
+                className="grid grid-cols-[1.1fr_1fr] grid-rows-2 gap-2.5 pt-4 md:grid-cols-3 md:grid-rows-1 md:gap-3 md:pt-0"
               >
-                <FilterIcon stroke={"#eee"} />
-              </button>
-              <button
-                className={
-                  hasFilters
-                    ? "size-8 rounded bg-slate-600 p-2 text-right font-bold text-white hover:bg-slate-700"
-                    : "hidden"
-                }
-                onClick={() => handleClearFilters()}
-                title="Clear Filters"
+                <div className="row-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] border-paid bg-card p-4 md:row-span-1 md:h-[116px] md:rounded-[20px] md:px-[18px]">
+                  <div>
+                    <span className="inline-flex h-6 items-center rounded-full bg-paid px-2.5 text-xs font-semibold text-status-ink">
+                      {t("summary.paid")}
+                    </span>
+                    <p className="mt-1 text-[22px] font-semibold tracking-tight tabular-nums md:text-2xl">
+                      {formatMoney(summary.totalPaid)}
+                    </p>
+                  </div>
+                  <div className="md:flex md:items-center md:gap-3">
+                    <div
+                      role="img"
+                      aria-label={t("summary.progressAria", {
+                        percent: paidPercent,
+                      })}
+                      className="h-1.5 overflow-hidden rounded-full bg-muted md:flex-1"
+                    >
+                      <div
+                        className="h-full rounded-full bg-paid"
+                        style={{ width: `${paidPercent}%` }}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-xs font-semibold text-muted-foreground md:mt-0">
+                      {t("summary.ofTotal", { percent: paidPercent })}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col rounded-3xl border-[1.5px] border-pending bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                  <span className="inline-flex h-6 items-center self-start rounded-full bg-pending px-2.5 text-xs font-semibold text-status-ink">
+                    {t("summary.pending")}
+                  </span>
+                  <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
+                    {summary.pendingCount}
+                  </p>
+                </div>
+                <div className="flex flex-col rounded-3xl border-[1.5px] border-overdue bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                  <span className="inline-flex h-6 items-center self-start rounded-full bg-overdue px-2.5 text-xs font-semibold text-status-ink">
+                    {t("summary.overdue")}
+                  </span>
+                  <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
+                    {summary.overdueCount}
+                  </p>
+                </div>
+              </section>
+            </>
+          )}
+          <nav
+            aria-label={t("quickFilter.label")}
+            className="mb-3 mt-4 flex flex-nowrap gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+          >
+            {quickFilterPresets.map((filter) => {
+              const active =
+                filters.deadlineSince === filter.value.deadlineSince &&
+                filters.deadlineUntil === filter.value.deadlineUntil;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    setFilters((prev) => ({ ...prev, ...filter.value }))
+                  }
+                  className={`inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm ${
+                    active
+                      ? "bg-accent font-semibold text-accent-foreground"
+                      : "bg-card font-medium text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t(filter.labelKey)}
+                </button>
+              );
+            })}
+          </nav>
+          {loading ? (
+            <PaymentSkeleton label={t("dashboard.loading")} />
+          ) : loadError ? (
+            <div
+              role="alert"
+              className="flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-overdue bg-card p-6 text-center"
+            >
+              <p className="font-semibold">{t("dashboard.loadError")}</p>
+              <p className="text-sm text-muted-foreground">{loadError}</p>
+              <Button
+                variant="accent"
+                type="button"
+                onClick={() => loadData(pagination.page)}
               >
-                <ResetFilterIcon stroke={"#eee"} />
-              </button>
+                {t("dashboard.retry")}
+              </Button>
             </div>
-            {storedPayments.length === 0 && (
-              <p className="text-lg font-bold">
-                No data found. Try add a new register.
-              </p>
-            )}
-          </div>
-          {storedPayments.length > 0 && (
+          ) : storedPayments.length > 0 ? (
             <PaymentList
               payments={storedPayments}
               onEdit={handleEdit}
@@ -201,8 +417,54 @@ const PaymentContainer = () => {
               onPageChange={handlePageChange}
               pageSize={pagination.pageSize}
             />
+          ) : hasActiveFilters ? (
+            <div className="flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-dashed border-border bg-card px-6 py-16 text-center">
+              <p className="text-base font-medium">
+                {t("dashboard.emptyFilterTitle")}
+              </p>
+              <p className="max-w-xs text-sm text-muted-foreground">
+                {t("dashboard.emptyFilterBody")}
+              </p>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => handleClearFilters()}
+              >
+                {t("dashboard.showAll")}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-dashed border-border bg-card px-6 py-16 text-center">
+              <p className="text-base font-medium">
+                {t("dashboard.emptyTitle")}
+              </p>
+              <p className="max-w-xs text-sm text-muted-foreground">
+                {t("dashboard.emptyBody")}
+              </p>
+              <Button
+                variant="accent"
+                type="button"
+                onClick={() => setToggleForm(true)}
+              >
+                {t("dashboard.addPayment")}
+              </Button>
+            </div>
           )}
         </>
+      )}
+      {!toggleForm && (
+        <button
+          type="button"
+          onClick={() => setToggleForm(true)}
+          aria-label={t("dashboard.addPayment")}
+          className="fixed bottom-6 right-5 z-20 inline-flex size-[58px] items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg shadow-black/30 transition-colors hover:bg-accent/85 md:hidden"
+        >
+          <FontAwesomeIcon
+            icon={faPlus}
+            aria-hidden="true"
+            style={{ fontSize: "22px" }}
+          />
+        </button>
       )}
       <FilterModal
         isOpen={toggleFilters}
@@ -212,10 +474,6 @@ const PaymentContainer = () => {
       />
     </div>
   );
-};
-
-PaymentContainer.propTypes = {
-  initialFilters: PropTypes.object,
 };
 
 export default PaymentContainer;
