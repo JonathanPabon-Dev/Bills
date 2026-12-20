@@ -266,12 +266,14 @@ const PaymentContainer = () => {
       remainder -= 1;
       cursor += 1;
     }
-    return entries.map(([key], index) => ({
-      key: key || "none",
-      label: key || t("summary.noMethod"),
-      percent: percents[index],
-      color: palette[index % palette.length],
-    }));
+    return entries
+      .map(([key], index) => ({
+        key: key || "none",
+        label: key || t("summary.noMethod"),
+        percent: percents[index],
+        color: palette[index % palette.length],
+      }))
+      .filter((method) => method.percent > 0);
   }, [summary, t]);
 
   const methodPie = useMemo(() => {
