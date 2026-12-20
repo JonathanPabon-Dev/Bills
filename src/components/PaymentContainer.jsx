@@ -212,11 +212,8 @@ const PaymentContainer = () => {
     if (!since && !filters.deadlineUntil) return t("summary.allPeriods");
     if (monthStart && !filters.deadlineUntil) {
       const date = new Date(Number(monthStart[1]), Number(monthStart[2]) - 1, 1);
-      const label = date.toLocaleDateString(locale, {
-        month: "long",
-        year: "numeric",
-      });
-      return label.charAt(0).toUpperCase() + label.slice(1);
+      const month = date.toLocaleDateString(locale, { month: "long" });
+      return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${date.getFullYear()}`;
     }
     return t("summary.customPeriod");
   }, [filters, locale, t]);

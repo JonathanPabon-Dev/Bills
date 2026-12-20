@@ -5,7 +5,7 @@ const Dashboard = () => {
   return (
     <div className="flex size-full flex-col">
       <Header />
-      <main className="container mx-auto px-4">
+      <main className="mx-auto w-full max-w-[1180px] px-4">
         <PaymentContainer />
       </main>
     </div>

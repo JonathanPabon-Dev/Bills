@@ -177,9 +177,7 @@ const PaymentList = ({
               <TableHead className="text-right">{t("list.colTotalPaid")}</TableHead>
               <TableHead>{t("list.colPaymentMethod")}</TableHead>
               <TableHead>{t("list.colStatus")}</TableHead>
-              <TableHead className="text-right">
-                <span className="sr-only">{t("list.colActions")}</span>
-              </TableHead>
+              <TableHead className="text-right" aria-label={t("list.colActions")} />
             </TableRow>
           </TableHeader>
           <TableBody>

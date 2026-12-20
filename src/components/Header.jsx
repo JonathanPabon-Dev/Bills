@@ -60,7 +60,7 @@ const Header = () => {
 
   return (
     <header className="border-b border-border bg-card text-card-foreground">
-      <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-2">
           <img src="bill.svg" alt="" className="size-6" />
           <span className="text-sm font-semibold tracking-tight">Bills</span>
