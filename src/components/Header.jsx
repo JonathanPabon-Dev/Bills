@@ -21,6 +21,7 @@ const Header = () => {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -28,7 +29,10 @@ const Header = () => {
       if (!menuRef.current?.contains(event.target)) setMenuOpen(false);
     };
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
@@ -56,7 +60,10 @@ const Header = () => {
     setMenuOpen(false);
   };
 
-  const toggleMenu = () => setMenuOpen((open) => !open);
+  const toggleMenu = (event) => {
+    triggerRef.current = event.currentTarget;
+    setMenuOpen((open) => !open);
+  };
 
   return (
     <header className="border-b border-border bg-card text-card-foreground">

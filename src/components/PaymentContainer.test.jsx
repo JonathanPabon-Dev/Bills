@@ -78,6 +78,47 @@ describe("PaymentContainer", () => {
     expect(within(overdue).getByText("3")).toBeInTheDocument();
   });
 
+  it("muestra el total del mes en muted, a la derecha y antes de la barra", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const tile = within(bento).getByText("Pagado").closest("div.col-span-2");
+    expect(within(tile).getByText(money(461000))).toBeInTheDocument();
+    const total = within(tile).getByText(money(793000));
+    expect(total.className).toContain("text-[11px]");
+    expect(total.className).toContain("text-muted-foreground");
+    expect(total.className).toContain("text-right");
+    expect(tile.textContent).not.toMatch(/Total/);
+    const bar = within(tile).getByRole("img");
+    expect(
+      total.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("omite medios con 0% y reparte la torta en 100 con conic-gradient", async () => {
+    mocks.paymentService.getPaymentsSummary.mockResolvedValueOnce({
+      ...summary,
+      methods: { A: 1, B: 1, C: 1, D: 0 },
+    });
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const methods = within(bento).getByText("Métodos de pago").parentElement;
+    const pie = within(methods).getByRole("img");
+    expect(pie.style.background).toContain("conic-gradient");
+    const items = within(methods).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    expect(
+      items.reduce(
+        (acc, item) => acc + Number(item.textContent.match(/(\d+)%/)[1]),
+        0,
+      ),
+    ).toBe(100);
+    expect(within(methods).queryByText("D")).toBeNull();
+  });
+
   it("muestra el totalizador del mes y la torta por medio de pago", async () => {
     renderWithLanguage(<PaymentContainer />);
     await screen.findByText(money(332000));
@@ -87,6 +128,7 @@ describe("PaymentContainer", () => {
 
     const methods = within(bento).getByText("Métodos de pago").parentElement;
     const pie = within(methods).getByRole("img");
+    expect(pie.style.background).toContain("conic-gradient");
     expect(pie).toHaveAccessibleName(
       "Reparto por medio de pago: Transferencia 52%, Efectivo 38%, Crédito 10%",
     );
@@ -158,9 +200,9 @@ describe("PaymentContainer", () => {
   });
 
   it("aplica el filtro rápido al tocar un chip", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 0));
     const user = userEvent.setup();
-    const today = new Date();
-    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     renderWithLanguage(<PaymentContainer />);
     await screen.findByText(money(332000));
 
@@ -170,7 +212,7 @@ describe("PaymentContainer", () => {
     expect(chip).toHaveAttribute("aria-pressed", "true");
     await waitFor(() =>
       expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
-        { deadlineSince: iso, deadlineUntil: iso, billName: "" },
+        { deadlineSince: "2027-01-15", deadlineUntil: "2027-01-15", billName: "" },
         1,
         10,
       ),

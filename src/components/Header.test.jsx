@@ -41,6 +41,11 @@ describe("Header", () => {
     const trigger = screen.getByRole("button", { name: "Cuenta y preferencias" });
     expect(trigger).toHaveTextContent("prueba@prueba.com");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger.querySelector("svg")).not.toBeNull();
+    expect(trigger.className).toContain("md:inline-flex");
+    expect(screen.getByRole("button", { name: "Acciones" }).className).toContain(
+      "md:hidden",
+    );
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
@@ -83,6 +88,7 @@ describe("Header", () => {
     await user.click(trigger);
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).toBeNull();
+    expect(trigger).toHaveFocus();
 
     await user.click(trigger);
     await user.click(screen.getByText("Bills"));
@@ -94,6 +100,9 @@ describe("Header", () => {
     renderHeader();
 
     await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
+    expect(
+      screen.getByRole("menuitem", { name: "Cerrar sesión" }).className,
+    ).toContain("text-danger");
     await user.click(screen.getByRole("menuitem", { name: "Cerrar sesión" }));
 
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
