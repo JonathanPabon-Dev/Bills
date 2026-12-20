@@ -429,24 +429,33 @@ const PaymentContainer = () => {
                       {formatMoney(summary.totalPaid)}
                     </p>
                   </div>
-                  <div>
-                    <span className="mb-1 block text-right text-[11px] font-medium text-muted-foreground tabular-nums">
+                  <div className="md:flex md:items-center md:gap-3">
+                    <span className="mb-1 block text-right text-[11px] font-medium text-muted-foreground tabular-nums md:order-2 md:mb-0 md:shrink-0">
                       {formatMoney(summary.totalAmount)}
                     </span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 md:flex-1">
                       <div
                         role="img"
+                        tabIndex={0}
                         aria-label={t("summary.progressAria", {
                           percent: paidPercent,
                         })}
-                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                        className="group relative h-1.5 flex-1 rounded-full bg-muted"
                       >
                         <div
                           className="h-full rounded-full bg-paid"
                           style={{ width: `${paidPercent}%` }}
                         />
+                        <span
+                          aria-hidden="true"
+                          style={{ left: `${paidPercent}%` }}
+                          className="pointer-events-none absolute bottom-[calc(100%+10px)] -translate-x-1/2 rounded-lg bg-foreground px-2 py-1 text-[11px] font-semibold leading-tight text-background opacity-0 transition-opacity duration-150 group-focus:opacity-100 group-hover:opacity-100 motion-reduce:transition-none"
+                        >
+                          {t("summary.ofTotal", { percent: paidPercent })}
+                          <span className="absolute left-1/2 top-full -translate-x-1/2 border-[5px] border-transparent border-t-foreground" />
+                        </span>
                       </div>
-                      <p className="text-xs font-semibold text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground md:hidden">
                         {t("summary.ofTotal", { percent: paidPercent })}
                       </p>
                     </div>

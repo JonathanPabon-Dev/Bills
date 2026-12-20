@@ -71,7 +71,9 @@ describe("PaymentContainer", () => {
     const bento = screen.getByRole("region", { name: "Resumen del período" });
     expect(within(bento).getByText("Pagado")).toBeInTheDocument();
     expect(within(bento).getByText(money(461000))).toBeInTheDocument();
-    expect(within(bento).getByText("58% del total")).toBeInTheDocument();
+    expect(
+      within(bento).getByText("58% del total", { selector: "p" }),
+    ).toBeInTheDocument();
     const pending = within(bento).getByText("Pendientes").parentElement;
     const overdue = within(bento).getByText("Vencidas").parentElement;
     expect(within(pending).getByText("2")).toBeInTheDocument();
@@ -94,6 +96,26 @@ describe("PaymentContainer", () => {
     expect(
       total.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("muestra el porcentaje como tooltip de la barra y lo oculta en escritorio", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const tile = within(bento).getByText("Pagado").closest("div.col-span-2");
+    const bar = within(tile).getByRole("img");
+    const tooltip = within(bar).getByText("58% del total", { selector: "span" });
+    expect(tooltip).toHaveAttribute("aria-hidden", "true");
+    expect(tooltip.className).toContain("opacity-0");
+    expect(tooltip.className).toContain("group-hover:opacity-100");
+    expect(tooltip.style.left).toBe("58%");
+    expect(bar).toHaveAttribute("tabindex", "0");
+
+    const note = within(tile).getByText("58% del total", {
+      selector: "p",
+    });
+    expect(note.className).toContain("md:hidden");
   });
 
   it("omite medios con 0% y reparte la torta en 100 con conic-gradient", async () => {
