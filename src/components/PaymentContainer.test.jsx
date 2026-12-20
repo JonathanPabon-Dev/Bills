@@ -323,4 +323,51 @@ describe("PaymentContainer", () => {
     const paymentsCalls = mocks.paymentService.getPayments.mock.calls.length;
     expect(paymentsCalls).toBeGreaterThan(1);
   });
+
+  it("muestra el error traducido si crear falla por red y no recarga", async () => {
+    const user = userEvent.setup();
+    mocks.paymentService.createPayment.mockRejectedValueOnce(
+      new Error("Failed to fetch"),
+    );
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const callsBefore = mocks.paymentService.getPayments.mock.calls.length;
+
+    await user.click(screen.getByRole("button", { name: "Agregar pago" }));
+    await user.click(screen.getByRole("button", { name: /Factura/ }));
+    await user.click(screen.getByRole("option", { name: "Luz" }));
+    await user.type(screen.getByLabelText("Monto"), "150000");
+    await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(
+      await screen.findByText("No se pudo crear el registro"),
+    ).toBeInTheDocument();
+    expect(mocks.toast.success).not.toHaveBeenCalled();
+    expect(mocks.paymentService.getPayments).toHaveBeenCalledTimes(callsBefore);
+  });
+
+  it("avisa con toast si eliminar falla en vez de dejar la promesa rechazada", async () => {
+    const user = userEvent.setup();
+    mocks.swal.fire.mockResolvedValueOnce({ isConfirmed: true });
+    mocks.paymentService.deletePayment.mockRejectedValueOnce(
+      new Error("Failed to fetch"),
+    );
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const callsBefore = mocks.paymentService.getPayments.mock.calls.length;
+
+    const [deleteButton] = await screen.findAllByRole("button", {
+      name: "Eliminar pago",
+    });
+    await user.click(deleteButton);
+
+    await waitFor(() =>
+      expect(mocks.toast.error).toHaveBeenCalledWith(
+        "Error al eliminar el registro",
+      ),
+    );
+    expect(mocks.toast.success).not.toHaveBeenCalled();
+    expect(mocks.paymentService.getPayments).toHaveBeenCalledTimes(callsBefore);
+  });
 });

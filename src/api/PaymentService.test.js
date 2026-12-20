@@ -6,6 +6,10 @@ vi.mock("../supabase/supabaseClient", () => ({
 }));
 
 const { summarizeBills } = await import("./PaymentService");
+const { default: PaymentService } = await import("./PaymentService");
+const { supabase, validateConnection } = await import(
+  "../supabase/supabaseClient"
+);
 
 const today = new Date(2027, 0, 15, 12, 0);
 
@@ -76,5 +80,56 @@ describe("PaymentService · summarizeBills", () => {
       overdueCount: 0,
       methods: {},
     });
+  });
+});
+
+describe("PaymentService · errores de red y conexión", () => {
+  it("corta la lectura cuando validateConnection devuelve false", async () => {
+    validateConnection.mockResolvedValueOnce(false);
+    supabase.from.mockClear();
+
+    await expect(PaymentService.getPayments()).rejects.toThrow(
+      "Connection error!",
+    );
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it("rechaza createPayment con el error de red en vez de resolver undefined", async () => {
+    const networkError = new Error("Failed to fetch");
+    supabase.from.mockReturnValue({
+      insert: vi.fn().mockRejectedValue(networkError),
+    });
+
+    await expect(
+      PaymentService.createPayment({ billName: "Luz", amount: 100 }),
+    ).rejects.toBe(networkError);
+  });
+
+  it("rechaza updatePayment y deletePayment cuando Supabase devuelve error", async () => {
+    const dbError = new Error("new row violates row-level security policy");
+    supabase.from.mockReturnValue({
+      update: vi.fn().mockReturnValue({
+        eq: vi.fn().mockResolvedValue({ status: 403, error: dbError }),
+      }),
+      delete: vi.fn().mockReturnValue({
+        eq: vi.fn().mockRejectedValue(new Error("Failed to fetch")),
+      }),
+    });
+
+    await expect(PaymentService.updatePayment({ id: 1 })).rejects.toBe(
+      dbError,
+    );
+    await expect(PaymentService.deletePayment(1)).rejects.toThrow(
+      "Failed to fetch",
+    );
+  });
+
+  it("devuelve la respuesta cuando la escritura sucede", async () => {
+    const response = { status: 201, error: null };
+    supabase.from.mockReturnValue({
+      insert: vi.fn().mockResolvedValue(response),
+    });
+
+    await expect(PaymentService.createPayment({})).resolves.toBe(response);
   });
 });
