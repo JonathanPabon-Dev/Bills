@@ -34,9 +34,9 @@ Artefactos de diseño: `design/system.md`, `design/system.html`, `design/bills-u
 - T7 · S1, S2 · inline · commit: 8b817b4 · FAB menta 58px en móvil + botón «Agregar pago» en escritorio
 - T8 · S6, S8 · inline · commit: 7b51724 · tabla de escritorio: columna Estado, orden y alineación del artboard, acciones ghost
 - T9 · S1 · inline · commit: 8e72327 · auth, home y 404 con la piel nueva
-- T17 · S14 · inline · commit: 496b6d2 · card: chip de estado junto al ⋮ y hero móvil solo con la cantidad de facturas + tests
-- T18 · S14 · inline · commit: 7057e89 · bento: totalizador a la derecha de la barra en escritorio y porcentaje como tooltip de la barra + tests
-- T19 · S14 · inline · commit: d883fbb · formulario: `SelectMenu` con la lista del menú de la card, campos uniformes de 48px y botones iguales + tests
+- T17 · S14 · inline · commit: 7057e89 · card: chip de estado junto al ⋮ y hero móvil solo con la cantidad de facturas + tests
+- T18 · S14 · inline · commit: d883fbb · bento: totalizador a la derecha de la barra en escritorio y porcentaje como tooltip de la barra + tests
+- T19 · S14 · inline · commit: b16dd63 · formulario: `SelectMenu` con la lista del menú de la card, campos uniformes de 48px y botones iguales + tests
 - T20 · S14 · inline · commit: — · verificación: tests, lint, build, vivo y verificador independiente
 - T11 · S13 · inline · commit: 7645c72 · resumen por método de pago en `PaymentService.summarizeBills` + tests
 - T12 · S13 · inline · commit: 3d076a6 · bento de 4 cards: totalizador en «Pagado» (sin la palabra «Total», abajo-derecha sobre % y barra) y card «Métodos de pago» con torta + tests
