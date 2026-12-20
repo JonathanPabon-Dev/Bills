@@ -24,7 +24,7 @@ const displayName = (payment) =>
     ? payment.description
     : billNameList.find((r) => r.value === payment.billName)?.name;
 
-const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete }) => {
+const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete, onMarkPaid, isMarking = false }) => {
   const { t, locale } = useLanguage();
   const [openMenu, setOpenMenu] = useState(false);
 
@@ -150,6 +150,20 @@ const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete }) => {
             aria-label={t("list.colActions")}
             className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg"
           >
+            {status !== "paid" && (
+              <button
+                type="button"
+                role="menuitem"
+                disabled={isMarking}
+                className="flex w-full px-3 py-2.5 text-left text-sm hover:bg-muted disabled:opacity-50"
+                onClick={() => {
+                  setOpenMenu(false);
+                  onMarkPaid(payment);
+                }}
+              >
+                {t("list.markPaid")}
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"
@@ -228,6 +242,8 @@ PaymentCard.propTypes = {
   onToggle: PropTypes.func.isRequired,
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
+  onMarkPaid: PropTypes.func.isRequired,
+  isMarking: PropTypes.bool,
 };
 
 export default PaymentCard;

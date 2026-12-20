@@ -30,6 +30,7 @@ const renderList = (props = {}) =>
       payments={payments}
       onEdit={() => {}}
       onDelete={() => {}}
+      onMarkPaid={() => {}}
       onPageChange={() => {}}
       pagination={{ page: 1, totalPaid: 0, totalPages: 1, totalItems: 2 }}
       pageSize={10}
@@ -44,6 +45,28 @@ describe("PaymentList", () => {
     expect(screen.getAllByRole("article")).toHaveLength(2);
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(3); // 1 encabezado + 2 filas
+  });
+
+  it("muestra la accion marcar como pagado solo en pagos no pagados", async () => {
+    const user = userEvent.setup();
+    const onMarkPaid = vi.fn();
+    renderList({ onMarkPaid });
+
+    const markButtons = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    expect(markButtons).toHaveLength(1);
+    await user.click(markButtons[0]);
+    expect(onMarkPaid).toHaveBeenCalledWith(payments[1]);
+  });
+
+  it("deshabilita marcar como pagado mientras el pago está en curso", () => {
+    renderList({ markingIds: ["b"] });
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    expect(markButton).toBeDisabled();
   });
 
   it("incluye la columna Estado en la tabla de escritorio", () => {

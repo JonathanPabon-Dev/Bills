@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import {
   EditIcon,
   DeleteIcon,
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronDoubleLeftIcon,
@@ -38,6 +39,8 @@ const PaymentList = ({
   payments = [],
   onEdit,
   onDelete,
+  onMarkPaid,
+  markingIds = [],
   pagination = { page: 1, totalPages: 1, totalItems: 0 },
   onPageChange,
   pageSize = 10,
@@ -147,6 +150,8 @@ const PaymentList = ({
               onToggle={handleToggleCard}
               onEdit={onEdit}
               onDelete={onDelete}
+              onMarkPaid={onMarkPaid}
+              isMarking={markingIds.includes(payment.id)}
             />
           ))}
         </div>
@@ -170,6 +175,8 @@ const PaymentList = ({
             {payments.length > 0 ? (
               payments.map((payment) => {
                 const styles = statusStyles[paymentStatus(payment, todayISO)];
+                const isPaid = paymentStatus(payment, todayISO) === "paid";
+                const isMarking = markingIds.includes(payment.id);
                 return (
                   <TableRow
                     key={payment.id}
@@ -198,8 +205,24 @@ const PaymentList = ({
                         {t(styles.labelKey)}
                       </span>
                     </TableCell>
-                    <TableCell className="w-[100px] p-0 pr-4">
+                    <TableCell className="w-[136px] p-0 pr-4">
                       <div className="flex justify-end gap-1">
+                        {!isPaid && (
+                          <Button
+                            variant="ghost"
+                            size="iconSm"
+                            onClick={() => onMarkPaid(payment)}
+                            aria-label={t("list.markPaid")}
+                            type="button"
+                            disabled={isMarking}
+                            className="text-muted-foreground/75 hover:text-paid"
+                          >
+                            <CheckIcon
+                              className="size-[18px]"
+                              stroke="currentColor"
+                            />
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="iconSm"
@@ -250,6 +273,8 @@ PaymentList.propTypes = {
   payments: PropTypes.arrayOf(PropTypes.object).isRequired,
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
+  onMarkPaid: PropTypes.func.isRequired,
+  markingIds: PropTypes.arrayOf(PropTypes.string),
   pagination: PropTypes.shape({
     page: PropTypes.number,
     totalPages: PropTypes.number,

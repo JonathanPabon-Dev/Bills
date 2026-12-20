@@ -17,6 +17,7 @@ const renderCard = (payment, props = {}) =>
       onToggle={noop}
       onEdit={noop}
       onDelete={noop}
+      onMarkPaid={noop}
       {...props}
     />,
   );
@@ -115,6 +116,65 @@ describe("PaymentCard", () => {
       }),
     );
     expect(onDelete).toHaveBeenCalledWith("7");
+  });
+
+  it("ofrece marcar como pagado solo si el pago no esta pagado", async () => {
+    const user = userEvent.setup();
+    const onMarkPaid = vi.fn();
+    const pendingPayment = {
+      id: "9",
+      billName: "Gas",
+      amount: 100,
+      totalPaid: 40,
+      paymentDeadline: future,
+    };
+    renderCard(pendingPayment, { onMarkPaid });
+
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
+    await user.click(
+      within(screen.getByRole("menu")).getByRole("menuitem", {
+        name: "Marcar como pagado",
+      }),
+    );
+    expect(onMarkPaid).toHaveBeenCalledWith(pendingPayment);
+  });
+
+  it("oculta marcar como pagado cuando el pago esta pagado", async () => {
+    const user = userEvent.setup();
+    renderCard({
+      id: "10",
+      billName: "Gas",
+      amount: 100,
+      totalPaid: 100,
+      paymentDeadline: future,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
+    expect(
+      within(screen.getByRole("menu")).queryByRole("menuitem", {
+        name: "Marcar como pagado",
+      }),
+    ).toBeNull();
+  });
+
+  it("deshabilita marcar como pagado mientras está en curso", async () => {
+    const user = userEvent.setup();
+    renderCard(
+      {
+        id: "11",
+        billName: "Gas",
+        amount: 100,
+        paymentDeadline: future,
+      },
+      { isMarking: true },
+    );
+
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
+    expect(
+      within(screen.getByRole("menu")).getByRole("menuitem", {
+        name: "Marcar como pagado",
+      }),
+    ).toBeDisabled();
   });
 
   it("cierra el menú con Escape", async () => {

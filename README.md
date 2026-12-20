@@ -10,6 +10,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 
 - **Panel del período:** total del mes, monto pagado con barra de avance y porcentaje, pendientes, vencidas y torta de métodos de pago.
 - **Navegación por mes:** botones a los lados del período mostrado para ir al mes anterior o siguiente.
+- **Marcar como pagado:** acción de un clic en la tabla y en el menú de la tarjeta móvil para saldar un pago pendiente o parcial; se oculta en los pagados y, si la factura no tiene medio de pago, lo solicita antes de confirmar.
 - **Estados derivados:** pagado, parcial, vencido y pendiente, calculados a partir del vencimiento y lo pagado.
 - **Filtros rápidos:** vencidas, hoy, este mes, próximos 30 días y todas.
 - **Listado:** tabla con paginación en escritorio y tarjetas expandibles en móvil, con edición y eliminación por registro.
@@ -60,7 +61,7 @@ Una sola tabla, `bills`, en Supabase:
 
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 13 archivos y 105 pruebas que cubren servicio de datos, utilidades de fecha/monto/estado, navegación de meses, traducciones, cabecera, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 13 archivos y 115 pruebas que cubren servicio de datos, utilidades de fecha/monto/estado, navegación de meses, traducciones, cabecera, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 

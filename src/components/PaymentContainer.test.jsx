@@ -59,6 +59,7 @@ beforeEach(() => {
   });
   mocks.paymentService.getPaymentsSummary.mockResolvedValue(summary);
   mocks.paymentService.createPayment.mockResolvedValue({ status: 201 });
+  mocks.paymentService.updatePayment.mockResolvedValue({ status: 204 });
 });
 
 describe("PaymentContainer", () => {
@@ -306,6 +307,181 @@ describe("PaymentContainer", () => {
     expect(
       screen.getAllByText(labelOf(previousMonth)).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("marca un pago como pagado en un clic y recarga la lista", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 30, 0));
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const callsBefore = mocks.paymentService.getPayments.mock.calls.length;
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+
+    await waitFor(() =>
+      expect(mocks.paymentService.updatePayment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "b",
+          amount: 553000,
+          totalPaid: 553000,
+          paymentDate: "2027-01-15T10:30:00",
+          paymentMethod: "Transferencia",
+        }),
+      ),
+    );
+    expect(mocks.toast.success).toHaveBeenCalledWith(
+      "Factura marcada como pagada",
+    );
+    expect(mocks.swal.fire).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments.mock.calls.length).toBeGreaterThan(
+        callsBefore,
+      ),
+    );
+    vi.useRealTimers();
+  });
+
+  it("pide el medio de pago antes de marcar si la factura no lo tiene", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 30, 0));
+    const user = userEvent.setup();
+    mocks.paymentService.getPayments.mockResolvedValue({
+      data: [
+        {
+          id: "c",
+          billName: "Luz",
+          amount: 150000,
+          totalPaid: 0,
+          paymentDeadline: "2099-01-09",
+        },
+      ],
+      totalItems: 1,
+    });
+    mocks.swal.fire.mockResolvedValueOnce({
+      isConfirmed: true,
+      value: "Efectivo",
+    });
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+
+    expect(mocks.swal.fire).toHaveBeenCalledWith(
+      expect.objectContaining({
+        input: "select",
+        showCancelButton: true,
+        inputOptions: expect.objectContaining({
+          Efectivo: "Efectivo",
+          Transferencia: "Transferencia",
+          Crédito: "Tarjeta de Crédito",
+        }),
+      }),
+    );
+    await waitFor(() =>
+      expect(mocks.paymentService.updatePayment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "c",
+          paymentMethod: "Efectivo",
+          totalPaid: 150000,
+          paymentDate: "2027-01-15T10:30:00",
+        }),
+      ),
+    );
+    expect(mocks.toast.success).toHaveBeenCalledWith(
+      "Factura marcada como pagada",
+    );
+    vi.useRealTimers();
+  });
+
+  it("no marca como pagado si se cancela la elección del medio", async () => {
+    const user = userEvent.setup();
+    mocks.paymentService.getPayments.mockResolvedValue({
+      data: [
+        {
+          id: "c",
+          billName: "Luz",
+          amount: 150000,
+          totalPaid: 0,
+          paymentDeadline: "2099-01-09",
+        },
+      ],
+      totalItems: 1,
+    });
+    mocks.swal.fire.mockResolvedValueOnce({ isConfirmed: false });
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const callsBefore = mocks.paymentService.getPayments.mock.calls.length;
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+
+    await waitFor(() => expect(mocks.swal.fire).toHaveBeenCalled());
+    expect(mocks.paymentService.updatePayment).not.toHaveBeenCalled();
+    expect(mocks.toast.success).not.toHaveBeenCalled();
+    expect(mocks.paymentService.getPayments).toHaveBeenCalledTimes(callsBefore);
+  });
+
+  it("evita doble clic mientras marca como pagado", async () => {
+    const user = userEvent.setup();
+    let resolveUpdate;
+    mocks.paymentService.updatePayment.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveUpdate = resolve;
+        }),
+    );
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+
+    expect(markButton).toBeDisabled();
+    await user.click(markButton);
+    expect(mocks.paymentService.updatePayment).toHaveBeenCalledTimes(1);
+
+    resolveUpdate({ status: 204 });
+    await waitFor(() =>
+      expect(mocks.toast.success).toHaveBeenCalledWith(
+        "Factura marcada como pagada",
+      ),
+    );
+    expect(mocks.toast.success).toHaveBeenCalledTimes(1);
+  });
+
+  it("avisa si marcar como pagado falla sin recargar", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const user = userEvent.setup();
+    mocks.paymentService.updatePayment.mockRejectedValueOnce(
+      new Error("Failed to fetch"),
+    );
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const callsBefore = mocks.paymentService.getPayments.mock.calls.length;
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+
+    await waitFor(() =>
+      expect(mocks.toast.error).toHaveBeenCalledWith(
+        "Error al actualizar el registro",
+      ),
+    );
+    expect(mocks.toast.success).not.toHaveBeenCalled();
+    expect(mocks.paymentService.getPayments).toHaveBeenCalledTimes(callsBefore);
   });
 
   it("oculta los botones de mes si el filtro no es un mes calendario", async () => {
