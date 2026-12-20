@@ -43,6 +43,7 @@ PaymentSkeleton.propTypes = {
 const PaymentContainer = () => {
   const { t, locale } = useLanguage();
   const [summary, setSummary] = useState(null);
+  const summaryRequestRef = useRef(0);
   const [paymentData, setPaymentData] = useState(null);
   const [storedPayments, setStoredPayments] = useState([]);
   const [pagination, setPagination] = useState({
@@ -140,9 +141,15 @@ const PaymentContainer = () => {
       const currentPageSize = pagination.pageSize;
       setLoading(true);
       setLoadError("");
+      const requestId = summaryRequestRef.current + 1;
+      summaryRequestRef.current = requestId;
       PaymentService.getPaymentsSummary(filters)
-        .then((data) => setSummary(data))
-        .catch(() => setSummary(null));
+        .then((data) => {
+          if (summaryRequestRef.current === requestId) setSummary(data);
+        })
+        .catch(() => {
+          if (summaryRequestRef.current === requestId) setSummary(null);
+        });
       PaymentService.getPayments(filters, newPage, currentPageSize)
         .then((response) => {
           if (response) {
