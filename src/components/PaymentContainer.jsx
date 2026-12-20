@@ -225,11 +225,7 @@ const PaymentContainer = () => {
 
   return (
     <div className="my-7 pb-20 md:pb-0">
-      <div
-        className={`mb-4 items-center justify-between gap-3 ${
-          toggleForm ? "flex" : "hidden md:flex"
-        }`}
-      >
+      <div className="mb-4 hidden items-center justify-between gap-3 md:flex">
         <div>
           <h2 className="text-xl font-semibold tracking-tight md:text-3xl">
             {toggleForm

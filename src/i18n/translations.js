@@ -103,6 +103,8 @@ export const translations = {
     "list.lastPage": "Last page",
 
     "form.cancel": "Cancel",
+    "form.back": "Back",
+    "form.totalPaidHint": "If left empty, the full amount is used.",
     "form.send": "Save",
     "form.saveChanges": "Save Changes",
     "form.sending": "Saving…",
@@ -236,6 +238,8 @@ export const translations = {
     "list.lastPage": "Última página",
 
     "form.cancel": "Cancelar",
+    "form.back": "Volver",
+    "form.totalPaidHint": "Si lo dejás vacío, se usa el monto completo.",
     "form.send": "Guardar",
     "form.saveChanges": "Guardar cambios",
     "form.sending": "Guardando…",
