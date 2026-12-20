@@ -13,7 +13,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Filtros rápidos:** vencidas, hoy, este mes, próximos 30 días y todas.
 - **Listado:** tabla con paginación en escritorio y tarjetas expandibles en móvil, con edición y eliminación por registro.
 - **Formulario de pago:** factura (con opción «Otro»), monto, vencimiento, medio de pago, fecha de pago y total pagado parcial.
-- **Cuenta:** registro e inicio de sesión con Supabase Auth; rutas privadas protegidas.
+- **Cuenta:** registro e inicio de sesión con Supabase Auth; recuperación de contraseña por correo; rutas privadas protegidas.
 - **Preferencias:** español/inglés y tema claro/oscuro.
 - **Estados de UI:** esqueleto de carga, error con reintento y estados vacíos.
 

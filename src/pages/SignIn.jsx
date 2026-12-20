@@ -7,12 +7,13 @@ import LanguageToggle from "../components/LanguageToggle";
 import { useLanguage } from "../hooks/useLanguage";
 
 const SignIn = () => {
-  const { signIn } = useAuth();
+  const { signIn, resetPassword } = useAuth();
   const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPasword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [emailError, setEmailError] = useState("");
   const navigate = useNavigate();
 
@@ -45,6 +46,29 @@ const SignIn = () => {
       return regex.test(email);
     }
     return true;
+  };
+
+  const handleForgotPassword = async () => {
+    if (email === "" || !validateEmail(email)) {
+      setEmailError(t("auth.wrongEmail"));
+      return;
+    }
+    try {
+      setResetting(true);
+      const result = await resetPassword(email);
+      if (result.success) {
+        setError("");
+        toast.success(t("auth.resetSent"));
+      } else {
+        setError(result.error.message);
+        toast.error(result.error.message);
+      }
+    } catch (error) {
+      setError(error.message);
+      toast.error(error.message);
+    } finally {
+      setResetting(false);
+    }
   };
 
   const handleEmailBlur = () => {
@@ -122,6 +146,14 @@ const SignIn = () => {
           >
             {t("auth.signIn")}
           </Button>
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={resetting}
+            className="mt-3 self-center text-sm text-primary underline underline-offset-2"
+          >
+            {t("auth.forgotPassword")}
+          </button>
         </div>
       </form>
       <Link
