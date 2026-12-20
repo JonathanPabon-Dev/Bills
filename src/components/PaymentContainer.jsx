@@ -360,7 +360,10 @@ const PaymentContainer = () => {
               </section>
             </>
           )}
-          <div className="-my-1 mb-3 mt-4 flex flex-nowrap gap-2 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
+          <nav
+            aria-label={t("quickFilter.label")}
+            className="mb-3 mt-4 flex flex-nowrap gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+          >
             {quickFilterPresets.map((filter) => {
               const active =
                 filters.deadlineSince === filter.value.deadlineSince &&
@@ -373,17 +376,17 @@ const PaymentContainer = () => {
                   onClick={() =>
                     setFilters((prev) => ({ ...prev, ...filter.value }))
                   }
-                  className={`inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-md border px-3 text-sm font-medium md:min-h-8 ${
+                  className={`inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm ${
                     active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-foreground hover:bg-muted"
+                      ? "bg-accent font-semibold text-accent-foreground"
+                      : "bg-card font-medium text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {t(filter.labelKey)}
                 </button>
               );
             })}
-          </div>
+          </nav>
           {loading ? (
             <PaymentSkeleton label={t("dashboard.loading")} />
           ) : loadError ? (

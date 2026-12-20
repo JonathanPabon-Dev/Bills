@@ -60,6 +60,7 @@ export const translations = {
     "summary.allPeriods": "All periods",
     "summary.customPeriod": "Filtered period",
 
+    "quickFilter.label": "Quick filters",
     "quickFilter.overdue": "Overdue",
     "quickFilter.today": "Today",
     "quickFilter.month": "This month",
@@ -191,6 +192,7 @@ export const translations = {
     "summary.allPeriods": "Todos los períodos",
     "summary.customPeriod": "Período filtrado",
 
+    "quickFilter.label": "Filtros rápidos",
     "quickFilter.overdue": "Vencidas",
     "quickFilter.today": "Hoy",
     "quickFilter.month": "Este mes",
