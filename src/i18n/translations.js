@@ -6,8 +6,6 @@ export const translations = {
     "config.totalPaid": "Total Paid",
     "config.paymentMethod": "Payment Method",
     "config.billName": "Bill Name",
-    "config.deadlineSince": "Deadline Since",
-    "config.deadlineUntil": "Deadline Until",
     "config.description": "Bill name",
     "config.selectOption": "Select an option",
 
@@ -35,7 +33,6 @@ export const translations = {
     "dashboard.newPayment": "New payment",
     "dashboard.addNew": "Add New",
     "dashboard.filters": "Filters",
-    "dashboard.clearFilters": "Clear Filters",
     "dashboard.loading": "Loading payments…",
     "dashboard.loadError": "Could not load payments",
     "dashboard.loadErrorDefault": "Could not load payments",
@@ -71,8 +68,6 @@ export const translations = {
     "quickFilter.next30": "Next 30 days",
     "quickFilter.all": "All",
 
-    "filters.title": "Filters",
-    "filters.close": "Close",
 
     "list.colBillName": "Bill Name",
     "list.colDeadline": "Deadline",
@@ -144,8 +139,6 @@ export const translations = {
     "config.totalPaid": "Total pagado",
     "config.paymentMethod": "Medio de pago",
     "config.billName": "Factura",
-    "config.deadlineSince": "Vence desde",
-    "config.deadlineUntil": "Vence hasta",
     "config.description": "Nombre de la factura",
     "config.selectOption": "Seleccioná una opción",
 
@@ -173,7 +166,6 @@ export const translations = {
     "dashboard.newPayment": "Nuevo pago",
     "dashboard.addNew": "Agregar",
     "dashboard.filters": "Filtros",
-    "dashboard.clearFilters": "Limpiar filtros",
     "dashboard.loading": "Cargando pagos…",
     "dashboard.loadError": "No se pudieron cargar los pagos",
     "dashboard.loadErrorDefault": "No se pudieron cargar los pagos",
@@ -210,8 +202,6 @@ export const translations = {
     "quickFilter.next30": "Próximos 30 días",
     "quickFilter.all": "Todas",
 
-    "filters.title": "Filtros",
-    "filters.close": "Cerrar",
 
     "list.colBillName": "Factura",
     "list.colDeadline": "Vencimiento",

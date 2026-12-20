@@ -19,7 +19,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../api/PaymentService", () => ({ default: mocks.paymentService }));
 vi.mock("react-toastify", () => ({ toast: mocks.toast }));
 vi.mock("sweetalert2", () => ({ default: mocks.swal }));
-vi.mock("./FilterModal", () => ({ default: () => null }));
 
 const money = (value) => `$${Number(value).toLocaleString("es-CO")}`;
 
@@ -101,6 +100,61 @@ describe("PaymentContainer", () => {
 
     await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(2));
     expect(screen.getByRole("table")).toBeInTheDocument();
+  });
+
+  it("agrupa los filtros en un botón a la izquierda de Agregar pago", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const filtersBtn = screen.getByRole("button", { name: "Filtros" });
+    const addBtn = screen.getByRole("button", { name: "Agregar pago" });
+    expect(
+      filtersBtn.compareDocumentPosition(addBtn) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await user.click(filtersBtn);
+    const popover = screen.getByRole("group", { name: "Filtros rápidos" });
+    expect(within(popover).getAllByRole("button")).toHaveLength(5);
+    expect(filtersBtn).toHaveAttribute("aria-expanded", "true");
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
+    expect(filtersBtn).toHaveFocus();
+  });
+
+  it("aplica la opción elegida en el popover y lo cierra", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    const popover = screen.getByRole("group", { name: "Filtros rápidos" });
+    await user.click(within(popover).getByRole("button", { name: "Todas" }));
+
+    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
+        { deadlineSince: "", deadlineUntil: "", billName: "" },
+        1,
+        10,
+      ),
+    );
+    expect(screen.getByRole("button", { name: "Filtros" })).toHaveFocus();
+  });
+
+  it("cierra el popover al tocar fuera", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(screen.getByRole("group", { name: "Filtros rápidos" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("region", { name: "Resumen del período" }));
+    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
   });
 
   it("aplica el filtro rápido al tocar un chip", async () => {

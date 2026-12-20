@@ -1,15 +1,18 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faChevronDown,
+  faPlus,
+} from "@fortawesome/free-solid-svg-icons";
 import PaymentService from "../api/PaymentService";
 import PaymentForm from "./PaymentForm";
 import PaymentList from "./PaymentList";
-import { FilterIcon, ResetFilterIcon } from "../assets/Icons";
+import { FilterIcon } from "../assets/Icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
-import FilterModal from "./FilterModal";
-import { defaultDate, initialFilters, quickFilters } from "../utils/utils";
+import { initialFilters, quickFilters } from "../utils/utils";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -53,9 +56,10 @@ const PaymentContainer = () => {
     totalPages: 1,
   });
   const [toggleForm, setToggleForm] = useState(false);
-  const [toggleFilters, setToggleFilters] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
-  const [hasFilters, setHasFilters] = useState(false);
+  const filterMenuRef = useRef(null);
+  const filterButtonRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -197,14 +201,23 @@ const PaymentContainer = () => {
   }, []);
 
   useEffect(() => {
-    setHasFilters(
-      (filters.billName !== undefined && filters.billName !== "") ||
-        (filters.deadlineSince !== undefined &&
-          filters.deadlineSince !== "" &&
-          filters.deadlineSince !== defaultDate()) ||
-        (filters.deadlineUntil !== undefined && filters.deadlineUntil !== ""),
-    );
-  }, [filters]);
+    if (!filtersOpen) return;
+    const handlePointerDown = (event) => {
+      if (!filterMenuRef.current?.contains(event.target)) setFiltersOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setFiltersOpen(false);
+        filterButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [filtersOpen]);
 
   const hasActiveFilters =
     filters.billName !== initialFilters.billName ||
@@ -290,7 +303,74 @@ const PaymentContainer = () => {
           )}
         </div>
         {!toggleForm && (
-          <div className="flex gap-2">
+          <div className="flex items-center gap-3">
+            <div className="relative" ref={filterMenuRef}>
+              <Button
+                ref={filterButtonRef}
+                variant="outline"
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={filtersOpen}
+                aria-controls="quick-filter-menu"
+                onClick={() => setFiltersOpen((open) => !open)}
+                className="h-10 rounded-full px-3.5 text-sm"
+              >
+                <FilterIcon className="size-4" stroke="currentColor" />
+                {t("dashboard.filters")}
+                <FontAwesomeIcon
+                  icon={faChevronDown}
+                  aria-hidden="true"
+                  className={`transition-transform duration-200 motion-reduce:transition-none ${
+                    filtersOpen ? "rotate-180" : ""
+                  }`}
+                  style={{ fontSize: "12px" }}
+                />
+              </Button>
+              {filtersOpen && (
+                <div
+                  id="quick-filter-menu"
+                  role="group"
+                  aria-label={t("quickFilter.label")}
+                  className="absolute right-0 top-full z-20 mt-2.5 w-64 rounded-2xl border border-border bg-card p-2 shadow-lg"
+                >
+                  <p className="px-2.5 pb-2 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t("quickFilter.label")}
+                  </p>
+                  {quickFilterPresets.map((filter) => {
+                    const active =
+                      filters.deadlineSince === filter.value.deadlineSince &&
+                      filters.deadlineUntil === filter.value.deadlineUntil;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setFilters((prev) => ({ ...prev, ...filter.value }));
+                          setFiltersOpen(false);
+                          filterButtonRef.current?.focus();
+                        }}
+                        className={`flex h-9 w-full items-center justify-between rounded-[10px] px-2.5 text-left text-sm ${
+                          active
+                            ? "bg-accent font-semibold text-accent-foreground"
+                            : "font-medium text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        {t(filter.labelKey)}
+                        {active && (
+                          <FontAwesomeIcon
+                            icon={faCheck}
+                            aria-hidden="true"
+                            style={{ fontSize: "13px" }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <span aria-hidden="true" className="h-7 w-px bg-border" />
             <Button
               variant="accent"
               size="sm"
@@ -301,28 +381,6 @@ const PaymentContainer = () => {
               type="button"
             >
               {t("dashboard.addPayment")}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="hidden md:inline-flex"
-              onClick={() => setToggleFilters(true)}
-              title={t("dashboard.filters")}
-              aria-label={t("dashboard.filters")}
-              type="button"
-            >
-              <FilterIcon stroke="currentColor" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className={hasFilters ? "hidden md:inline-flex" : "hidden"}
-              onClick={() => handleClearFilters()}
-              title={t("dashboard.clearFilters")}
-              aria-label={t("dashboard.clearFilters")}
-              type="button"
-            >
-              <ResetFilterIcon stroke="currentColor" />
             </Button>
           </div>
         )}
@@ -555,12 +613,6 @@ const PaymentContainer = () => {
           />
         </button>
       )}
-      <FilterModal
-        isOpen={toggleFilters}
-        onClose={() => setToggleFilters(false)}
-        filters={filters}
-        setFilters={setFilters}
-      />
     </div>
   );
 };
