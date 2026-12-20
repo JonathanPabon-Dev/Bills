@@ -61,12 +61,6 @@ const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete }) => {
     <article
       className={`relative rounded-3xl border-[1.5px] bg-card p-4 text-card-foreground ${styles.border}`}
     >
-      <span
-        className={`absolute -top-[13px] left-4 inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold tracking-wide ${styles.tag}`}
-      >
-        {t(styles.labelKey)}
-      </span>
-
       <button
         type="button"
         onClick={() => onToggle(payment.id)}
@@ -74,7 +68,7 @@ const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete }) => {
         aria-controls={detailsId}
         className="w-full rounded-3xl text-left"
       >
-        <span className="block truncate pr-8 text-base font-semibold tracking-tight">
+        <span className="block truncate pr-28 text-base font-semibold tracking-tight">
           {displayName(payment)}
         </span>
         <span className="mb-1 mt-0.5 block text-[26px] font-bold leading-tight tracking-tight tabular-nums">
@@ -125,7 +119,15 @@ const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete }) => {
         </span>
       </button>
 
-      <div className="absolute right-2 top-2" data-card-menu>
+      <div
+        className="absolute right-2 top-2 flex items-center gap-1"
+        data-card-menu
+      >
+        <span
+          className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold tracking-wide ${styles.tag}`}
+        >
+          {t(styles.labelKey)}
+        </span>
         <Button
           variant="ghost"
           size="iconSm"

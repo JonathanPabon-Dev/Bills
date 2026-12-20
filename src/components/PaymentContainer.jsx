@@ -413,7 +413,6 @@ const PaymentContainer = () => {
                   {formatMoney(summary.remaining)}
                 </h2>
                 <p className="mt-1.5 text-[13px] text-muted-foreground">
-                  {t("summary.remaining")} ·{" "}
                   {t("summary.bills", { count: summary.count })}
                 </p>
               </section>

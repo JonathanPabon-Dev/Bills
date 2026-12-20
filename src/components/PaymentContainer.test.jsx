@@ -66,7 +66,7 @@ describe("PaymentContainer", () => {
     renderWithLanguage(<PaymentContainer />);
 
     expect(await screen.findByText(money(332000))).toBeInTheDocument();
-    expect(screen.getByText(/Falta pagar · 2 facturas/)).toBeInTheDocument();
+    expect(screen.getByText("2 facturas")).toBeInTheDocument();
 
     const bento = screen.getByRole("region", { name: "Resumen del período" });
     expect(within(bento).getByText("Pagado")).toBeInTheDocument();
