@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   EditIcon,
@@ -45,20 +45,6 @@ const PaymentList = ({
   const { t, locale } = useLanguage();
   const [openCardId, setOpenCardId] = useState(null);
   const todayISO = isoToday();
-
-  const { totalAmount, totalPaid } = useMemo(
-    () => ({
-      totalAmount: payments.reduce(
-        (acc, payment) => acc + Number(payment.amount || 0),
-        0,
-      ),
-      totalPaid: payments.reduce(
-        (acc, payment) => acc + Number(payment.totalPaid || 0),
-        0,
-      ),
-    }),
-    [payments],
-  );
 
   const { page = 1, totalPages = 1, totalItems = 0 } = pagination;
   const startItem = Math.min((page - 1) * pageSize + 1, totalItems);
@@ -253,23 +239,6 @@ const PaymentList = ({
               </TableRow>
             )}
           </TableBody>
-          <tfoot
-            aria-live="polite"
-            className="border-t border-border bg-muted/40 font-semibold"
-          >
-            <TableRow className="hover:bg-transparent">
-              <TableCell>{t("list.total")}</TableCell>
-              <TableCell />
-              <TableCell />
-              <TableCell className="text-right tabular-nums">
-                {formatMoney(totalAmount, locale)}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatMoney(totalPaid, locale)}
-              </TableCell>
-              <TableCell colSpan={3} />
-            </TableRow>
-          </tfoot>
         </Table>
       </div>
       {totalPages > 1 && renderPagination()}
