@@ -1,0 +1,181 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import PaymentContainer from "./PaymentContainer";
+import { renderWithLanguage } from "../test/render";
+
+const mocks = vi.hoisted(() => ({
+  paymentService: {
+    getPayments: vi.fn(),
+    getPaymentsSummary: vi.fn(),
+    createPayment: vi.fn(),
+    updatePayment: vi.fn(),
+    deletePayment: vi.fn(),
+  },
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+  swal: { fire: vi.fn(() => Promise.resolve({ isConfirmed: false })) },
+}));
+
+vi.mock("../api/PaymentService", () => ({ default: mocks.paymentService }));
+vi.mock("react-toastify", () => ({ toast: mocks.toast }));
+vi.mock("sweetalert2", () => ({ default: mocks.swal }));
+vi.mock("./FilterModal", () => ({ default: () => null }));
+
+const money = (value) => `$${Number(value).toLocaleString("es-CO")}`;
+
+const payments = [
+  {
+    id: "a",
+    billName: "Agua",
+    amount: 240000,
+    totalPaid: 240000,
+    paymentDeadline: "2099-01-09",
+    paymentMethod: "Efectivo",
+  },
+  {
+    id: "b",
+    billName: "Arriendo",
+    amount: 553000,
+    totalPaid: 221000,
+    paymentDeadline: "2000-01-31",
+    paymentMethod: "Transferencia",
+  },
+];
+
+const summary = {
+  totalAmount: 793000,
+  totalPaid: 461000,
+  remaining: 332000,
+  count: 2,
+  pendingCount: 1,
+  overdueCount: 1,
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.paymentService.getPayments.mockResolvedValue({
+    data: payments,
+    totalItems: payments.length,
+  });
+  mocks.paymentService.getPaymentsSummary.mockResolvedValue(summary);
+  mocks.paymentService.createPayment.mockResolvedValue({ status: 201 });
+});
+
+describe("PaymentContainer", () => {
+  it("muestra el hero y el bento con los totales del período", async () => {
+    renderWithLanguage(<PaymentContainer />);
+
+    expect(await screen.findByText(money(332000))).toBeInTheDocument();
+    expect(screen.getByText(/Falta pagar · 2 facturas/)).toBeInTheDocument();
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    expect(within(bento).getByText("Pagado")).toBeInTheDocument();
+    expect(within(bento).getByText(money(461000))).toBeInTheDocument();
+    expect(within(bento).getByText("58% del total")).toBeInTheDocument();
+    expect(within(bento).getByText("Pendientes")).toBeInTheDocument();
+    expect(within(bento).getByText("Vencidas")).toBeInTheDocument();
+  });
+
+  it("lista los pagos como cards y como tabla", async () => {
+    renderWithLanguage(<PaymentContainer />);
+
+    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(2));
+    expect(screen.getByRole("table")).toBeInTheDocument();
+  });
+
+  it("aplica el filtro rápido al tocar un chip", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const chip = screen.getByRole("button", { name: "Hoy" });
+    await user.click(chip);
+
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    const today = new Date();
+    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
+        { deadlineSince: iso, deadlineUntil: iso, billName: "" },
+        1,
+        10,
+      ),
+    );
+  });
+
+  it("muestra el esqueleto mientras carga", () => {
+    mocks.paymentService.getPayments.mockReturnValue(new Promise(() => {}));
+    mocks.paymentService.getPaymentsSummary.mockReturnValue(new Promise(() => {}));
+    renderWithLanguage(<PaymentContainer />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando pagos…");
+  });
+
+  it("muestra el error de carga y reintenta", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.paymentService.getPayments.mockRejectedValueOnce(new Error("Caído"));
+    renderWithLanguage(<PaymentContainer />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se pudieron cargar los pagos",
+    );
+    expect(mocks.toast.error).toHaveBeenCalled();
+
+    const calls = mocks.paymentService.getPayments.mock.calls.length;
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments.mock.calls.length).toBeGreaterThan(
+        calls,
+      ),
+    );
+    expect(await screen.findByText(money(332000))).toBeInTheDocument();
+  });
+
+  it("muestra el vacío inicial y abre el formulario desde su botón", async () => {
+    const user = userEvent.setup();
+    mocks.paymentService.getPayments.mockResolvedValue({ data: [], totalItems: 0 });
+    mocks.paymentService.getPaymentsSummary.mockResolvedValue({
+      ...summary,
+      totalPaid: 0,
+      remaining: 0,
+      count: 0,
+      pendingCount: 0,
+      overdueCount: 0,
+    });
+    renderWithLanguage(<PaymentContainer />);
+
+    expect(await screen.findByText("Todavía no hay pagos")).toBeInTheDocument();
+    const [emptyAction] = screen.getAllByRole("button", { name: "Agregar pago" });
+    await user.click(emptyAction);
+
+    expect(
+      screen.getAllByRole("heading", { name: "Nuevo pago" }).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeInTheDocument();
+  });
+
+  it("crea un pago desde el formulario y recarga la lista", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Agregar pago" }));
+    await user.selectOptions(screen.getByLabelText("Factura"), "Luz");
+    await user.type(screen.getByLabelText("Monto"), "150000");
+    await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(mocks.paymentService.createPayment).toHaveBeenCalledTimes(1),
+    );
+    expect(mocks.paymentService.createPayment.mock.calls[0][0]).toMatchObject({
+      billName: "Luz",
+      amount: "150000",
+      paymentDeadline: "2027-01-28",
+    });
+    expect(mocks.toast.success).toHaveBeenCalledWith("Registro creado");
+    const paymentsCalls = mocks.paymentService.getPayments.mock.calls.length;
+    expect(paymentsCalls).toBeGreaterThan(1);
+  });
+});

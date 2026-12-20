@@ -1,0 +1,65 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../supabase/supabaseClient", () => ({
+  supabase: { from: vi.fn() },
+  validateConnection: vi.fn(async () => true),
+}));
+
+const { summarizeBills } = await import("./PaymentService");
+
+const today = new Date(2027, 0, 15, 12, 0);
+
+describe("PaymentService · summarizeBills", () => {
+  it("suma monto, pagado y saldo pendiente del conjunto filtrado", () => {
+    const summary = summarizeBills(
+      [
+        { amount: 240000, totalPaid: 240000, paymentDeadline: "2027-01-09" },
+        { amount: 553000, totalPaid: 221000, paymentDeadline: "2027-01-31" },
+      ],
+      today,
+    );
+
+    expect(summary.totalAmount).toBe(793000);
+    expect(summary.totalPaid).toBe(461000);
+    expect(summary.remaining).toBe(332000);
+    expect(summary.count).toBe(2);
+  });
+
+  it("no cuenta saldo negativo cuando se pagó de más", () => {
+    const summary = summarizeBills(
+      [{ amount: 100, totalPaid: 150, paymentDeadline: "2027-01-09" }],
+      today,
+    );
+
+    expect(summary.remaining).toBe(0);
+    expect(summary.totalPaid).toBe(150);
+  });
+
+  it("separa vencidas de pendientes y excluye las pagadas de ambas", () => {
+    const summary = summarizeBills(
+      [
+        { amount: 100, totalPaid: 100, paymentDeadline: "2026-12-01" },
+        { amount: 200, totalPaid: 0, paymentDeadline: "2027-01-14" },
+        { amount: 300, totalPaid: 50, paymentDeadline: "2027-01-10" },
+        { amount: 400, totalPaid: 0, paymentDeadline: "2027-02-01" },
+        { amount: 500, totalPaid: 0, paymentDeadline: "2027-01-15" },
+      ],
+      today,
+    );
+
+    expect(summary.count).toBe(5);
+    expect(summary.overdueCount).toBe(2);
+    expect(summary.pendingCount).toBe(2);
+  });
+
+  it("devuelve ceros con la lista vacía", () => {
+    expect(summarizeBills([], today)).toEqual({
+      totalAmount: 0,
+      totalPaid: 0,
+      remaining: 0,
+      count: 0,
+      pendingCount: 0,
+      overdueCount: 0,
+    });
+  });
+});
