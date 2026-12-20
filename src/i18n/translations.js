@@ -28,6 +28,7 @@ export const translations = {
     "auth.signInLink": "Sign in!",
     "auth.backHome": "Back to home",
     "header.actions": "Actions",
+    "header.account": "Account and preferences",
 
     "dashboard.payments": "Payments",
     "dashboard.newPayment": "New payment",
@@ -77,8 +78,6 @@ export const translations = {
     "list.colPaymentMethod": "Payment Method",
     "list.colActions": "Actions",
     "list.colStatus": "Status",
-    "list.total": "Total",
-    "list.totalPaid": "Total paid",
     "list.dueShort": "Due",
     "list.paidShort": "Paid",
     "list.amountDue": "Amount due",
@@ -161,6 +160,7 @@ export const translations = {
     "auth.signInLink": "¡Ingresá!",
     "auth.backHome": "Volver al inicio",
     "header.actions": "Acciones",
+    "header.account": "Cuenta y preferencias",
 
     "dashboard.payments": "Pagos",
     "dashboard.newPayment": "Nuevo pago",
@@ -211,8 +211,6 @@ export const translations = {
     "list.colPaymentMethod": "Medio de pago",
     "list.colActions": "Acciones",
     "list.colStatus": "Estado",
-    "list.total": "Total",
-    "list.totalPaid": "Total pagado",
     "list.dueShort": "Vence",
     "list.paidShort": "Pagado",
     "list.amountDue": "Valor a pagar",

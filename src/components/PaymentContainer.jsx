@@ -266,7 +266,7 @@ const PaymentContainer = () => {
       remainder -= 1;
       cursor += 1;
     }
-    return entries.map(([key, amount], index) => ({
+    return entries.map(([key], index) => ({
       key: key || "none",
       label: key || t("summary.noMethod"),
       percent: percents[index],

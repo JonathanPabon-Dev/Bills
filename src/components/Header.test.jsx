@@ -1,0 +1,112 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import Header from "./Header";
+import { LanguageProvider } from "../context/LanguageContext";
+
+const mocks = vi.hoisted(() => ({
+  signOut: vi.fn(),
+  toast: { error: vi.fn(), success: vi.fn() },
+}));
+
+vi.mock("../hooks/useAuth", () => ({
+  useAuth: () => ({
+    session: { user: { email: "prueba@prueba.com" } },
+    signOut: mocks.signOut,
+  }),
+}));
+vi.mock("react-toastify", () => ({ toast: mocks.toast }));
+
+const renderHeader = () => {
+  localStorage.setItem("lang", "es");
+  return render(
+    <MemoryRouter>
+      <LanguageProvider>
+        <Header />
+      </LanguageProvider>
+    </MemoryRouter>,
+  );
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.signOut.mockResolvedValue({ success: true });
+});
+
+describe("Header", () => {
+  it("muestra solo el correo con la flecha en escritorio y el menú arranca cerrado", () => {
+    renderHeader();
+
+    const trigger = screen.getByRole("button", { name: "Cuenta y preferencias" });
+    expect(trigger).toHaveTextContent("prueba@prueba.com");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("abre el menú con tema, idioma y cerrar sesión, y cambia el tema", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+    expect(
+      within(menu).getByRole("menuitem", { name: "Cambiar a tema oscuro" }),
+    ).toBeInTheDocument();
+    expect(
+      within(menu).getByRole("menuitem", { name: "Cerrar sesión" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(menu).getByRole("menuitem", { name: "Cambiar a tema oscuro" }),
+    );
+    expect(document.documentElement).toHaveClass("dark");
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("cambia el idioma desde el menú", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
+    await user.click(screen.getByRole("menuitem", { name: "English" }));
+
+    expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("cierra el menú con Escape y al tocar afuera", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    const trigger = screen.getByRole("button", { name: "Cuenta y preferencias" });
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    await user.click(trigger);
+    await user.click(screen.getByText("Bills"));
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("cierra sesión desde el menú", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
+    await user.click(screen.getByRole("menuitem", { name: "Cerrar sesión" }));
+
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("en móvil el disparador es el botón de acciones y el menú muestra el correo", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
+    const menu = screen.getByRole("menu");
+    expect(menu).toHaveTextContent("prueba@prueba.com");
+    expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+  });
+});
