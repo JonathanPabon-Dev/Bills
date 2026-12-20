@@ -1,15 +1,18 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faChevronDown,
+  faPlus,
+} from "@fortawesome/free-solid-svg-icons";
 import PaymentService from "../api/PaymentService";
 import PaymentForm from "./PaymentForm";
 import PaymentList from "./PaymentList";
-import { FilterIcon, ResetFilterIcon } from "../assets/Icons";
+import { FilterIcon } from "../assets/Icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
-import FilterModal from "./FilterModal";
-import { defaultDate, initialFilters, quickFilters } from "../utils/utils";
+import { initialFilters, quickFilters } from "../utils/utils";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -53,9 +56,10 @@ const PaymentContainer = () => {
     totalPages: 1,
   });
   const [toggleForm, setToggleForm] = useState(false);
-  const [toggleFilters, setToggleFilters] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
-  const [hasFilters, setHasFilters] = useState(false);
+  const filterMenuRef = useRef(null);
+  const filterButtonRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -197,14 +201,23 @@ const PaymentContainer = () => {
   }, []);
 
   useEffect(() => {
-    setHasFilters(
-      (filters.billName !== undefined && filters.billName !== "") ||
-        (filters.deadlineSince !== undefined &&
-          filters.deadlineSince !== "" &&
-          filters.deadlineSince !== defaultDate()) ||
-        (filters.deadlineUntil !== undefined && filters.deadlineUntil !== ""),
-    );
-  }, [filters]);
+    if (!filtersOpen) return;
+    const handlePointerDown = (event) => {
+      if (!filterMenuRef.current?.contains(event.target)) setFiltersOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setFiltersOpen(false);
+        filterButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [filtersOpen]);
 
   const hasActiveFilters =
     filters.billName !== initialFilters.billName ||
@@ -229,6 +242,51 @@ const PaymentContainer = () => {
     ? Math.min(100, Math.round((summary.totalPaid / summary.totalAmount) * 100))
     : 0;
 
+  const methodBreakdown = useMemo(() => {
+    const palette = [
+      "hsl(var(--pending))",
+      "hsl(var(--paid))",
+      "hsl(var(--partial))",
+      "hsl(var(--overdue))",
+    ];
+    const entries = Object.entries(summary?.methods || {})
+      .filter(([, amount]) => Number(amount) > 0)
+      .sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((acc, [, amount]) => acc + Number(amount), 0);
+    if (!total) return [];
+    const rawPercents = entries.map(([, amount]) => (Number(amount) / total) * 100);
+    const percents = rawPercents.map(Math.floor);
+    let remainder = 100 - percents.reduce((acc, value) => acc + value, 0);
+    const byFraction = rawPercents
+      .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+      .sort((a, b) => b.fraction - a.fraction);
+    let cursor = 0;
+    while (remainder > 0) {
+      percents[byFraction[cursor % byFraction.length].index] += 1;
+      remainder -= 1;
+      cursor += 1;
+    }
+    return entries
+      .map(([key], index) => ({
+        key: key || "none",
+        label: key || t("summary.noMethod"),
+        percent: percents[index],
+        color: palette[index % palette.length],
+      }))
+      .filter((method) => method.percent > 0);
+  }, [summary, t]);
+
+  const methodPie = useMemo(() => {
+    let cursor = 0;
+    return methodBreakdown
+      .map((method) => {
+        const start = cursor;
+        cursor += method.percent;
+        return `${method.color} ${start}% ${cursor}%`;
+      })
+      .join(", ");
+  }, [methodBreakdown]);
+
   return (
     <div className="my-7 pb-20 md:pb-0">
       <div className="mb-4 hidden items-center justify-between gap-3 md:flex">
@@ -247,7 +305,74 @@ const PaymentContainer = () => {
           )}
         </div>
         {!toggleForm && (
-          <div className="flex gap-2">
+          <div className="flex items-center gap-3">
+            <div className="relative" ref={filterMenuRef}>
+              <Button
+                ref={filterButtonRef}
+                variant="outline"
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={filtersOpen}
+                aria-controls="quick-filter-menu"
+                onClick={() => setFiltersOpen((open) => !open)}
+                className="h-10 rounded-full px-3.5 text-sm"
+              >
+                <FilterIcon className="size-4" stroke="currentColor" />
+                {t("dashboard.filters")}
+                <FontAwesomeIcon
+                  icon={faChevronDown}
+                  aria-hidden="true"
+                  className={`transition-transform duration-200 motion-reduce:transition-none ${
+                    filtersOpen ? "rotate-180" : ""
+                  }`}
+                  style={{ fontSize: "12px" }}
+                />
+              </Button>
+              {filtersOpen && (
+                <div
+                  id="quick-filter-menu"
+                  role="group"
+                  aria-label={t("quickFilter.label")}
+                  className="absolute right-0 top-full z-20 mt-2.5 w-64 rounded-2xl border border-border bg-card p-2 shadow-lg"
+                >
+                  <p className="px-2.5 pb-2 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t("quickFilter.label")}
+                  </p>
+                  {quickFilterPresets.map((filter) => {
+                    const active =
+                      filters.deadlineSince === filter.value.deadlineSince &&
+                      filters.deadlineUntil === filter.value.deadlineUntil;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setFilters((prev) => ({ ...prev, ...filter.value }));
+                          setFiltersOpen(false);
+                          filterButtonRef.current?.focus();
+                        }}
+                        className={`flex h-9 w-full items-center justify-between rounded-[10px] px-2.5 text-left text-sm ${
+                          active
+                            ? "bg-accent font-semibold text-accent-foreground"
+                            : "font-medium text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        {t(filter.labelKey)}
+                        {active && (
+                          <FontAwesomeIcon
+                            icon={faCheck}
+                            aria-hidden="true"
+                            style={{ fontSize: "13px" }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <span aria-hidden="true" className="h-7 w-px bg-border" />
             <Button
               variant="accent"
               size="sm"
@@ -258,28 +383,6 @@ const PaymentContainer = () => {
               type="button"
             >
               {t("dashboard.addPayment")}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="hidden md:inline-flex"
-              onClick={() => setToggleFilters(true)}
-              title={t("dashboard.filters")}
-              aria-label={t("dashboard.filters")}
-              type="button"
-            >
-              <FilterIcon stroke="currentColor" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className={hasFilters ? "hidden md:inline-flex" : "hidden"}
-              onClick={() => handleClearFilters()}
-              title={t("dashboard.clearFilters")}
-              aria-label={t("dashboard.clearFilters")}
-              type="button"
-            >
-              <ResetFilterIcon stroke="currentColor" />
             </Button>
           </div>
         )}
@@ -310,15 +413,14 @@ const PaymentContainer = () => {
                   {formatMoney(summary.remaining)}
                 </h2>
                 <p className="mt-1.5 text-[13px] text-muted-foreground">
-                  {t("summary.remaining")} ·{" "}
                   {t("summary.bills", { count: summary.count })}
                 </p>
               </section>
               <section
                 aria-label={t("summary.title")}
-                className="grid grid-cols-[1.1fr_1fr] grid-rows-2 gap-2.5 pt-4 md:grid-cols-3 md:grid-rows-1 md:gap-3 md:pt-0"
+                className="grid grid-cols-2 gap-2.5 pt-4 md:grid-cols-[1.35fr_0.7fr_0.7fr_1.45fr] md:gap-3 md:pt-0"
               >
-                <div className="row-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] border-paid bg-card p-4 md:row-span-1 md:h-[116px] md:rounded-[20px] md:px-[18px]">
+                <div className="col-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] border-paid bg-card p-4 md:col-span-1 md:h-[140px] md:rounded-[20px] md:px-[18px]">
                   <div>
                     <span className="inline-flex h-6 items-center rounded-full bg-paid px-2.5 text-xs font-semibold text-status-ink">
                       {t("summary.paid")}
@@ -328,24 +430,38 @@ const PaymentContainer = () => {
                     </p>
                   </div>
                   <div className="md:flex md:items-center md:gap-3">
-                    <div
-                      role="img"
-                      aria-label={t("summary.progressAria", {
-                        percent: paidPercent,
-                      })}
-                      className="h-1.5 overflow-hidden rounded-full bg-muted md:flex-1"
-                    >
+                    <span className="mb-1 block text-right text-[11px] font-medium text-muted-foreground tabular-nums md:order-2 md:mb-0 md:shrink-0">
+                      {formatMoney(summary.totalAmount)}
+                    </span>
+                    <div className="flex items-center gap-3 md:flex-1">
                       <div
-                        className="h-full rounded-full bg-paid"
-                        style={{ width: `${paidPercent}%` }}
-                      />
+                        role="img"
+                        tabIndex={0}
+                        aria-label={t("summary.progressAria", {
+                          percent: paidPercent,
+                        })}
+                        className="group relative h-1.5 flex-1 rounded-full bg-muted"
+                      >
+                        <div
+                          className="h-full rounded-full bg-paid"
+                          style={{ width: `${paidPercent}%` }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          style={{ left: `${paidPercent}%` }}
+                          className="pointer-events-none absolute bottom-[calc(100%+10px)] -translate-x-1/2 rounded-lg bg-foreground px-2 py-1 text-[11px] font-semibold leading-tight text-background opacity-0 transition-opacity duration-150 group-focus:opacity-100 group-hover:opacity-100 motion-reduce:transition-none"
+                        >
+                          {t("summary.ofTotal", { percent: paidPercent })}
+                          <span className="absolute left-1/2 top-full -translate-x-1/2 border-[5px] border-transparent border-t-foreground" />
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-muted-foreground md:hidden">
+                        {t("summary.ofTotal", { percent: paidPercent })}
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs font-semibold text-muted-foreground md:mt-0">
-                      {t("summary.ofTotal", { percent: paidPercent })}
-                    </p>
                   </div>
                 </div>
-                <div className="flex flex-col rounded-3xl border-[1.5px] border-pending bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-pending bg-card p-4 md:h-[140px] md:rounded-[20px] md:px-[18px]">
                   <span className="inline-flex h-6 items-center self-start rounded-full bg-pending px-2.5 text-xs font-semibold text-status-ink">
                     {t("summary.pending")}
                   </span>
@@ -353,13 +469,54 @@ const PaymentContainer = () => {
                     {summary.pendingCount}
                   </p>
                 </div>
-                <div className="flex flex-col rounded-3xl border-[1.5px] border-overdue bg-card p-4 md:h-[116px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-overdue bg-card p-4 md:h-[140px] md:rounded-[20px] md:px-[18px]">
                   <span className="inline-flex h-6 items-center self-start rounded-full bg-overdue px-2.5 text-xs font-semibold text-status-ink">
                     {t("summary.overdue")}
                   </span>
                   <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
                     {summary.overdueCount}
                   </p>
+                </div>
+                <div className="col-span-2 flex flex-col rounded-3xl border-[1.5px] border-border bg-card p-4 md:col-span-1 md:h-[140px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                  <span className="inline-flex h-6 items-center self-start rounded-full bg-muted px-2.5 text-xs font-semibold text-muted-foreground">
+                    {t("summary.methods")}
+                  </span>
+                  {methodBreakdown.length > 0 ? (
+                    <div className="mt-2 flex items-center gap-3.5">
+                      <div
+                        role="img"
+                        aria-label={t("summary.methodsAria", {
+                          breakdown: methodBreakdown
+                            .map((method) => `${method.label} ${method.percent}%`)
+                            .join(", "),
+                        })}
+                        className="size-14 shrink-0 rounded-full md:size-[68px]"
+                        style={{ background: `conic-gradient(${methodPie})` }}
+                      />
+                      <ul className="flex min-w-0 flex-1 flex-col gap-1 text-[13px]">
+                        {methodBreakdown.map((method) => (
+                          <li
+                            key={method.key}
+                            className="flex items-center gap-2 text-muted-foreground"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="size-2.5 shrink-0 rounded-[3px]"
+                              style={{ background: method.color }}
+                            />
+                            <span className="truncate">{method.label}</span>
+                            <span className="ml-auto font-semibold text-foreground tabular-nums">
+                              {method.percent}%
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {t("summary.noData")}
+                    </p>
+                  )}
                 </div>
               </section>
             </>
@@ -466,12 +623,6 @@ const PaymentContainer = () => {
           />
         </button>
       )}
-      <FilterModal
-        isOpen={toggleFilters}
-        onClose={() => setToggleFilters(false)}
-        filters={filters}
-        setFilters={setFilters}
-      />
     </div>
   );
 };

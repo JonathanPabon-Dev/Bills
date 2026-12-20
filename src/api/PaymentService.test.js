@@ -25,6 +25,20 @@ describe("PaymentService · summarizeBills", () => {
     expect(summary.count).toBe(2);
   });
 
+  it("acumula el monto por medio de pago", () => {
+    const summary = summarizeBills(
+      [
+        { amount: 100, paymentMethod: "Efectivo", paymentDeadline: "2027-01-09" },
+        { amount: 300, paymentMethod: "Transferencia", paymentDeadline: "2027-01-09" },
+        { amount: 200, paymentMethod: "Efectivo", paymentDeadline: "2027-01-09" },
+        { amount: 50, paymentDeadline: "2027-01-09" },
+      ],
+      today,
+    );
+
+    expect(summary.methods).toEqual({ Efectivo: 300, Transferencia: 300, "": 50 });
+  });
+
   it("no cuenta saldo negativo cuando se pagó de más", () => {
     const summary = summarizeBills(
       [{ amount: 100, totalPaid: 150, paymentDeadline: "2027-01-09" }],
@@ -60,6 +74,7 @@ describe("PaymentService · summarizeBills", () => {
       count: 0,
       pendingCount: 0,
       overdueCount: 0,
+      methods: {},
     });
   });
 });

@@ -22,6 +22,13 @@
         --success-foreground: 0 0% 100%;
         --danger: 0 65% 47%;
         --danger-foreground: 0 0% 100%;
+        --accent: 79 75% 78%;
+        --accent-foreground: 222 47% 11%;
+        --paid: 79 75% 78%;
+        --pending: 194 72% 80%;
+        --partial: 268 55% 86%;
+        --overdue: 5 85% 84%;
+        --status-ink: 222 47% 11%;
       }
       .dark {
         --background: 222 47% 11%;
@@ -40,6 +47,13 @@
         --success-foreground: 152 60% 8%;
         --danger: 0 70% 62%;
         --danger-foreground: 0 60% 8%;
+        --accent: 79 75% 78%;
+        --accent-foreground: 222 47% 11%;
+        --paid: 79 75% 78%;
+        --pending: 194 72% 80%;
+        --partial: 268 55% 86%;
+        --overdue: 5 85% 84%;
+        --status-ink: 222 47% 11%;
       }
       * { box-sizing: border-box; }
       body {
@@ -85,6 +99,7 @@
       .btn-sm { height: 36px; padding: 0 12px; }
       .btn-icon { width: 40px; height: 40px; padding: 0; font-size: 14px; }
       .v-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+      .v-accent { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); border-radius: 9999px; font-weight: 600; }
       .v-success { background: hsl(var(--success)); color: hsl(var(--success-foreground)); }
       .v-danger { background: hsl(var(--danger)); color: hsl(var(--danger-foreground)); }
       .v-outline { background: hsl(var(--field)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
@@ -95,27 +110,54 @@
       .field:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 0; }
       .label { display: block; font-size: 14px; font-weight: 500; }
       .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-      .chip { display: inline-flex; min-height: 36px; align-items: center; border-radius: 6px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 0 12px; font-size: 14px; font-weight: 500; }
-      .chip.active { border-color: hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
-      .pill { display: inline-block; border-radius: 9999px; padding: 4px 10px; font-size: 12px; font-weight: 500; }
-      .pill-paid { background: hsl(var(--success) / 0.12); color: hsl(var(--success)); }
-      .pill-pending { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
-      .pill-partial { background: hsl(var(--primary) / 0.12); color: hsl(var(--primary)); }
-      .pill-overdue { background: hsl(var(--danger) / 0.12); color: hsl(var(--danger)); }
-      .card { border: 1px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 12px; padding: 16px; }
-      .card-title { font-size: 16px; font-weight: 600; }
-      .card-amount { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 12px 0 4px; }
-      .card-meta { color: hsl(var(--muted-foreground)); font-size: 14px; display: flex; justify-content: space-between; }
-      .paid-panel { display: flex; justify-content: space-between; border-radius: 6px; background: hsl(var(--muted)); padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+      .qchip { height: 40px; border: 0; border-radius: 9999px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+      .qchip[aria-pressed="true"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-weight: 600; }
+      .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: hsl(var(--status-ink)); }
+      .pill-paid { background: hsl(var(--paid)); }
+      .pill-pending { background: hsl(var(--pending)); }
+      .pill-partial { background: hsl(var(--partial)); }
+      .pill-overdue { background: hsl(var(--overdue)); }
+      .tag { position: absolute; top: -13px; left: 16px; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: hsl(var(--status-ink)); background: hsl(var(--paid)); }
+      .card { position: relative; border: 1.5px solid hsl(var(--paid)); background: hsl(var(--card)); border-radius: 24px; padding: 16px; }
+      .card-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      .card-amount { font-size: 26px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+      .card-meta { color: hsl(var(--muted-foreground)); font-size: 13px; font-weight: 500; display: flex; justify-content: space-between; }
+      .card-chevron { display: flex; justify-content: center; margin-top: 6px; color: hsl(var(--muted-foreground) / 0.7); font-size: 12px; }
+      .paid-panel { display: flex; justify-content: space-between; border-radius: 12px; background: hsl(var(--muted)); padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+      .tile { display: flex; flex-direction: column; justify-content: space-between; height: 140px; border-radius: 20px; border: 1.5px solid hsl(var(--border)); background: hsl(var(--card)); padding: 14px 18px; }
+      .tile .label { align-self: flex-start; display: inline-flex; height: 24px; align-items: center; border-radius: 9999px; padding: 0 10px; font-size: 12px; font-weight: 600; color: hsl(var(--status-ink)); background: hsl(var(--paid)); }
+      .tile .value { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .tile .count { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .tile-paid { border-color: hsl(var(--paid)); }
+      .tile-pending { border-color: hsl(var(--pending)); }
+      .tile-pending .label { background: hsl(var(--pending)); }
+      .tile-overdue { border-color: hsl(var(--overdue)); }
+      .tile-overdue .label { background: hsl(var(--overdue)); }
+      .progress { height: 6px; border-radius: 9999px; background: hsl(var(--muted)); overflow: hidden; }
+      .progress i { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--paid)); }
+      .tiles { display: grid; grid-template-columns: 1.35fr 0.7fr 0.7fr 1.45fr; gap: 12px; }
+      .totalizer { display: block; text-align: right; margin-bottom: 4px; font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
+      .pie-row { display: flex; align-items: center; gap: 14px; }
+      .pie { flex: none; width: 68px; height: 68px; border-radius: 50%; background: conic-gradient(hsl(var(--paid)) 0 21%, hsl(var(--pending)) 21% 83%, hsl(var(--partial)) 83% 100%); }
+      .legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 0; }
+      .legend li { display: flex; align-items: center; gap: 8px; color: hsl(var(--muted-foreground)); }
+      .legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+      .legend b { margin-left: auto; color: hsl(var(--foreground)); font-weight: 600; font-variant-numeric: tabular-nums; }
+      .tile .label.neutral { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+      .pop { width: 256px; padding: 8px; border-radius: 16px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.12), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+      .pop-title { margin: 6px 10px 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+      .opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+      .opt:hover { background: hsl(var(--muted)); }
+      .opt[aria-pressed="true"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-weight: 600; }
+      .acct { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 0; border-radius: 9999px; background: transparent; color: hsl(var(--muted-foreground)); font: inherit; font-size: 14px; cursor: pointer; }
+      .acct:hover { background: hsl(var(--muted)); }
+      .fab { width: 58px; height: 58px; border: 0; border-radius: 9999px; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3); }
       table { width: 100%; border-collapse: collapse; font-size: 14px; }
       th { height: 44px; padding: 0 16px; text-align: left; font-size: 12px; font-weight: 500; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
       td { padding: 12px 16px; border-bottom: 1px solid hsl(var(--border)); }
       tbody tr:last-child td { border-bottom: 0; }
       tbody tr:hover { background: hsl(var(--muted) / 0.4); }
       .num { text-align: right; font-variant-numeric: tabular-nums; }
-      tfoot { border-top: 1px solid hsl(var(--border)); background: hsl(var(--muted) / 0.3); font-weight: 600; }
-      .dialog { max-width: 400px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 20px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
-      .dialog h4 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
       .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
       .col { display: flex; flex-direction: column; gap: 8px; }
       .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -163,14 +205,28 @@
       </section>
 
       <section>
+        <h2>Acento y superficies pastel · iguales en claro y oscuro (van sobre --card)</h2>
+        <div class="swatches">
+          <div class="swatch"><div class="chip" style="background: hsl(79 75% 78%)"></div><div class="info"><b>--accent / --paid</b>79 75% 78%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(194 72% 80%)"></div><div class="info"><b>--pending</b>194 72% 80%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(268 55% 86%)"></div><div class="info"><b>--partial</b>268 55% 86%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(5 85% 84%)"></div><div class="info"><b>--overdue</b>5 85% 84%</div></div>
+          <div class="swatch"><div class="chip" style="background: hsl(222 47% 11%)"></div><div class="info"><b>--status-ink / --accent-foreground</b>222 47% 11%</div></div>
+        </div>
+      </section>
+
+      <section>
         <h2>Tipografía · Inter (stack del sistema)</h2>
         <div class="surface">
           <div class="type-row"><code>text-xs · 12</code><span style="font-size: 12px">Encabezado de tabla, etiquetas, contadores</span></div>
-          <div class="type-row"><code>text-sm · 14</code><span style="font-size: 14px">Metadatos, etiquetas de formulario, menús, botones</span></div>
+          <div class="type-row"><code>text-[13px] · 13</code><span style="font-size: 13px">Meta de la card, etiquetas de formulario, kicker del hero</span></div>
+          <div class="type-row"><code>text-sm · 14</code><span style="font-size: 14px">Menús, botones, paginación, etiquetas</span></div>
+          <div class="type-row"><code>text-[15px] · 15</code><span style="font-size: 15px">Campos del formulario y de auth</span></div>
           <div class="type-row"><code>text-base · 16</code><span style="font-size: 16px; font-weight: 600">Título de la factura</span></div>
           <div class="type-row"><code>text-lg · 18</code><span style="font-size: 18px">Glifo de tema ☾</span></div>
           <div class="type-row"><code>text-xl · 20</code><span style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Pagos</span></div>
-          <div class="type-row"><code>text-3xl · 30</code><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">$240.000</span></div>
+          <div class="type-row"><code>text-[26px] · 26</code><span style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">$240.000</span></div>
+          <div class="type-row"><code>text-[40px] · 40</code><span style="font-size: 40px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">$332.000</span></div>
           <div class="type-row"><code>text-5xl · 48</code><span style="font-size: 48px; font-weight: 600; letter-spacing: -0.02em">Bills Payment Report</span></div>
         </div>
       </section>
@@ -194,7 +250,11 @@
         <div class="radius-row">
           <div class="radius-box" style="border-radius: 6px">rounded-md · 6 · controles</div>
           <div class="radius-box" style="border-radius: 12px">rounded-xl · 12 · superficies</div>
-          <div class="radius-box" style="border-radius: 9999px">rounded-full · 9999 · estado</div>
+          <div class="radius-box" style="border-radius: 14px">rounded-[14px] · 14 · campos</div>
+          <div class="radius-box" style="border-radius: 16px">rounded-2xl · 16 · panel / acciones</div>
+          <div class="radius-box" style="border-radius: 20px">rounded-[20px] · 20 · tiles escritorio</div>
+          <div class="radius-box" style="border-radius: 24px">rounded-3xl · 24 · cards y tiles móvil</div>
+          <div class="radius-box" style="border-radius: 9999px">rounded-full · 9999 · chips, FAB, barras</div>
           <div class="radius-box" style="border-radius: 12px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)">shadow-lg · solo overlays</div>
         </div>
       </section>
@@ -204,6 +264,7 @@
         <div class="surface">
           <div class="row" style="gap: 12px">
             <button class="btn btn-md v-primary" type="button">Primary</button>
+            <button class="btn btn-md v-accent" type="button">Accent · menta</button>
             <button class="btn btn-md v-success" type="button">Success</button>
             <button class="btn btn-md v-danger" type="button">Danger</button>
             <button class="btn btn-md v-outline" type="button">Outline</button>
@@ -227,18 +288,50 @@
           </div>
           <div class="surface col">
             <div class="chips">
-              <button class="chip" type="button">Overdue</button>
-              <button class="chip" type="button">Today</button>
-              <button class="chip active" type="button" aria-pressed="true">This month</button>
-              <button class="chip" type="button">Next 30 days</button>
+              <button class="qchip" type="button" aria-pressed="false">Vencidas</button>
+              <button class="qchip" type="button" aria-pressed="false">Hoy</button>
+              <button class="qchip" type="button" aria-pressed="true">Este mes</button>
+              <button class="qchip" type="button" aria-pressed="false">Próximos 30 días</button>
             </div>
             <div class="chips" style="margin-top: 8px">
-              <span class="pill pill-paid">Paid</span>
-              <span class="pill pill-partial">Partial</span>
-              <span class="pill pill-overdue">Overdue</span>
-              <span class="pill pill-pending">Pending</span>
+              <span class="pill pill-paid">Pagado</span>
+              <span class="pill pill-partial">Parcial</span>
+              <span class="pill pill-overdue">Vencido</span>
+              <span class="pill pill-pending">Pendiente</span>
             </div>
             <span class="meta">El estado nunca es solo color: siempre lleva etiqueta.</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Hero, bento y FAB</h2>
+        <div class="surface">
+          <div class="tiles">
+            <div class="tile tile-paid">
+              <div><span class="label">Pagado</span><div class="value" style="margin-top: 4px">$476.000</div></div>
+              <div>
+                <span class="totalizer">$1.871.500</span>
+                <div style="display: flex; align-items: center; gap: 12px"><div class="progress" style="flex: 1" role="img" aria-label="25% del total pagado"><i style="width: 25%"></i></div><span class="meta">25% del total</span></div>
+              </div>
+            </div>
+            <div class="tile tile-pending"><span class="label">Pendientes</span><div class="count">4</div></div>
+            <div class="tile tile-overdue"><span class="label">Vencidas</span><div class="count">4</div></div>
+            <div class="tile">
+              <span class="label neutral">Métodos de pago</span>
+              <div class="pie-row">
+                <div class="pie" role="img" aria-label="Transferencia 62%, Efectivo 21%, Crédito 17%"></div>
+                <ul class="legend">
+                  <li><i style="background: hsl(var(--pending))"></i>Transferencia<b>62%</b></li>
+                  <li><i style="background: hsl(var(--paid))"></i>Efectivo<b>21%</b></li>
+                  <li><i style="background: hsl(var(--partial))"></i>Crédito<b>17%</b></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="row" style="justify-content: space-between; margin-top: 16px">
+            <span class="meta">Hero móvil: kicker 13px muted · monto 40px semibold tabular-nums · sub 13px muted</span>
+            <button class="fab" type="button" aria-label="Agregar pago">＋</button>
           </div>
         </div>
       </section>
@@ -247,55 +340,59 @@
         <h2>Card de pago (móvil) y tabla (escritorio)</h2>
         <div class="duo">
           <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start">
-              <div>
-                <div class="card-title">Agua</div>
-                <span class="pill pill-paid" style="margin-top: 8px">Paid</span>
-              </div>
-              <button class="btn btn-md v-ghost" type="button" aria-label="Actions" style="color: hsl(var(--muted-foreground) / 0.6); width: 40px; height: 40px">⋮</button>
+            <span class="tag">Pagado</span>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+              <span class="card-title">Agua</span>
+              <button class="btn v-ghost" type="button" aria-label="Acciones" style="color: hsl(var(--muted-foreground) / 0.6); width: 32px; height: 32px; border-radius: 9999px">⋮</button>
             </div>
             <div class="card-amount">$240.000</div>
             <div class="card-meta"><span>📅 09/01/2027</span><span>💵 07/01/2027</span></div>
+            <div class="card-chevron" aria-hidden="true">⌄</div>
             <div class="paid-panel"><span class="meta">Valor pagado</span><b style="font-variant-numeric: tabular-nums">$240.000</b></div>
           </div>
           <div class="card" style="padding: 0">
             <table>
               <thead>
-                <tr><th>Factura</th><th>Vencimiento</th><th class="num">Monto</th><th>Estado</th><th></th></tr>
+                <tr><th>Factura</th><th>Vencimiento</th><th>Fecha de pago</th><th class="num">Monto</th><th class="num">Total pagado</th><th>Medio de pago</th><th>Estado</th><th class="num">Acciones</th></tr>
               </thead>
               <tbody>
-                <tr><td><b>Agua</b></td><td>09/01/2027</td><td class="num">$240.000</td><td><span class="pill pill-paid">Paid</span></td><td class="num"><button class="btn btn-sm v-outline" type="button">Editar</button></td></tr>
-                <tr><td><b>Luz</b></td><td>04/01/2027</td><td class="num">$184.500</td><td><span class="pill pill-overdue">Overdue</span></td><td class="num"><button class="btn btn-sm v-outline" type="button">Editar</button></td></tr>
-                <tr><td><b>Gas</b></td><td>28/12/2026</td><td class="num">$85.000</td><td><span class="pill pill-pending">Pending</span></td><td class="num"><button class="btn btn-sm v-outline" type="button">Editar</button></td></tr>
+                <tr><td><b>Agua</b></td><td>09/01/2027</td><td>07/01/2027 16:49</td><td class="num">$240.000</td><td class="num">$240.000</td><td>Efectivo</td><td><span class="pill pill-paid">Pagado</span></td><td class="num"><button class="btn v-ghost" type="button" aria-label="Editar pago" style="width: 32px; height: 32px">✎</button></td></tr>
+                <tr><td><b>Luz</b></td><td>04/01/2027</td><td>—</td><td class="num">$184.500</td><td class="num">$0</td><td>Transferencia</td><td><span class="pill pill-overdue">Vencido</span></td><td class="num"><button class="btn v-ghost" type="button" aria-label="Editar pago" style="width: 32px; height: 32px">✎</button></td></tr>
+                <tr><td><b>Gas</b></td><td>28/12/2026</td><td>—</td><td class="num">$85.000</td><td class="num">$0</td><td>Crédito</td><td><span class="pill pill-pending">Pendiente</span></td><td class="num"><button class="btn v-ghost" type="button" aria-label="Editar pago" style="width: 32px; height: 32px">✎</button></td></tr>
               </tbody>
-              <tfoot><tr><td colspan="2">Total</td><td class="num">$509.500</td><td colspan="2"></td></tr></tfoot>
             </table>
           </div>
         </div>
       </section>
 
       <section>
-        <h2>Overlay · diálogo y menú</h2>
+        <h2>Overlay · popover de filtros y menú de cuenta</h2>
         <div class="duo">
-          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sys-dialog-title">
-            <h4 id="sys-dialog-title">Filters</h4>
-            <div class="col">
-              <label class="label" for="sys-f1">Bill Name<select id="sys-f1" class="field"><option>Select an option</option></select></label>
-              <label class="label" for="sys-f2">Deadline Since<input id="sys-f2" class="field" type="date" /></label>
+          <div class="col">
+            <p class="meta" style="margin: 0 0 8px">Botón «Filtros» agrupado a la izquierda de «Agregar pago», con línea vertical separadora. El popover cierra al elegir una opción, al tocar fuera o con Escape (devuelve el foco al botón).</p>
+            <div class="row" style="gap: 12px">
+              <span class="btn btn-md v-outline">Filtros ▾</span>
+              <span style="width: 1px; height: 28px; background: hsl(var(--border))"></span>
+              <span class="btn btn-md v-accent">＋ Agregar pago</span>
             </div>
-            <div class="row" style="justify-content: flex-end; margin-top: 16px">
-              <button class="btn btn-md v-outline" type="button">Close</button>
+            <div class="pop" role="group" aria-label="Filtros rápidos (muestra)">
+              <p class="pop-title">Filtros rápidos</p>
+              <button class="opt" type="button" aria-pressed="false">Vencidas</button>
+              <button class="opt" type="button" aria-pressed="false">Hoy</button>
+              <button class="opt" type="button" aria-pressed="true">Este mes <span aria-hidden="true">✓</span></button>
+              <button class="opt" type="button" aria-pressed="false">Próximos 30 días</button>
+              <button class="opt" type="button" aria-pressed="false">Todas</button>
             </div>
-            <p class="meta" style="margin: 12px 0 0">Foco inicial en el primer campo, Tab atrapado, Escape y backdrop cierran, el foco vuelve al disparador.</p>
           </div>
-          <div class="surface" style="padding: 0; max-width: 192px; overflow: hidden">
-            <div role="menu" aria-label="Actions">
-              <p class="meta" style="padding: 10px 12px; margin: 0; border-bottom: 1px solid hsl(var(--border))">prueba@prueba.com</p>
-              <button class="btn v-ghost" type="button" role="menuitem" style="display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 0">Switch to dark theme</button>
-              <button class="btn v-ghost" type="button" role="menuitem" style="display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 0">Español</button>
-              <div style="border-top: 1px solid hsl(var(--border))"></div>
-              <button class="btn v-ghost" type="button" role="menuitem" style="display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 0; color: hsl(var(--danger)); font-weight: 500">Cerrar sesión</button>
+          <div class="col">
+            <span class="acct">prueba@prueba.com ▾</span>
+            <div class="pop" role="menu" aria-label="Acciones" style="width: 208px; padding: 6px; border-radius: 12px">
+              <button class="opt" type="button" role="menuitem" style="height: 38px; border-radius: 8px">Cambiar a tema oscuro</button>
+              <button class="opt" type="button" role="menuitem" style="height: 38px; border-radius: 8px">English</button>
+              <div style="height: 1px; margin: 4px 0; background: hsl(var(--border))"></div>
+              <button class="opt" type="button" role="menuitem" style="height: 38px; border-radius: 8px; color: hsl(var(--danger)); font-weight: 500">Cerrar sesión</button>
             </div>
+            <p class="meta" style="margin: 8px 0 0">En móvil el mismo menú se abre desde el botón de 3 puntos y agrega el correo con un separador arriba.</p>
           </div>
         </div>
       </section>

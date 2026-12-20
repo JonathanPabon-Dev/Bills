@@ -51,14 +51,14 @@ describe("PaymentCard", () => {
       paymentDate: "2026-12-30T09:15:00",
     });
 
-    expect(screen.getByText("Pagado", { selector: "span.absolute" })).toBeInTheDocument();
+    expect(screen.getByText("Pagado", { selector: "span.rounded-full" })).toBeInTheDocument();
     expect(screen.getByText("30/12/2026")).toBeInTheDocument();
   });
 
   it("etiqueta Vencido cuando la fecha pasó y no está pagado", () => {
     renderCard({ id: "4", billName: "Gas", amount: 100, totalPaid: 0, paymentDeadline: past });
 
-    expect(screen.getByText("Vencido", { selector: "span.absolute" })).toBeInTheDocument();
+    expect(screen.getByText("Vencido")).toBeInTheDocument();
   });
 
   it("etiqueta Parcial con barra de progreso accesible", () => {
@@ -70,7 +70,7 @@ describe("PaymentCard", () => {
       paymentDeadline: future,
     });
 
-    expect(screen.getByText("Parcial", { selector: "span.absolute" })).toBeInTheDocument();
+    expect(screen.getByText("Parcial")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "50% pagado" })).toBeInTheDocument();
     const summary = screen.getByRole("button", { name: /Arriendo/ });
     expect(within(summary).getByText("$250")).toBeInTheDocument();
@@ -79,8 +79,21 @@ describe("PaymentCard", () => {
   it("etiqueta Pendiente sin pagos y sin vencer", () => {
     renderCard({ id: "6", billName: "Gas", amount: 100, totalPaid: 0, paymentDeadline: future });
 
-    expect(screen.getByText("Pendiente", { selector: "span.absolute" })).toBeInTheDocument();
+    expect(screen.getByText("Pendiente")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("muestra el chip de estado a la izquierda del botón de acciones", () => {
+    renderCard({ id: "11", billName: "Gas", amount: 100, paymentDeadline: future });
+
+    const chip = screen.getByText("Pendiente");
+    const dots = screen.getByRole("button", { name: "Acciones" });
+    expect(chip.parentElement).toBe(dots.parentElement);
+    expect(chip.parentElement).toHaveAttribute("data-card-menu");
+    expect(screen.getByText("Gas").className).toContain("pr-28");
+    expect(
+      chip.compareDocumentPosition(dots) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("abre el menú de acciones y delega editar y eliminar", async () => {

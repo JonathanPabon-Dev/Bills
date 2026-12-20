@@ -21,6 +21,8 @@
         --pending: 194 72% 80%;
         --partial: 268 55% 86%;
         --overdue: 5 85% 84%;
+        --accent: 79 75% 78%;
+        --accent-foreground: 222 47% 11%;
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -47,7 +49,10 @@
       .btn-icon:hover { background: hsl(var(--muted)); }
       .btn-icon.danger { color: hsl(var(--danger)); }
       .btn-outline { height: 38px; padding: 0 14px; border: 1px solid hsl(var(--border)); background: hsl(var(--field)); color: hsl(var(--foreground)); }
-      .btn-mint { height: 40px; padding: 0 16px; background: hsl(var(--paid)); color: hsl(var(--status-ink)); font-weight: 600; }
+      .btn-mint { height: 40px; padding: 0 16px; border-radius: 9999px; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-weight: 600; }
+      .acct { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 0; border-radius: 9999px; background: transparent; color: hsl(var(--muted-foreground)); font: inherit; font-size: 14px; cursor: pointer; }
+      .acct:hover { background: hsl(var(--muted)); }
+      .sep { width: 1px; height: 28px; background: hsl(var(--border)); }
 
       main { max-width: 1180px; margin: 0 auto; padding: 28px 0 48px; }
 
@@ -59,8 +64,16 @@
       .chip { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid hsl(var(--border)); border-radius: 9999px; background: hsl(var(--card)); color: hsl(var(--foreground)); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
       .chip[aria-pressed="true"] { border-color: transparent; background: hsl(var(--paid)); color: hsl(var(--status-ink)); font-weight: 600; }
 
-      .bento { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-      .tile { border-radius: 20px; padding: 16px 18px; color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1.5px solid hsl(var(--border)); display: flex; flex-direction: column; justify-content: space-between; height: 116px; }
+      .bento { display: grid; grid-template-columns: 1.35fr 0.7fr 0.7fr 1.45fr; gap: 12px; margin-bottom: 18px; }
+      .tile { border-radius: 20px; padding: 12px 18px 14px; color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1.5px solid hsl(var(--border)); display: flex; flex-direction: column; justify-content: space-between; height: 140px; }
+      .tile .label.neutral { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+      .totalizer { font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .pie-row { display: flex; align-items: center; gap: 14px; }
+      .pie { flex: none; width: 68px; height: 68px; border-radius: 50%; background: conic-gradient(hsl(var(--paid)) 0 21%, hsl(var(--pending)) 21% 83%, hsl(var(--partial)) 83% 100%); }
+      .legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 0; }
+      .legend li { display: flex; align-items: center; gap: 8px; color: hsl(var(--muted-foreground)); }
+      .legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+      .legend b { margin-left: auto; color: hsl(var(--foreground)); font-weight: 600; font-variant-numeric: tabular-nums; }
       .tile .label { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: hsl(var(--status-ink)); background: hsl(var(--paid)); }
       .tile .value { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
       .tile .count { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -69,10 +82,19 @@
       .tile-pending .label { background: hsl(var(--pending)); }
       .tile-overdue { border-color: hsl(var(--overdue)); }
       .tile-overdue .label { background: hsl(var(--overdue)); }
-      .progress { height: 6px; border-radius: 9999px; background: hsl(var(--muted)); overflow: hidden; }
+      .progress { position: relative; height: 6px; border-radius: 9999px; background: hsl(var(--muted)); }
+      .tip {
+        position: absolute; left: 0; bottom: calc(100% + 10px); transform: translateX(-50%);
+        padding: 4px 8px; border-radius: 8px; background: hsl(var(--foreground)); color: hsl(var(--background));
+        font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; pointer-events: none;
+        opacity: 0; transition: opacity 0.15s ease;
+      }
+      .tip::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: hsl(var(--foreground)); }
+      .progress:hover .tip, .progress:focus-visible .tip { opacity: 1; }
       .progress i { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--paid)); }
       .tile-paid .foot { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; color: hsl(var(--muted-foreground)); }
       .tile-paid .progress { flex: 1; }
+      .tile-paid .progress-note { font-size: 12px; font-weight: 600; color: hsl(var(--muted-foreground)); white-space: nowrap; }
 
       .panel { border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); overflow: hidden; }
       table { width: 100%; border-collapse: collapse; }
@@ -89,8 +111,6 @@
       .row-actions { display: inline-flex; gap: 4px; }
       .row-actions button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: hsl(var(--muted-foreground) / 0.75); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
       .row-actions button:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
-      tfoot { border-top: 1px solid hsl(var(--border)); background: hsl(var(--muted) / 0.4); }
-      tfoot td { font-weight: 600; border-bottom: 0; }
       .pager { display: flex; align-items: center; justify-content: space-between; padding: 14px 4px 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
       .pager-controls { display: flex; align-items: center; gap: 8px; }
       .pager button { width: 32px; height: 32px; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -105,11 +125,9 @@
           <span>Bills</span>
         </div>
         <div class="top-actions">
-          <span class="email">prueba@prueba.com</span>
-          <button class="btn btn-icon" type="button" aria-label="Cambiar a tema oscuro">☾</button>
-          <button class="btn btn-outline" type="button" aria-label="Cambiar idioma">ES</button>
-          <button class="btn btn-icon danger" type="button" aria-label="Cerrar sesión">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l5-5-5-5" /><path d="M15 12H4" /></svg>
+          <button class="acct" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cuenta y preferencias">
+            <span>prueba@prueba.com</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
         </div>
       </div>
@@ -122,25 +140,43 @@
           <p>Enero 2027 · 6 facturas</p>
         </div>
         <div class="head-right">
-          <nav class="chips" aria-label="Filtros rápidos">
-            <button class="chip" type="button" aria-pressed="false">Vencidas</button>
-            <button class="chip" type="button" aria-pressed="false">Hoy</button>
-            <button class="chip" type="button" aria-pressed="true">Este mes</button>
-            <button class="chip" type="button" aria-pressed="false">Próximos 30 días</button>
-            <button class="chip" type="button" aria-pressed="false">Todas</button>
-          </nav>
-          <button class="btn btn-outline" type="button">Filtros</button>
-          <button class="btn btn-mint" type="button">＋ Nuevo pago</button>
+          <button class="btn btn-outline" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4" /></svg>
+            Filtros
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          <span class="sep" aria-hidden="true"></span>
+          <button class="btn btn-mint" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Agregar pago
+          </button>
         </div>
       </div>
 
       <section class="bento" aria-label="Resumen del mes">
         <div class="tile tile-paid">
-          <div><div class="label">Pagado</div><div class="value">$476.000</div></div>
-          <div class="foot"><div class="progress" role="img" aria-label="25% del total pagado"><i style="width: 25%"></i></div><span>25%</span></div>
+          <div><div class="label">Pagado</div><div class="value" style="margin-top: 4px">$476.000</div></div>
+          <div class="foot">
+            <div class="progress" role="img" tabindex="0" aria-label="25% del total pagado">
+              <i style="width: 25%"></i>
+              <span class="tip" style="left: 25%">25% del total</span>
+            </div>
+            <span class="totalizer">$1.871.500</span>
+          </div>
         </div>
         <div class="tile tile-pending"><div class="label">Pendientes</div><div class="count">4</div></div>
         <div class="tile tile-overdue"><div class="label">Vencidas</div><div class="count">1</div></div>
+        <div class="tile">
+          <div class="label neutral">Métodos de pago</div>
+          <div class="pie-row">
+            <div class="pie" role="img" aria-label="Transferencia 62%, Efectivo 21%, Crédito 17%"></div>
+            <ul class="legend">
+              <li><i style="background: hsl(var(--pending))"></i>Transferencia<b>62%</b></li>
+              <li><i style="background: hsl(var(--paid))"></i>Efectivo<b>21%</b></li>
+              <li><i style="background: hsl(var(--partial))"></i>Crédito<b>17%</b></li>
+            </ul>
+          </div>
+        </div>
       </section>
 
       <section class="panel" aria-label="Facturas">
@@ -249,14 +285,6 @@
               </td>
             </tr>
           </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="3">Total</td>
-              <td class="num">$1.871.500</td>
-              <td class="num">$476.000</td>
-              <td colspan="3"></td>
-            </tr>
-          </tfoot>
         </table>
       </section>
 

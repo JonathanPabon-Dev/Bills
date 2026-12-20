@@ -6,8 +6,6 @@ export const translations = {
     "config.totalPaid": "Total Paid",
     "config.paymentMethod": "Payment Method",
     "config.billName": "Bill Name",
-    "config.deadlineSince": "Deadline Since",
-    "config.deadlineUntil": "Deadline Until",
     "config.description": "Bill name",
     "config.selectOption": "Select an option",
 
@@ -30,12 +28,12 @@ export const translations = {
     "auth.signInLink": "Sign in!",
     "auth.backHome": "Back to home",
     "header.actions": "Actions",
+    "header.account": "Account and preferences",
 
     "dashboard.payments": "Payments",
     "dashboard.newPayment": "New payment",
     "dashboard.addNew": "Add New",
     "dashboard.filters": "Filters",
-    "dashboard.clearFilters": "Clear Filters",
     "dashboard.loading": "Loading payments…",
     "dashboard.loadError": "Could not load payments",
     "dashboard.loadErrorDefault": "Could not load payments",
@@ -50,7 +48,6 @@ export const translations = {
     "dashboard.bills": "Bills",
 
     "summary.title": "Period summary",
-    "summary.remaining": "Still to pay",
     "summary.bills": "{count} bills",
     "summary.paid": "Paid",
     "summary.pending": "Pending",
@@ -59,6 +56,10 @@ export const translations = {
     "summary.progressAria": "{percent}% of the total paid",
     "summary.allPeriods": "All periods",
     "summary.customPeriod": "Filtered period",
+    "summary.methods": "Payment methods",
+    "summary.methodsAria": "Payment method share: {breakdown}",
+    "summary.noMethod": "No method",
+    "summary.noData": "No data",
 
     "quickFilter.label": "Quick filters",
     "quickFilter.overdue": "Overdue",
@@ -67,8 +68,6 @@ export const translations = {
     "quickFilter.next30": "Next 30 days",
     "quickFilter.all": "All",
 
-    "filters.title": "Filters",
-    "filters.close": "Close",
 
     "list.colBillName": "Bill Name",
     "list.colDeadline": "Deadline",
@@ -78,8 +77,6 @@ export const translations = {
     "list.colPaymentMethod": "Payment Method",
     "list.colActions": "Actions",
     "list.colStatus": "Status",
-    "list.total": "Total",
-    "list.totalPaid": "Total paid",
     "list.dueShort": "Due",
     "list.paidShort": "Paid",
     "list.amountDue": "Amount due",
@@ -104,6 +101,7 @@ export const translations = {
 
     "form.cancel": "Cancel",
     "form.back": "Back",
+    "form.billRequired": "Select a bill",
     "form.totalPaidHint": "If left empty, the full amount is used.",
     "form.send": "Save",
     "form.saveChanges": "Save Changes",
@@ -140,8 +138,6 @@ export const translations = {
     "config.totalPaid": "Total pagado",
     "config.paymentMethod": "Medio de pago",
     "config.billName": "Factura",
-    "config.deadlineSince": "Vence desde",
-    "config.deadlineUntil": "Vence hasta",
     "config.description": "Nombre de la factura",
     "config.selectOption": "Seleccioná una opción",
 
@@ -164,12 +160,12 @@ export const translations = {
     "auth.signInLink": "¡Ingresá!",
     "auth.backHome": "Volver al inicio",
     "header.actions": "Acciones",
+    "header.account": "Cuenta y preferencias",
 
     "dashboard.payments": "Pagos",
     "dashboard.newPayment": "Nuevo pago",
     "dashboard.addNew": "Agregar",
     "dashboard.filters": "Filtros",
-    "dashboard.clearFilters": "Limpiar filtros",
     "dashboard.loading": "Cargando pagos…",
     "dashboard.loadError": "No se pudieron cargar los pagos",
     "dashboard.loadErrorDefault": "No se pudieron cargar los pagos",
@@ -185,7 +181,6 @@ export const translations = {
     "dashboard.bills": "Facturas",
 
     "summary.title": "Resumen del período",
-    "summary.remaining": "Falta pagar",
     "summary.bills": "{count} facturas",
     "summary.paid": "Pagado",
     "summary.pending": "Pendientes",
@@ -194,6 +189,10 @@ export const translations = {
     "summary.progressAria": "{percent}% del total pagado",
     "summary.allPeriods": "Todos los períodos",
     "summary.customPeriod": "Período filtrado",
+    "summary.methods": "Métodos de pago",
+    "summary.methodsAria": "Reparto por medio de pago: {breakdown}",
+    "summary.noMethod": "Sin método",
+    "summary.noData": "Sin datos",
 
     "quickFilter.label": "Filtros rápidos",
     "quickFilter.overdue": "Vencidas",
@@ -202,8 +201,6 @@ export const translations = {
     "quickFilter.next30": "Próximos 30 días",
     "quickFilter.all": "Todas",
 
-    "filters.title": "Filtros",
-    "filters.close": "Cerrar",
 
     "list.colBillName": "Factura",
     "list.colDeadline": "Vencimiento",
@@ -213,8 +210,6 @@ export const translations = {
     "list.colPaymentMethod": "Medio de pago",
     "list.colActions": "Acciones",
     "list.colStatus": "Estado",
-    "list.total": "Total",
-    "list.totalPaid": "Total pagado",
     "list.dueShort": "Vence",
     "list.paidShort": "Pagado",
     "list.amountDue": "Valor a pagar",
@@ -239,6 +234,7 @@ export const translations = {
 
     "form.cancel": "Cancelar",
     "form.back": "Volver",
+    "form.billRequired": "Seleccioná una factura",
     "form.totalPaidHint": "Si lo dejás vacío, se usa el monto completo.",
     "form.send": "Guardar",
     "form.saveChanges": "Guardar cambios",

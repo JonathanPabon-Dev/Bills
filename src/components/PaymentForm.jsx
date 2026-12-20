@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { billNameList, methodsList } from "../utils/utils";
 import { Button } from "./ui/button";
+import SelectMenu from "./ui/select-menu";
 import { useLanguage } from "../hooks/useLanguage";
 
 const labelClass = "block text-[13px] font-medium text-muted-foreground";
@@ -31,6 +32,7 @@ const PaymentForm = ({
   };
 
   const [payment, setPayment] = useState(initialData);
+  const [localError, setLocalError] = useState("");
 
   const handleChange = (e) => {
     setPayment({
@@ -39,8 +41,18 @@ const PaymentForm = ({
     });
   };
 
+  const setField = (field, value) => {
+    setPayment((prev) => ({ ...prev, [field]: value === "" ? null : value }));
+    if (field === "billName" && value) setLocalError("");
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!payment.billName) {
+      setLocalError(t("form.billRequired"));
+      return;
+    }
+    setLocalError("");
     const newPayment = payment.paymentDate
       ? { ...payment, totalPaid: payment.totalPaid || payment.amount }
       : payment;
@@ -52,6 +64,18 @@ const PaymentForm = ({
       setPayment(paymentData);
     }
   }, [paymentData]);
+
+  const billOptions = [
+    { value: "", label: t("config.selectOption") },
+    ...billNameList.map((option) => ({ value: option.value, label: option.name })),
+  ];
+
+  const methodOptions = [
+    { value: "", label: t("config.selectOption") },
+    ...methodsList.map((option) => ({ value: option.value, label: option.name })),
+  ];
+
+  const shownError = error || localError;
 
   return (
     <div className="fixed inset-0 z-30 overflow-y-auto bg-background md:static md:z-auto md:mx-auto md:my-6 md:max-w-xl md:overflow-visible md:rounded-3xl md:border md:border-border md:bg-card">
@@ -78,23 +102,20 @@ const PaymentForm = ({
         onSubmit={handleSubmit}
         className="flex flex-col gap-4 px-4 pb-32 pt-2 md:px-6 md:pb-6 md:pt-6"
       >
-        <label className={labelClass}>
-          {t("config.billName")}
-          <select
-            name="billName"
-            value={payment.billName}
-            onChange={handleChange}
-            className={controlClass}
-            required
-          >
-            <option value="">{t("config.selectOption")}</option>
-            {billNameList.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div>
+          <span className={labelClass} id="payment-bill-label">
+            {t("config.billName")}
+          </span>
+          <SelectMenu
+            id="payment-bill"
+            labelId="payment-bill-label"
+            value={payment.billName || ""}
+            options={billOptions}
+            onChange={(value) => setField("billName", value)}
+            placeholder={t("config.selectOption")}
+            className="mt-1.5"
+          />
+        </div>
 
         {payment.billName === "Otro" && (
           <label className={labelClass}>
@@ -119,12 +140,12 @@ const PaymentForm = ({
             min={0}
             value={payment.amount || ""}
             onChange={handleChange}
-            className={`${controlClass} h-[60px] text-[26px] font-semibold tracking-tight tabular-nums`}
+            className={`${controlClass} tabular-nums`}
             required
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 max-[359px]:grid-cols-1">
           <label className={labelClass}>
             {t("config.paymentDeadline")}
             <input
@@ -137,22 +158,20 @@ const PaymentForm = ({
             />
           </label>
 
-          <label className={labelClass}>
-            {t("config.paymentMethod")}
-            <select
-              name="paymentMethod"
+          <div>
+            <span className={labelClass} id="payment-method-label">
+              {t("config.paymentMethod")}
+            </span>
+            <SelectMenu
+              id="payment-method"
+              labelId="payment-method-label"
               value={payment.paymentMethod || ""}
-              onChange={handleChange}
-              className={controlClass}
-            >
-              <option value="">{t("config.selectOption")}</option>
-              {methodsList.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={methodOptions}
+              onChange={(value) => setField("paymentMethod", value)}
+              placeholder={t("config.selectOption")}
+              className="mt-1.5"
+            />
+          </div>
         </div>
 
         <label className={labelClass}>
@@ -180,7 +199,7 @@ const PaymentForm = ({
             value={payment.totalPaid || ""}
             onChange={handleChange}
             aria-describedby="payment-total-paid-hint"
-            className={controlClass}
+            className={`${controlClass} tabular-nums`}
           />
           <span
             id="payment-total-paid-hint"
@@ -190,13 +209,13 @@ const PaymentForm = ({
           </span>
         </label>
 
-        {error && (
+        {shownError && (
           <p role="alert" className="text-sm text-danger">
-            {error}
+            {shownError}
           </p>
         )}
 
-        <div className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-[1fr_1.4fr] gap-3 border-t border-border bg-background px-4 pb-5 pt-3 md:static md:mt-2 md:grid-cols-2 md:border-0 md:bg-transparent md:p-0">
+        <div className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 gap-3 border-t border-border bg-background px-4 pb-5 pt-3 md:static md:mt-2 md:border-0 md:bg-transparent md:p-0">
           <Button
             variant="outline"
             type="button"

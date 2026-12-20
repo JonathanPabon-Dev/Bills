@@ -19,7 +19,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../api/PaymentService", () => ({ default: mocks.paymentService }));
 vi.mock("react-toastify", () => ({ toast: mocks.toast }));
 vi.mock("sweetalert2", () => ({ default: mocks.swal }));
-vi.mock("./FilterModal", () => ({ default: () => null }));
 
 const money = (value) => `$${Number(value).toLocaleString("es-CO")}`;
 
@@ -49,6 +48,7 @@ const summary = {
   count: 2,
   pendingCount: 2,
   overdueCount: 3,
+  methods: { Efectivo: 300000, Transferencia: 413000, Crédito: 80000 },
 };
 
 beforeEach(() => {
@@ -66,16 +66,102 @@ describe("PaymentContainer", () => {
     renderWithLanguage(<PaymentContainer />);
 
     expect(await screen.findByText(money(332000))).toBeInTheDocument();
-    expect(screen.getByText(/Falta pagar · 2 facturas/)).toBeInTheDocument();
+    expect(screen.getByText("2 facturas")).toBeInTheDocument();
+    const hero = document.getElementById("period-total").closest("section");
+    expect(hero.textContent).not.toMatch(/Falta pagar/);
 
     const bento = screen.getByRole("region", { name: "Resumen del período" });
     expect(within(bento).getByText("Pagado")).toBeInTheDocument();
     expect(within(bento).getByText(money(461000))).toBeInTheDocument();
-    expect(within(bento).getByText("58% del total")).toBeInTheDocument();
+    expect(
+      within(bento).getByText("58% del total", { selector: "p" }),
+    ).toBeInTheDocument();
     const pending = within(bento).getByText("Pendientes").parentElement;
     const overdue = within(bento).getByText("Vencidas").parentElement;
     expect(within(pending).getByText("2")).toBeInTheDocument();
     expect(within(overdue).getByText("3")).toBeInTheDocument();
+  });
+
+  it("muestra el total del mes en muted, a la derecha y antes de la barra", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const tile = within(bento).getByText("Pagado").closest("div.col-span-2");
+    expect(within(tile).getByText(money(461000))).toBeInTheDocument();
+    const total = within(tile).getByText(money(793000));
+    expect(total.className).toContain("text-[11px]");
+    expect(total.className).toContain("text-muted-foreground");
+    expect(total.className).toContain("text-right");
+    expect(total.className).toContain("md:order-2");
+    expect(total.parentElement.className).toContain("md:flex");
+    expect(tile.textContent).not.toMatch(/Total/);
+    const bar = within(tile).getByRole("img");
+    expect(
+      total.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("muestra el porcentaje como tooltip de la barra y lo oculta en escritorio", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const tile = within(bento).getByText("Pagado").closest("div.col-span-2");
+    const bar = within(tile).getByRole("img");
+    const tooltip = within(bar).getByText("58% del total", { selector: "span" });
+    expect(tooltip).toHaveAttribute("aria-hidden", "true");
+    expect(tooltip.className).toContain("opacity-0");
+    expect(tooltip.className).toContain("group-hover:opacity-100");
+    expect(tooltip.className).toContain("group-focus:opacity-100");
+    expect(tooltip.style.left).toBe("58%");
+    expect(bar).toHaveAttribute("tabindex", "0");
+
+    const note = within(tile).getByText("58% del total", {
+      selector: "p",
+    });
+    expect(note.className).toContain("md:hidden");
+  });
+
+  it("omite medios con 0% y reparte la torta en 100 con conic-gradient", async () => {
+    mocks.paymentService.getPaymentsSummary.mockResolvedValueOnce({
+      ...summary,
+      methods: { A: 1, B: 1, C: 1, D: 0 },
+    });
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const methods = within(bento).getByText("Métodos de pago").parentElement;
+    const pie = within(methods).getByRole("img");
+    expect(pie.style.background).toContain("conic-gradient");
+    const items = within(methods).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    expect(
+      items.reduce(
+        (acc, item) => acc + Number(item.textContent.match(/(\d+)%/)[1]),
+        0,
+      ),
+    ).toBe(100);
+    expect(within(methods).queryByText("D")).toBeNull();
+  });
+
+  it("muestra el totalizador del mes y la torta por medio de pago", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    expect(within(bento).getByText(money(793000))).toBeInTheDocument();
+
+    const methods = within(bento).getByText("Métodos de pago").parentElement;
+    const pie = within(methods).getByRole("img");
+    expect(pie.style.background).toContain("conic-gradient");
+    expect(pie).toHaveAccessibleName(
+      "Reparto por medio de pago: Transferencia 52%, Efectivo 38%, Crédito 10%",
+    );
+    expect(within(methods).getByText("52%")).toBeInTheDocument();
+    expect(within(methods).getByText("38%")).toBeInTheDocument();
+    expect(within(methods).getByText("10%")).toBeInTheDocument();
   });
 
   it("lista los pagos como cards y como tabla", async () => {
@@ -85,10 +171,65 @@ describe("PaymentContainer", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
-  it("aplica el filtro rápido al tocar un chip", async () => {
+  it("agrupa los filtros en un botón a la izquierda de Agregar pago", async () => {
     const user = userEvent.setup();
-    const today = new Date();
-    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const filtersBtn = screen.getByRole("button", { name: "Filtros" });
+    const addBtn = screen.getByRole("button", { name: "Agregar pago" });
+    expect(
+      filtersBtn.compareDocumentPosition(addBtn) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await user.click(filtersBtn);
+    const popover = screen.getByRole("group", { name: "Filtros rápidos" });
+    expect(within(popover).getAllByRole("button")).toHaveLength(5);
+    expect(filtersBtn).toHaveAttribute("aria-expanded", "true");
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
+    expect(filtersBtn).toHaveFocus();
+  });
+
+  it("aplica la opción elegida en el popover y lo cierra", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    const popover = screen.getByRole("group", { name: "Filtros rápidos" });
+    await user.click(within(popover).getByRole("button", { name: "Todas" }));
+
+    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
+        { deadlineSince: "", deadlineUntil: "", billName: "" },
+        1,
+        10,
+      ),
+    );
+    expect(screen.getByRole("button", { name: "Filtros" })).toHaveFocus();
+  });
+
+  it("cierra el popover al tocar fuera", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(screen.getByRole("group", { name: "Filtros rápidos" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("region", { name: "Resumen del período" }));
+    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
+  });
+
+  it("aplica el filtro rápido al tocar un chip", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 0));
+    const user = userEvent.setup();
     renderWithLanguage(<PaymentContainer />);
     await screen.findByText(money(332000));
 
@@ -98,7 +239,7 @@ describe("PaymentContainer", () => {
     expect(chip).toHaveAttribute("aria-pressed", "true");
     await waitFor(() =>
       expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
-        { deadlineSince: iso, deadlineUntil: iso, billName: "" },
+        { deadlineSince: "2027-01-15", deadlineUntil: "2027-01-15", billName: "" },
         1,
         10,
       ),
@@ -144,6 +285,7 @@ describe("PaymentContainer", () => {
       count: 0,
       pendingCount: 0,
       overdueCount: 0,
+      methods: {},
     });
     renderWithLanguage(<PaymentContainer />);
 
@@ -163,7 +305,8 @@ describe("PaymentContainer", () => {
     await screen.findByText(money(332000));
 
     await user.click(screen.getByRole("button", { name: "Agregar pago" }));
-    await user.selectOptions(screen.getByLabelText("Factura"), "Luz");
+    await user.click(screen.getByRole("button", { name: /Factura/ }));
+    await user.click(screen.getByRole("option", { name: "Luz" }));
     await user.type(screen.getByLabelText("Monto"), "150000");
     await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
     await user.click(screen.getByRole("button", { name: "Guardar" }));

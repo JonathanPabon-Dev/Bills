@@ -43,7 +43,7 @@ describe("PaymentList", () => {
 
     expect(screen.getAllByRole("article")).toHaveLength(2);
     const table = screen.getByRole("table");
-    expect(within(table).getAllByRole("row")).toHaveLength(4); // 1 encabezado + 2 filas + pie
+    expect(within(table).getAllByRole("row")).toHaveLength(3); // 1 encabezado + 2 filas
   });
 
   it("incluye la columna Estado en la tabla de escritorio", () => {
@@ -63,13 +63,13 @@ describe("PaymentList", () => {
     expect(within(rows[2]).getByText("Vencido")).toBeInTheDocument();
   });
 
-  it("suma los totales de la página en el pie de la tabla", () => {
+  it("no muestra el totalizador en la tabla", () => {
     renderList();
 
-    const rows = within(screen.getByRole("table")).getAllByRole("row");
-    const foot = rows[rows.length - 1];
-    expect(within(foot).getByText("$793.000")).toBeInTheDocument();
-    expect(within(foot).getByText("$461.000")).toBeInTheDocument();
+    const table = screen.getByRole("table");
+    expect(table.querySelector("tfoot")).toBeNull();
+    expect(within(table).queryByText("$793.000")).toBeNull();
+    expect(within(table).queryByText("$461.000")).toBeNull();
   });
 
   it("oculta la paginación con una sola página y la muestra con varias", () => {

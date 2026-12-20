@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "zcc77wvr",
+      "file": "05-mejoras-desktop.html",
+      "selector": "body > main > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+      "excerpt": "Total $1.871.500",
+      "comment": "Quita la palabra total.\nDebe ir abajo a la derecha sobre el % y la barra.",
+      "createdAt": "2026-12-20T03:17:00.168Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T03:19:41.067Z",
+      "resolvedAt": "2026-12-20T03:20:30.326Z",
+      "resolution": "Totalizador sin la palabra «Total» abajo a la derecha sobre % y barra; popover cierra al elegir opción y sin nota final; header solo con correo + flecha y menú desplegable."
+    },
+    {
+      "id": "871e80rb",
+      "file": "05-mejoras-desktop.html",
+      "selector": "#fpop",
+      "excerpt": "FILTROS RÁPIDOS Vencidas Hoy Este mes Próximos 30 días Todas Se oculta al tocar fuera o con Escape.",
+      "comment": "Cierra automático al seleccionar una opción.\nNo muestres el mensaje del final.",
+      "createdAt": "2026-12-20T03:17:47.107Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T03:19:41.067Z",
+      "resolvedAt": "2026-12-20T03:20:30.326Z",
+      "resolution": "Totalizador sin la palabra «Total» abajo a la derecha sobre % y barra; popover cierra al elegir opción y sin nota final; header solo con correo + flecha y menú desplegable."
+    },
+    {
+      "id": "m7gm8xig",
+      "file": "05-mejoras-desktop.html",
+      "selector": "body > header > div > div:nth-of-type(2)",
+      "excerpt": "prueba@prueba.com ☾ ES",
+      "comment": "Mostrar solo el correo y una flecha de menu desplegable para mostrar las demás opciones (similar a mobile)",
+      "createdAt": "2026-12-20T03:19:13.509Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T03:19:41.067Z",
+      "resolvedAt": "2026-12-20T03:20:30.326Z",
+      "resolution": "Totalizador sin la palabra «Total» abajo a la derecha sobre % y barra; popover cierra al elegir opción y sin nota final; header solo con correo + flecha y menú desplegable."
+    },
+    {
+      "id": "wwaivyab",
+      "file": "05-mejoras-desktop.html",
+      "selector": "body > main > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > span",
+      "excerpt": "$1.871.500",
+      "comment": "Baja este valor donde está el %",
+      "createdAt": "2026-12-20T04:06:37.741Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T04:14:16.909Z",
+      "resolvedAt": "2026-12-20T04:19:31.787Z",
+      "resolution": "Totalizador bajado al lugar del % (a la derecha de la barra) y porcentaje como tooltip en el punto de avance al hover; formulario con combos con la lista del menú de la card y todos los campos/botones del mismo tamaño; chip de estado junto al ⋮ ; subtítulo móvil solo con la cantidad de facturas. Propagado a 01/02/04 y 06 para mantener la app consistente."
+    },
+    {
+      "id": "x9ygqber",
+      "file": "05-mejoras-desktop.html",
+      "selector": "body > main > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div",
+      "excerpt": "21% del total",
+      "comment": "quita el texto de porcentaje y muestralo en el punto de avance de la barra al hacer hover sobre si misma.",
+      "createdAt": "2026-12-20T04:07:52.707Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T04:14:16.909Z",
+      "resolvedAt": "2026-12-20T04:19:31.787Z",
+      "resolution": "Totalizador bajado al lugar del % (a la derecha de la barra) y porcentaje como tooltip en el punto de avance al hover; formulario con combos con la lista del menú de la card y todos los campos/botones del mismo tamaño; chip de estado junto al ⋮ ; subtítulo móvil solo con la cantidad de facturas. Propagado a 01/02/04 y 06 para mantener la app consistente."
+    },
+    {
+      "id": "8s83949q",
+      "file": "03-mobile-form.html",
+      "selector": "#f-bill",
+      "excerpt": "Luz Agua Gas Otro",
+      "comment": "Aplica el mismo diseño de lista desplegables que en la pagina principal. TODA la app debe ser consistente en su diseño.",
+      "createdAt": "2026-12-20T04:09:43.712Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T04:14:16.909Z",
+      "resolvedAt": "2026-12-20T04:19:31.787Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "resolution": "Totalizador bajado al lugar del % (a la derecha de la barra) y porcentaje como tooltip en el punto de avance al hover; formulario con combos con la lista del menú de la card y todos los campos/botones del mismo tamaño; chip de estado junto al ⋮ ; subtítulo móvil solo con la cantidad de facturas. Propagado a 01/02/04 y 06 para mantener la app consistente."
+    },
+    {
+      "id": "ow11u3mo",
+      "file": "03-mobile-form.html",
+      "selector": "body > form",
+      "excerpt": "Factura Luz Agua Gas Otro Monto Vencimiento Medio de pago Transferencia Efectivo Crédito Fecha de pago Total pagado Si lo dejás vacío, se usa el monto completo.",
+      "comment": "En esta modal ningún campo debe mostrar importancia sobre otros con el tamaño. Has que todo el formulario mantenega un tamaño adecuado de sus campos y botones. (Verifica los tamaños en todos los tamaños de dispositivos)",
+      "createdAt": "2026-12-20T04:11:07.735Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T04:14:16.909Z",
+      "resolvedAt": "2026-12-20T04:19:31.787Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "resolution": "Totalizador bajado al lugar del % (a la derecha de la barra) y porcentaje como tooltip en el punto de avance al hover; formulario con combos con la lista del menú de la card y todos los campos/botones del mismo tamaño; chip de estado junto al ⋮ ; subtítulo móvil solo con la cantidad de facturas. Propagado a 01/02/04 y 06 para mantener la app consistente."
+    },
+    {
+      "id": "zb78kqtx",
+      "file": "01-mobile-dashboard.html",
+      "selector": "body > main > section:nth-of-type(3) > div:nth-of-type(2) > article:nth-of-type(1) > span:nth-of-type(1)",
+      "excerpt": "Pagado",
+      "comment": "Mover el chip al lado izquierdo del botón de tres puntos de la tarjeta.",
+      "createdAt": "2026-12-20T04:12:11.092Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T04:14:16.909Z",
+      "resolvedAt": "2026-12-20T04:19:31.787Z",
+      "resolution": "Totalizador bajado al lugar del % (a la derecha de la barra) y porcentaje como tooltip en el punto de avance al hover; formulario con combos con la lista del menú de la card y todos los campos/botones del mismo tamaño; chip de estado junto al ⋮ ; subtítulo móvil solo con la cantidad de facturas. Propagado a 01/02/04 y 06 para mantener la app consistente."
+    },
+    {
+      "id": "zd2ofsgy",
+      "file": "02-mobile-detail.html",
+      "selector": "body > main > section:nth-of-type(1) > p:nth-of-type(2)",
+      "excerpt": "Falta pagar · 6 facturas",
+      "comment": "Mostrar solo cantidad de facturas en mobile.",
+      "createdAt": "2026-12-20T04:14:09.207Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T04:14:16.909Z",
+      "resolvedAt": "2026-12-20T04:19:31.787Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "resolution": "Totalizador bajado al lugar del % (a la derecha de la barra) y porcentaje como tooltip en el punto de avance al hover; formulario con combos con la lista del menú de la card y todos los campos/botones del mismo tamaño; chip de estado junto al ⋮ ; subtítulo móvil solo con la cantidad de facturas. Propagado a 01/02/04 y 06 para mantener la app consistente."
+    }
+  ]
+}
