@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import PaymentService from "../api/PaymentService";
 import PaymentForm from "./PaymentForm";
 import PaymentList from "./PaymentList";
-import { CreateIcon, FilterIcon, ResetFilterIcon } from "../assets/Icons";
+import { FilterIcon, ResetFilterIcon } from "../assets/Icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import FilterModal from "./FilterModal";
@@ -243,14 +245,15 @@ const PaymentContainer = () => {
         {!toggleForm && (
           <div className="flex gap-2">
             <Button
-              variant="success"
-              size="icon"
+              variant="accent"
+              size="sm"
+              className="h-10 px-4 text-sm"
               onClick={() => setToggleForm(!toggleForm)}
               title={t("dashboard.addNew")}
               aria-label={t("dashboard.addNew")}
               type="button"
             >
-              <CreateIcon stroke="currentColor" />
+              {t("dashboard.addPayment")}
             </Button>
             <Button
               variant="outline"
@@ -444,6 +447,20 @@ const PaymentContainer = () => {
             </div>
           )}
         </>
+      )}
+      {!toggleForm && (
+        <button
+          type="button"
+          onClick={() => setToggleForm(true)}
+          aria-label={t("dashboard.addPayment")}
+          className="fixed bottom-6 right-5 z-20 inline-flex size-[58px] items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg shadow-black/30 transition-colors hover:bg-accent/85 md:hidden"
+        >
+          <FontAwesomeIcon
+            icon={faPlus}
+            aria-hidden="true"
+            style={{ fontSize: "22px" }}
+          />
+        </button>
       )}
       <FilterModal
         isOpen={toggleFilters}
