@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Header from "./Header";
 import { LanguageProvider } from "../context/LanguageContext";
 
@@ -81,7 +81,10 @@ describe("Header", () => {
 
     await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
     const menu = screen.getByRole("menu");
-    expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+    expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
+    expect(
+      within(menu).getByRole("menuitem", { name: "Administración" }),
+    ).toBeInTheDocument();
     expect(
       within(menu).getByRole("menuitem", { name: "Cambiar a tema oscuro" }),
     ).toBeInTheDocument();
@@ -142,7 +145,32 @@ describe("Header", () => {
     await user.click(screen.getByRole("button", { name: "Acciones" }));
     const menu = screen.getByRole("menu");
     expect(menu).toHaveTextContent("prueba@prueba.com");
-    expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+    expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
+  });
+
+  it("navega a administración desde el menú y lo cierra", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("lang", "es");
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="/dashboard" element={<Header />} />
+            <Route path="/admin" element={<p>Pantalla admin</p>} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Cuenta y preferencias" }),
+    );
+    await user.click(
+      screen.getByRole("menuitem", { name: "Administración" }),
+    );
+
+    expect(screen.getByText("Pantalla admin")).toBeInTheDocument();
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 });
 

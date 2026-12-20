@@ -166,6 +166,14 @@ const Header = () => {
                 type="button"
                 role="menuitem"
                 className={menuItemClass}
+                onClick={runAndClose(() => navigate("/admin"))}
+              >
+                {t("header.admin")}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={menuItemClass}
                 onClick={runAndClose(toggleTheme)}
               >
                 {theme === "dark" ? t("theme.toLight") : t("theme.toDark")}

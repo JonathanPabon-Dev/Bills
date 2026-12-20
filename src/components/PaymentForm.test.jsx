@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PaymentForm from "./PaymentForm";
+import { CatalogContext } from "../context/CatalogContext";
 import { renderWithLanguage } from "../test/render";
 
 const renderForm = (props = {}) =>
@@ -194,6 +195,34 @@ describe("PaymentForm", () => {
       "No se pudo guardar el registro",
     );
     expect(screen.getByRole("button", { name: "Guardando…" })).toBeDisabled();
+  });
+
+  it("usa las listas dinámicas del catálogo", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(
+      <CatalogContext.Provider
+        value={{
+          billNames: [{ value: "Hipoteca", name: "Hipoteca" }],
+          paymentMethods: [{ value: "Cripto", name: "Cripto" }],
+          refreshCatalogs: () => {},
+        }}
+      >
+        <PaymentForm onSubmit={() => {}} onCancel={() => {}} />
+      </CatalogContext.Provider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Factura/ }));
+    expect(
+      screen.getByRole("option", { name: "Hipoteca" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Luz" })).toBeNull();
+    await user.click(screen.getByRole("option", { name: "Hipoteca" }));
+
+    await user.click(screen.getByRole("button", { name: /Medio de pago/ }));
+    expect(screen.getByRole("option", { name: "Cripto" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "Efectivo" }),
+    ).toBeNull();
   });
 
   it("titula el formulario como edición cuando hay pago cargado", () => {

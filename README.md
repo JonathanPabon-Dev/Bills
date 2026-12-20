@@ -16,6 +16,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Filtros rápidos:** vencidas, hoy, este mes, próximos 30 días y todas.
 - **Listado:** tabla con paginación en escritorio y tarjetas expandibles en móvil, con edición y eliminación por registro.
 - **Formulario de pago:** factura (con opción «Otro»), monto, vencimiento, medio de pago, fecha de pago y total pagado parcial.
+- **Administración (`/admin`):** pantalla protegida accesible desde el menú de la cuenta para administrar plantillas recurrentes (alta, edición, pausa/activación y borrado) y las listas de la app (facturas y métodos de pago: agregar, renombrar y eliminar). Cada usuario tiene sus propias plantillas y listas: no hay rol de administrador ni datos compartidos. Los formularios y el listado usan estas listas dinámicas.
 - **Cuenta:** registro e inicio de sesión con Supabase Auth; recuperación de contraseña por correo; rutas privadas protegidas.
 - **Preferencias:** español/inglés y tema claro/oscuro.
 - **Estados de UI:** esqueleto de carga, error con reintento y estados vacíos.
@@ -47,7 +48,9 @@ VITE_SUPABASE_KEY=...
 
 ## Base de datos
 
-Una sola tabla, `bills`, en Supabase:
+Antes de usar la pantalla de administración, ejecutá [`supabase/migrations/001_admin_lists_and_templates.sql`](supabase/migrations/001_admin_lists_and_templates.sql) en el **SQL editor** de Supabase. El script es idempotente: crea las tablas con `userId` (dueño de cada fila), habilita RLS para que cada usuario autenticado lea y modifique solo sus propios datos (`auth.uid() = "userId"`), y no carga datos globales. Al primer inicio de sesión de cada cuenta, la app siembra sus listas iniciales (facturas y métodos de pago) en esa cuenta si todavía no tiene catálogos.
+
+Tabla `bills` (pagos):
 
 | Columna | Uso |
 | --- | --- |
@@ -60,9 +63,34 @@ Una sola tabla, `bills`, en Supabase:
 | `paymentMethod` | Efectivo, Transferencia o Crédito |
 | `description` | Detalle cuando la factura es «Otro» |
 
+Tabla `catalogs` (listas administrables):
+
+| Columna | Uso |
+| --- | --- |
+| `id` | Identificador del elemento |
+| `userId` | Dueño del elemento (usuario autenticado) |
+| `kind` | Tipo de lista: `billName` o `paymentMethod` |
+| `value` | Clave guardada en los pagos y plantillas |
+| `name` | Nombre visible en la app |
+| `createdAt` | Fecha de creación |
+
+Tabla `bill_templates` (plantillas recurrentes):
+
+| Columna | Uso |
+| --- | --- |
+| `id` | Identificador de la plantilla |
+| `userId` | Dueño de la plantilla (usuario autenticado) |
+| `billName` | Factura (clave del catálogo o «Otro») |
+| `description` | Detalle para «Otro» |
+| `amount` | Monto base (`>= 0`) |
+| `dueDay` | Día de vencimiento (1–31) |
+| `paymentMethod` | Medio de pago opcional |
+| `isActive` | Indica si la plantilla está activa |
+| `createdAt` | Fecha de creación |
+
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 15 archivos y 137 pruebas que cubren servicio de datos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 18 archivos y 178 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 
@@ -91,13 +119,15 @@ Si el workflow aparece pausado en la pestaña **Actions**, reactivalo desde el m
 ## Estructura
 
 ```
-src/api/          acceso a datos (PaymentService)
+src/api/          acceso a datos (PaymentService, AdminService)
 src/components/   panel, tabla, tarjetas, formulario, header, UI base
-src/context/      sesión (AuthContext)
+src/context/      sesión (AuthContext) y catálogos (CatalogContext)
+src/hooks/        hooks de auth, idioma, tema y catálogos
 src/i18n/         traducciones es/en
-src/pages/        Home, Dashboard, SignIn, SignUp, Page404
+src/pages/        Home, Dashboard, Admin, SignIn, SignUp, Page404
 src/pwa/          registro del service worker y notificaciones de vencimiento
-src/utils/        fechas, montos, estados y filtros
+src/utils/        fechas, montos, estados, filtros y catálogos por defecto
+supabase/         migraciones SQL (catálogos y plantillas)
 public/           manifest.webmanifest, sw.js e íconos de la PWA
 design/           sistema de diseño y artboards HTML
 odd/              especificaciones y tareas de las features

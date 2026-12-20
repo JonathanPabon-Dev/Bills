@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import { billNameList, methodsList } from "../utils/utils";
 import { Button } from "./ui/button";
 import SelectMenu from "./ui/select-menu";
 import { useLanguage } from "../hooks/useLanguage";
+import { useCatalog } from "../hooks/useCatalog";
 
 const labelClass = "block text-[13px] font-medium text-muted-foreground";
 
@@ -20,6 +20,7 @@ const PaymentForm = ({
   error = "",
 }) => {
   const { t, locale } = useLanguage();
+  const { billNames, paymentMethods } = useCatalog();
 
   const initialData = {
     billName: "",
@@ -67,12 +68,12 @@ const PaymentForm = ({
 
   const billOptions = [
     { value: "", label: t("config.selectOption") },
-    ...billNameList.map((option) => ({ value: option.value, label: option.name })),
+    ...billNames.map((option) => ({ value: option.value, label: option.name })),
   ];
 
   const methodOptions = [
     { value: "", label: t("config.selectOption") },
-    ...methodsList.map((option) => ({ value: option.value, label: option.name })),
+    ...paymentMethods.map((option) => ({ value: option.value, label: option.name })),
   ];
 
   const shownError = error || localError;

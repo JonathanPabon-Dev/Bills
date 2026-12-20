@@ -22,7 +22,6 @@ import {
   initialFilters,
   isoToday,
   localDateTime,
-  methodsList,
   monthKeyFromFilters,
   monthRange,
   quickFilters,
@@ -32,6 +31,7 @@ import {
 import { showDueReminderNotifications } from "../pwa/notifications";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
+import { useCatalog } from "../hooks/useCatalog";
 
 const PaymentSkeleton = ({ label }) => (
   <div role="status" aria-live="polite">
@@ -114,6 +114,7 @@ MonthNav.propTypes = {
 
 const PaymentContainer = () => {
   const { t, locale } = useLanguage();
+  const { paymentMethods } = useCatalog();
   const [summary, setSummary] = useState(null);
   const [reminders, setReminders] = useState([]);
   const remindersRequestRef = useRef(0);
@@ -227,7 +228,7 @@ const PaymentContainer = () => {
           text: t("confirm.markPaidTitle"),
           input: "select",
           inputOptions: Object.fromEntries(
-            methodsList.map((method) => [method.value, method.name]),
+            paymentMethods.map((method) => [method.value, method.name]),
           ),
           showCancelButton: true,
           confirmButtonColor: `hsl(${styles.getPropertyValue("--success")})`,

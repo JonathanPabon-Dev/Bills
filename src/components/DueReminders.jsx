@@ -1,15 +1,16 @@
 import PropTypes from "prop-types";
 import { useLanguage } from "../hooks/useLanguage";
-import { billNameList } from "../utils/utils";
+import { useCatalog } from "../hooks/useCatalog";
 
-const billDisplayName = (bill) => {
+const billDisplayName = (bill, billNames) => {
   if (bill.billName === "Otro") return bill.description || bill.billName;
-  const match = billNameList.find((item) => item.value === bill.billName);
+  const match = billNames.find((item) => item.value === bill.billName);
   return match ? match.name : bill.billName;
 };
 
 const DueReminders = ({ buckets = [] }) => {
   const { t } = useLanguage();
+  const { billNames } = useCatalog();
   const visibleBuckets = buckets.filter(
     (bucket) => Array.isArray(bucket.bills) && bucket.bills.length > 0,
   );
@@ -39,7 +40,7 @@ const DueReminders = ({ buckets = [] }) => {
                   key={`${bucket.id}-${bill.id ?? index}`}
                   className="text-sm font-medium"
                 >
-                  {billDisplayName(bill)}
+                  {billDisplayName(bill, billNames)}
                 </li>
               ))}
             </ul>

@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { CatalogProvider } from "./context/CatalogContext";
 import Home from "./pages/Home";
 import Page404 from "./pages/Page404";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -8,12 +9,14 @@ import SignUp from "./pages/SignUp";
 import ResetPassword from "./pages/ResetPassword";
 import { ToastContainer } from "react-toastify";
 import Dashboard from "./pages/Dashboard";
+import Admin from "./pages/Admin";
 
 const App = () => {
   return (
     <AuthProvider>
-      <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
-        <Routes>
+      <CatalogProvider>
+        <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
+          <Routes>
           <Route exact path="/" element={<Home />} />
           <Route
             exact
@@ -21,6 +24,15 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <Admin />
               </ProtectedRoute>
             }
           />
@@ -33,8 +45,9 @@ const App = () => {
           />
           <Route path="*" element={<Page404 />} />
         </Routes>
-        <ToastContainer theme="dark" />
-      </div>
+          <ToastContainer theme="dark" />
+        </div>
+      </CatalogProvider>
     </AuthProvider>
   );
 };
