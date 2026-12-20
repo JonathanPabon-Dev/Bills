@@ -12,6 +12,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Navegación por mes:** botones a los lados del período mostrado para ir al mes anterior o siguiente.
 - **Marcar como pagado:** acción de un clic en la tabla y en el menú de la tarjeta móvil para saldar un pago pendiente o parcial; se oculta en los pagados y, si la factura no tiene medio de pago, lo solicita antes de confirmar.
 - **Estados derivados:** pagado, parcial, vencido y pendiente, calculados a partir del vencimiento y lo pagado.
+- **Recordatorios de vencimiento:** avisos en el panel para facturas que vencen hoy, mañana o en 2 días (excluye pagadas), y campana opcional para notificaciones del navegador mientras la app está abierta, con deduplicación diaria.
 - **Filtros rápidos:** vencidas, hoy, este mes, próximos 30 días y todas.
 - **Listado:** tabla con paginación en escritorio y tarjetas expandibles en móvil, con edición y eliminación por registro.
 - **Formulario de pago:** factura (con opción «Otro»), monto, vencimiento, medio de pago, fecha de pago y total pagado parcial.
@@ -61,7 +62,7 @@ Una sola tabla, `bills`, en Supabase:
 
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 13 archivos y 115 pruebas que cubren servicio de datos, utilidades de fecha/monto/estado, navegación de meses, traducciones, cabecera, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 15 archivos y 137 pruebas que cubren servicio de datos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 
@@ -95,7 +96,7 @@ src/components/   panel, tabla, tarjetas, formulario, header, UI base
 src/context/      sesión (AuthContext)
 src/i18n/         traducciones es/en
 src/pages/        Home, Dashboard, SignIn, SignUp, Page404
-src/pwa/          registro del service worker
+src/pwa/          registro del service worker y notificaciones de vencimiento
 src/utils/        fechas, montos, estados y filtros
 public/           manifest.webmanifest, sw.js e íconos de la PWA
 design/           sistema de diseño y artboards HTML

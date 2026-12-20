@@ -75,6 +75,12 @@ export const isoToday = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
+export const addIsoDays = (iso, days) => {
+  const [year, month, day] = String(iso).slice(0, 10).split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+};
+
 export const localDateTime = (date = new Date()) => {
   const pad = (value) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
@@ -92,6 +98,27 @@ export const paymentStatus = (payment, todayISO = isoToday()) => {
   if (isOverdue) return "overdue";
   if (paid > 0) return "partial";
   return "pending";
+};
+
+const utcDayNumber = (iso) => {
+  const [year, month, day] = String(iso).slice(0, 10).split("-").map(Number);
+  return Date.UTC(year, month - 1, day) / 86400000;
+};
+
+export const reminderBuckets = (bills = [], todayISO = isoToday()) => {
+  const buckets = [
+    { id: "today", bills: [] },
+    { id: "tomorrow", bills: [] },
+    { id: "inTwoDays", bills: [] },
+  ];
+  const todayDay = utcDayNumber(todayISO);
+  for (const bill of bills) {
+    if (!bill || !bill.paymentDeadline) continue;
+    if (paymentStatus(bill, todayISO) === "paid") continue;
+    const diff = utcDayNumber(bill.paymentDeadline) - todayDay;
+    if (diff >= 0 && diff <= 2) buckets[diff].bills.push(bill);
+  }
+  return buckets;
 };
 
 export const statusStyles = {

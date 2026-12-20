@@ -76,6 +76,12 @@ export const translations = {
     "monthNav.previous": "Previous month",
     "monthNav.next": "Next month",
 
+    "reminders.title": "Upcoming due dates",
+    "reminders.today": "Due today",
+    "reminders.tomorrow": "Due tomorrow",
+    "reminders.inTwoDays": "Due in 2 days",
+    "reminders.notificationBody": "{bill} is due on {date}",
+    "reminders.toggleLabel": "Enable due-date reminders",
 
     "list.colBillName": "Bill Name",
     "list.colDeadline": "Deadline",
@@ -222,6 +228,12 @@ export const translations = {
     "monthNav.previous": "Mes anterior",
     "monthNav.next": "Mes siguiente",
 
+    "reminders.title": "Próximos vencimientos",
+    "reminders.today": "Vence hoy",
+    "reminders.tomorrow": "Vence mañana",
+    "reminders.inTwoDays": "Vence en 2 días",
+    "reminders.notificationBody": "{bill} vence el {date}",
+    "reminders.toggleLabel": "Activar recordatorios de vencimiento",
 
     "list.colBillName": "Factura",
     "list.colDeadline": "Vencimiento",

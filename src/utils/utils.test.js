@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  addIsoDays,
   defaultDate,
   formatDate,
   formatMoney,
@@ -10,6 +11,7 @@ import {
   parseLocalDate,
   paymentStatus,
   quickFilters,
+  reminderBuckets,
   shiftMonth,
 } from "./utils";
 
@@ -150,6 +152,59 @@ describe("utils · navegación de meses", () => {
     expect(
       monthKeyFromFilters({ deadlineSince: "", deadlineUntil: "" }),
     ).toBeNull();
+  });
+});
+
+describe("utils · reminderBuckets", () => {
+  const today = "2027-01-15";
+  const base = { amount: 100, totalPaid: 0 };
+  const bills = [
+    { ...base, id: "today", paymentDeadline: today },
+    { ...base, id: "tomorrow", paymentDeadline: "2027-01-16" },
+    { ...base, id: "inTwoDays", paymentDeadline: "2027-01-17" },
+    {
+      ...base,
+      id: "paidToday",
+      amount: 100,
+      totalPaid: 100,
+      paymentDeadline: today,
+    },
+    { ...base, id: "yesterday", paymentDeadline: "2027-01-14" },
+    { ...base, id: "overdue", paymentDeadline: "2027-01-10" },
+    { ...base, id: "threeDays", paymentDeadline: "2027-01-18" },
+    { ...base, id: "noDeadline" },
+  ];
+  const ids = (bucket) => bucket.bills.map((bill) => bill.id);
+
+  it("agrupa facturas a 0, 1 y 2 días", () => {
+    const buckets = reminderBuckets(bills, today);
+
+    expect(buckets.map((bucket) => bucket.id)).toEqual([
+      "today",
+      "tomorrow",
+      "inTwoDays",
+    ]);
+    expect(ids(buckets[0])).toEqual(["today"]);
+    expect(ids(buckets[1])).toEqual(["tomorrow"]);
+    expect(ids(buckets[2])).toEqual(["inTwoDays"]);
+  });
+
+  it("excluye pagadas, vencidas, de ayer, a 3 días y sin vencimiento", () => {
+    const included = reminderBuckets(bills, today).flatMap(ids);
+
+    expect(included).not.toContain("paidToday");
+    expect(included).not.toContain("yesterday");
+    expect(included).not.toContain("overdue");
+    expect(included).not.toContain("threeDays");
+    expect(included).not.toContain("noDeadline");
+  });
+});
+
+describe("utils · addIsoDays", () => {
+  it("suma días cruzando el límite de mes y de año", () => {
+    expect(addIsoDays("2027-01-30", 2)).toBe("2027-02-01");
+    expect(addIsoDays("2027-12-31", 1)).toBe("2028-01-01");
+    expect(addIsoDays("2027-01-15", 2)).toBe("2027-01-17");
   });
 });
 

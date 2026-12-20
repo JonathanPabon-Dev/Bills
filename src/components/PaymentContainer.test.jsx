@@ -8,17 +8,22 @@ const mocks = vi.hoisted(() => ({
   paymentService: {
     getPayments: vi.fn(),
     getPaymentsSummary: vi.fn(),
+    getUpcomingBills: vi.fn(),
     createPayment: vi.fn(),
     updatePayment: vi.fn(),
     deletePayment: vi.fn(),
   },
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   swal: { fire: vi.fn(() => Promise.resolve({ isConfirmed: false })) },
+  notify: vi.fn(),
 }));
 
 vi.mock("../api/PaymentService", () => ({ default: mocks.paymentService }));
 vi.mock("react-toastify", () => ({ toast: mocks.toast }));
 vi.mock("sweetalert2", () => ({ default: mocks.swal }));
+vi.mock("../pwa/notifications", () => ({
+  showDueReminderNotifications: mocks.notify,
+}));
 
 const money = (value) => `$${Number(value).toLocaleString("es-CO")}`;
 
@@ -58,6 +63,8 @@ beforeEach(() => {
     totalItems: payments.length,
   });
   mocks.paymentService.getPaymentsSummary.mockResolvedValue(summary);
+  mocks.paymentService.getUpcomingBills.mockResolvedValue([]);
+  mocks.notify.mockResolvedValue([]);
   mocks.paymentService.createPayment.mockResolvedValue({ status: 201 });
   mocks.paymentService.updatePayment.mockResolvedValue({ status: 204 });
 });
@@ -81,6 +88,157 @@ describe("PaymentContainer", () => {
     const overdue = within(bento).getByText("Vencidas").parentElement;
     expect(within(pending).getByText("2")).toBeInTheDocument();
     expect(within(overdue).getByText("3")).toBeInTheDocument();
+  });
+
+  it("muestra recordatorios de vencimientos próximos y excluye pagados y lejanos", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 0));
+    mocks.paymentService.getUpcomingBills.mockResolvedValue([
+      {
+        id: "r1",
+        billName: "Agua",
+        amount: 100,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-15",
+        paymentMethod: "Efectivo",
+      },
+      {
+        id: "r2",
+        billName: "Luz",
+        amount: 100,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-16",
+        paymentMethod: "Efectivo",
+      },
+      {
+        id: "r3",
+        billName: "Gas",
+        amount: 100,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-17",
+        paymentMethod: "Efectivo",
+      },
+      {
+        id: "r4",
+        billName: "Arriendo",
+        amount: 100,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-18",
+        paymentMethod: "Efectivo",
+      },
+      {
+        id: "r5",
+        billName: "Cine",
+        amount: 100,
+        totalPaid: 100,
+        paymentDeadline: "2027-01-15",
+        paymentMethod: "Efectivo",
+      },
+    ]);
+    renderWithLanguage(<PaymentContainer />);
+
+    const reminders = await screen.findByRole("region", {
+      name: "Próximos vencimientos",
+    });
+    expect(mocks.paymentService.getUpcomingBills).toHaveBeenCalledWith({
+      from: "2027-01-15",
+      until: "2027-01-17",
+    });
+    expect(within(reminders).getByText("Vence hoy")).toBeInTheDocument();
+    expect(within(reminders).getByText("Vence mañana")).toBeInTheDocument();
+    expect(within(reminders).getByText("Vence en 2 días")).toBeInTheDocument();
+    expect(within(reminders).getByText("Agua")).toBeInTheDocument();
+    expect(within(reminders).getByText("Luz")).toBeInTheDocument();
+    expect(within(reminders).getByText("Gas")).toBeInTheDocument();
+    expect(within(reminders).queryByText("Arriendo")).toBeNull();
+    expect(within(reminders).queryByText("Cine")).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("ignora recordatorios viejos si llega una respuesta posterior", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 0));
+    const user = userEvent.setup();
+    let resolveFirst;
+    let resolveSecond;
+    mocks.paymentService.getUpcomingBills
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecond = resolve;
+          }),
+      );
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Hoy" }));
+    await waitFor(() =>
+      expect(mocks.paymentService.getUpcomingBills).toHaveBeenCalledTimes(2),
+    );
+
+    resolveSecond([
+      {
+        id: "new",
+        billName: "Gas",
+        amount: 100,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-15",
+      },
+    ]);
+    const region = await screen.findByRole("region", {
+      name: "Próximos vencimientos",
+    });
+    expect(within(region).getByText("Gas")).toBeInTheDocument();
+
+    resolveFirst([
+      {
+        id: "old",
+        billName: "Arriendo",
+        amount: 100,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-15",
+      },
+    ]);
+    await waitFor(() =>
+      expect(within(region).queryByText("Arriendo")).toBeNull(),
+    );
+    expect(within(region).getByText("Gas")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("no rompe el panel si falla el envío de notificaciones", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 0));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.paymentService.getUpcomingBills.mockResolvedValue([
+      {
+        id: "r1",
+        billName: "Agua",
+        amount: 100,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-15",
+      },
+    ]);
+    mocks.notify.mockRejectedValueOnce(new Error("blocked"));
+    renderWithLanguage(<PaymentContainer />);
+
+    await screen.findByText(money(332000));
+    expect(
+      screen.getByRole("region", { name: "Próximos vencimientos" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(errorSpy).toHaveBeenCalledWith(
+        "Error notifying reminders:",
+        expect.any(Error),
+      ),
+    );
+    vi.useRealTimers();
   });
 
   it("muestra el total del mes en muted, a la derecha y antes de la barra", async () => {
@@ -527,6 +685,7 @@ describe("PaymentContainer", () => {
   it("muestra el esqueleto mientras carga", () => {
     mocks.paymentService.getPayments.mockReturnValue(new Promise(() => {}));
     mocks.paymentService.getPaymentsSummary.mockReturnValue(new Promise(() => {}));
+    mocks.paymentService.getUpcomingBills.mockReturnValue(new Promise(() => {}));
     renderWithLanguage(<PaymentContainer />);
 
     expect(screen.getByRole("status")).toHaveTextContent("Cargando pagos…");

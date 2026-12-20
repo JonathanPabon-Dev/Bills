@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../supabase/supabaseClient", () => ({
   supabase: { from: vi.fn() },
@@ -80,6 +80,89 @@ describe("PaymentService · summarizeBills", () => {
       overdueCount: 0,
       methods: {},
     });
+  });
+});
+
+describe("PaymentService · getUpcomingBills", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    validateConnection.mockResolvedValue(true);
+    supabase.from.mockReset();
+  });
+
+  it("devuelve las facturas próximas consultando el rango de fechas", async () => {
+    const rows = [
+      {
+        id: "a",
+        billName: "Luz",
+        description: null,
+        amount: 150000,
+        totalPaid: 0,
+        paymentDeadline: "2027-01-16",
+        paymentMethod: "Efectivo",
+      },
+    ];
+    const chain = {
+      select: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(),
+      lte: vi.fn().mockReturnThis(),
+      order: vi.fn().mockResolvedValue({ data: rows, error: null }),
+    };
+    supabase.from.mockReturnValue(chain);
+
+    await expect(
+      PaymentService.getUpcomingBills({
+        from: "2027-01-15",
+        until: "2027-01-17",
+      }),
+    ).resolves.toEqual(rows);
+    expect(supabase.from).toHaveBeenCalledWith("bills");
+    expect(chain.select).toHaveBeenCalledWith(
+      "id, billName, description, amount, totalPaid, paymentDeadline, paymentMethod",
+    );
+    expect(chain.gte).toHaveBeenCalledWith("paymentDeadline", "2027-01-15");
+    expect(chain.lte).toHaveBeenCalledWith("paymentDeadline", "2027-01-17");
+    expect(chain.order).toHaveBeenCalledWith("paymentDeadline", {
+      ascending: true,
+    });
+  });
+
+  it("rechaza cuando Supabase devuelve error", async () => {
+    const dbError = new Error("boom");
+    const chain = {
+      select: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(),
+      lte: vi.fn().mockReturnThis(),
+      order: vi.fn().mockResolvedValue({ data: null, error: dbError }),
+    };
+    supabase.from.mockReturnValue(chain);
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(
+      PaymentService.getUpcomingBills({
+        from: "2027-01-15",
+        until: "2027-01-17",
+      }),
+    ).rejects.toBe(dbError);
+    expect(consoleSpy).toHaveBeenCalledWith(
+      "Error fetching upcoming bills:",
+      dbError,
+    );
+  });
+
+  it("corta la consulta cuando validateConnection devuelve false", async () => {
+    validateConnection.mockResolvedValueOnce(false);
+    supabase.from.mockClear();
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(
+      PaymentService.getUpcomingBills({
+        from: "2027-01-15",
+        until: "2027-01-17",
+      }),
+    ).rejects.toThrow("Connection error!");
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(consoleSpy).toHaveBeenCalled();
   });
 });
 
