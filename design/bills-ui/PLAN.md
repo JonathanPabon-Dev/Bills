@@ -1,6 +1,6 @@
 # Bills · rediseño «pastel oscuro» · propuesta y plan de implementación
 
-Estado: **propuesta lista, implementación pendiente** (se hará en una sesión nueva, por etapas y con confirmación del usuario).
+Estado: **implementado** — T1–T10 en la rama `feat/bills-redesign` (ver `odd/tasks/bills-redesign.md`).
 
 Referencia visual: https://dribbble.com/shots/20159263-Task-and-Project-Management-Mobile-App
 

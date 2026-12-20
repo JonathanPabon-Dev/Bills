@@ -21,16 +21,16 @@ Artefactos de diseño: `design/system.md`, `design/system.html`, `design/bills-u
 
 ## Tasks
 
-- T1 · S4, S6 · inline · commit: —
-- T2 · S1, S2, S6 · inline · commit: —
-- T3 · S1, S2, S8 · inline · commit: —
-- T4 · S4, S9, S10 · inline · commit: —
-- T5 · S1, S4 · inline · commit: —
-- T6 · S1, S9 · inline · commit: —
-- T7 · S1, S2 · inline · commit: —
-- T8 · S6, S8 · inline · commit: —
-- T9 · S1 · inline · commit: —
-- T10 · S5 · inline · commit: —
+- T1 · S4, S6 · inline · commit: e11366e · tokens `--accent`/`--paid`/`--pending`/`--partial`/`--overdue`/`--status-ink` + variante `accent` en Button
+- T2 · S1, S2, S6 · inline · commit: ca8a697 · hero + bento con `PaymentService.getPaymentsSummary(filters)`
+- T3 · S1, S2, S8 · inline · commit: 5a7a5f9 · chips píldora (activa menta/ink, inactiva `--card`), una línea con scroll
+- T4 · S4, S9, S10 · inline · commit: 7de582d · `PaymentCard.jsx`: borde y chip pastel, monto protagonista, barra en parcial, chevron centrado, ⋮ sutil
+- T5 · S1, S4 · inline · commit: 6843275 · estados vacío/carga/error con radios 24px y botones menta
+- T6 · S1, S9 · inline · commit: fcf356b · formulario pantalla completa (campos 48px, monto 60px, barra fija)
+- T7 · S1, S2 · inline · commit: 8b817b4 · FAB menta 58px en móvil + botón «Agregar pago» en escritorio
+- T8 · S6, S8 · inline · commit: 7b51724 · tabla de escritorio: columna Estado, orden y alineación del artboard, acciones ghost
+- T9 · S1 · inline · commit: 8e72327 · auth, home y 404 con la piel nueva
+- T10 · S5 · inline · commit: b140d45 · verificación en vivo + arreglo de contenedor/overflow
 
 Detalle de cada etapa (archivos, tokens, decisiones abiertas y protocolo de verificación): `design/bills-ui/PLAN.md`.
 
@@ -45,3 +45,4 @@ Detalle de cada etapa (archivos, tokens, decisiones abiertas y protocolo de veri
 - **D1** (decisiones abiertas) — acento menta en toda la app vs solo móvil; columna Estado (sumar u reemplazar «Fecha de pago»); hero/bento sobre filtro activo o histórico; `--primary` menta vs token `--accent` aparte para no tocar `--ring`.
 - **L6** — «Implementá el rediseño completo de odd/tasks/bills-redesign.md: ejecutá T1 a T10 en orden, leyendo el detalle de design/bills-ui/PLAN.md. - No esperes mi confirmación entre etapas (anula S7 para esta sesión). - Commiteá cada unidad de trabajo en la rama feat/bills-redesign. - Verificá con build + lint (y los tests que existan) antes de dar cada tarea por hecha. - Seguí hasta que las 10 tareas estén cerradas o hasta un bloqueo real; si te bloqueás, seguí con lo demás y reportá solo lo que quedó pendiente y por qué. - Verifica que el diseño se cumple y que la app funciona correctamente.»
 - **D2** (resueltas por el agente al ejecutar L6) — acento menta con token propio `--accent`/`--accent-foreground` (no toca `--primary` ni `--ring`; los enlaces siguen legibles en claro); la tabla de escritorio **suma** la columna Estado (8 columnas, no se quita «Fecha de pago»); hero/bento usan el **período del filtro activo** vía `PaymentService.getPaymentsSummary(filters)`; el monto del hero es lo que **falta pagar** del período.
+- **E2** (evidencia) — `npm run lint` y `npm run build` en verde tras cada tarea. En vivo (navegador embebido, sesión autenticada, iframes de 390 y 1024 en claro y oscuro): hero 40px con «Diciembre 2026 · $3.287.345 · Falta pagar · 11 facturas»; bento de 3 columnas desde `md`; chips píldora (activa `rgb(214,241,157)`/`rgb(15,23,41)`, inactiva `rgb(24,32,53)`, una línea con scroll, ocultos desde `md`); card con fondo único `rgb(24,32,53)` (oscuro) y borde pastel por estado (`214,241,157` pagado · `167,224,241` pendiente · `218,200,239` parcial), chip a −13px, ⋮ sutil, chevron centrado, barra en Parcial; acordeón (`aria-expanded`, `inert`, Escape cierra, una sola abierta); menú de card con «Editar pago» / «Eliminar pago»; FAB 58px de `rgb(214,241,157)` a 20/24px del borde; formulario `position:fixed` 390×932 con campos 48px (monto 60px, radio 14px) y barra de acciones fija; estado vacío por filtro con radio 24px; a 1024: encabezados `Factura/Vencimiento/Fecha de pago` a la izquierda, `Monto/Total pagado` a la derecha, `Estado` en píldora, panel radio 16px, sin overflow horizontal (`scrollWidth 1008 ≤ clientWidth 1008`); Home, SignIn y 404 revisados con capturas a 390 y 1024. Sin datos de prueba creados en Supabase.
