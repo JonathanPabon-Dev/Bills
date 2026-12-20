@@ -27,8 +27,8 @@ const Home = () => {
           <Button
             variant="outline"
             size="lg"
+            className="w-full rounded-full sm:w-auto"
             type="button"
-            className="w-full sm:w-auto"
             onClick={() => {
               navigate("signin");
             }}
@@ -36,10 +36,10 @@ const Home = () => {
             {t("auth.signIn")}
           </Button>
           <Button
-            variant="primary"
+            variant="accent"
             size="lg"
             type="button"
-            className="w-full sm:w-auto"
+            className="h-12 w-full px-6 sm:w-auto"
             onClick={() => {
               navigate("signup");
             }}

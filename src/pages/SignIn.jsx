@@ -72,7 +72,7 @@ const SignIn = () => {
       <form
         onSubmit={handleSignIn}
         noValidate
-        className="flex flex-col rounded-xl border border-border bg-card p-6 text-card-foreground"
+        className="flex flex-col rounded-3xl border border-border bg-card p-6 text-card-foreground"
       >
         <div className="flex flex-col">
           <label htmlFor="signin-email" className="mt-4 text-sm font-medium">
@@ -83,7 +83,7 @@ const SignIn = () => {
             name="email"
             autoComplete="email"
             placeholder={t("auth.emailPlaceholder")}
-            className={`mt-1 rounded-md px-3 py-2 outline-none bg-field focus-visible:ring-2 focus-visible:ring-ring ${emailError ? "border-2 border-red-500" : "border border-input"}`}
+            className={`mt-1 h-12 rounded-[14px] px-3.5 text-[15px] outline-none bg-field focus-visible:ring-2 focus-visible:ring-ring ${emailError ? "border-2 border-red-500" : "border border-input"}`}
             type="email"
             aria-invalid={emailError ? "true" : "false"}
             aria-describedby={emailError ? "signin-email-error" : undefined}
@@ -104,7 +104,7 @@ const SignIn = () => {
             name="password"
             autoComplete="current-password"
             placeholder={t("auth.passwordPlaceholder")}
-            className="mt-1 rounded-md border border-input bg-field px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1 h-12 rounded-[14px] border border-input bg-field px-3.5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             type="password"
             onChange={(e) => setPasword(e.target.value)}
             required
@@ -115,8 +115,9 @@ const SignIn = () => {
             </p>
           )}
           <Button
+            variant="accent"
             type="submit"
-            className="mt-4 w-full"
+            className="mt-5 h-12 w-full rounded-2xl text-[15px]"
             disabled={loading || emailError || email === ""}
           >
             {t("auth.signIn")}
