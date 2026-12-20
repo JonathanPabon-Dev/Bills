@@ -48,7 +48,6 @@ export const translations = {
     "dashboard.bills": "Bills",
 
     "summary.title": "Period summary",
-    "summary.remaining": "Still to pay",
     "summary.bills": "{count} bills",
     "summary.paid": "Paid",
     "summary.pending": "Pending",
@@ -182,7 +181,6 @@ export const translations = {
     "dashboard.bills": "Facturas",
 
     "summary.title": "Resumen del período",
-    "summary.remaining": "Falta pagar",
     "summary.bills": "{count} facturas",
     "summary.paid": "Pagado",
     "summary.pending": "Pendientes",

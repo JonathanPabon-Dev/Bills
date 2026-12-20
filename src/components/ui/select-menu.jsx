@@ -104,6 +104,7 @@ const SelectMenu = ({
                     <FontAwesomeIcon
                       icon={faCheck}
                       aria-hidden="true"
+                      className="text-paid"
                       style={{ fontSize: "13px" }}
                     />
                   )}

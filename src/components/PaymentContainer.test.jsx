@@ -67,6 +67,8 @@ describe("PaymentContainer", () => {
 
     expect(await screen.findByText(money(332000))).toBeInTheDocument();
     expect(screen.getByText("2 facturas")).toBeInTheDocument();
+    const hero = document.getElementById("period-total").closest("section");
+    expect(hero.textContent).not.toMatch(/Falta pagar/);
 
     const bento = screen.getByRole("region", { name: "Resumen del período" });
     expect(within(bento).getByText("Pagado")).toBeInTheDocument();
@@ -91,6 +93,8 @@ describe("PaymentContainer", () => {
     expect(total.className).toContain("text-[11px]");
     expect(total.className).toContain("text-muted-foreground");
     expect(total.className).toContain("text-right");
+    expect(total.className).toContain("md:order-2");
+    expect(total.parentElement.className).toContain("md:flex");
     expect(tile.textContent).not.toMatch(/Total/);
     const bar = within(tile).getByRole("img");
     expect(
@@ -109,6 +113,7 @@ describe("PaymentContainer", () => {
     expect(tooltip).toHaveAttribute("aria-hidden", "true");
     expect(tooltip.className).toContain("opacity-0");
     expect(tooltip.className).toContain("group-hover:opacity-100");
+    expect(tooltip.className).toContain("group-focus:opacity-100");
     expect(tooltip.style.left).toBe("58%");
     expect(bar).toHaveAttribute("tabindex", "0");
 

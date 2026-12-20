@@ -45,6 +45,9 @@ describe("PaymentForm", () => {
     await user.click(trigger);
 
     const listbox = screen.getByRole("listbox", { name: "Factura" });
+    for (const cls of ["rounded-xl", "bg-card", "border", "shadow-lg"]) {
+      expect(listbox.className).toContain(cls);
+    }
     expect(within(listbox).getAllByRole("option").length).toBeGreaterThan(1);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
@@ -55,9 +58,9 @@ describe("PaymentForm", () => {
     expect(trigger).toHaveFocus();
 
     await user.click(trigger);
-    expect(
-      screen.getByRole("option", { name: "Gas" }),
-    ).toHaveAttribute("aria-selected", "true");
+    const selectedOption = screen.getByRole("option", { name: "Gas" });
+    expect(selectedOption).toHaveAttribute("aria-selected", "true");
+    expect(selectedOption.querySelector("svg.text-paid")).not.toBeNull();
   });
 
   it("cierra la lista con Escape y al tocar afuera", async () => {
@@ -84,6 +87,49 @@ describe("PaymentForm", () => {
     await pickBill(user, "Otro");
     const nameInput = screen.getByLabelText("Nombre de la factura");
     expect(nameInput).toBeRequired();
+  });
+
+  it("mantiene todos los campos y botones del mismo tamaño", () => {
+    renderForm();
+
+    const triggerBill = screen.getByRole("button", { name: /Factura/ });
+    const triggerMethod = screen.getByRole("button", { name: /Medio de pago/ });
+    for (const control of [
+      triggerBill,
+      triggerMethod,
+      screen.getByLabelText("Monto"),
+      screen.getByLabelText("Vencimiento"),
+      screen.getByLabelText("Fecha de pago"),
+      screen.getByLabelText(/Total pagado/),
+    ]) {
+      expect(control.className).toContain("h-12");
+      expect(control.className).toContain("text-[15px]");
+      expect(control.className).not.toContain("h-[60px]");
+      expect(control.className).not.toContain("text-[26px]");
+    }
+
+    const cancel = screen.getByRole("button", { name: "Cancelar" });
+    const submit = screen.getByRole("button", { name: "Guardar" });
+    for (const button of [cancel, submit]) {
+      expect(button.className).toContain("h-[52px]");
+      expect(button.className).toContain("rounded-2xl");
+    }
+    expect(cancel.parentElement).toBe(submit.parentElement);
+    expect(cancel.parentElement.className).toContain("grid-cols-2");
+  });
+
+  it("abre el combo de medio de pago y elige una opción", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    const method = screen.getByRole("button", { name: /Medio de pago/ });
+    await user.click(method);
+    const list = screen.getByRole("listbox", { name: "Medio de pago" });
+    await user.click(within(list).getByRole("option", { name: "Transferencia" }));
+
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(method).toHaveTextContent("Transferencia");
+    expect(method).toHaveFocus();
   });
 
   it("exige elegir una factura antes de guardar", async () => {

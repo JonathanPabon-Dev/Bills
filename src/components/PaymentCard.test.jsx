@@ -89,6 +89,8 @@ describe("PaymentCard", () => {
     const chip = screen.getByText("Pendiente");
     const dots = screen.getByRole("button", { name: "Acciones" });
     expect(chip.parentElement).toBe(dots.parentElement);
+    expect(chip.parentElement).toHaveAttribute("data-card-menu");
+    expect(screen.getByText("Gas").className).toContain("pr-28");
     expect(
       chip.compareDocumentPosition(dots) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
