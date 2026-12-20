@@ -32,12 +32,12 @@ Artefactos de diseño: `design/system.md`, `design/system.html`, `design/bills-u
 - T7 · S1, S2 · inline · commit: 8b817b4 · FAB menta 58px en móvil + botón «Agregar pago» en escritorio
 - T8 · S6, S8 · inline · commit: 7b51724 · tabla de escritorio: columna Estado, orden y alineación del artboard, acciones ghost
 - T9 · S1 · inline · commit: 8e72327 · auth, home y 404 con la piel nueva
-- T11 · S13 · inline · commit: — · resumen por método de pago en `PaymentService.summarizeBills` + tests
-- T12 · S13 · inline · commit: — · bento de 4 cards: totalizador en «Pagado» (sin la palabra «Total», abajo-derecha sobre % y barra) y card «Métodos de pago» con torta + tests
-- T13 · S13, S8 · inline · commit: — · filtros sin modal: escritorio botón «Filtros» agrupado a la izquierda de «Agregar pago» con separador y popover (cierra al elegir, fuera y Escape); móvil chips entre resumen y lista; se borra `FilterModal` + tests
-- T14 · S13 · inline · commit: — · quitar el pie de totales de la tabla + tests
-- T15 · S13, S11 · inline · commit: — · header escritorio: correo + flecha con menú desplegable (tema, idioma, cerrar sesión) + tests
-- T16 · S13 · inline · commit: — · verificación: `npm test`, `npm run lint`, `npm run build`, en vivo 390/1024 claro/oscuro y verificador independiente
+- T11 · S13 · inline · commit: 7645c72 · resumen por método de pago en `PaymentService.summarizeBills` + tests
+- T12 · S13 · inline · commit: 3d076a6 · bento de 4 cards: totalizador en «Pagado» (sin la palabra «Total», abajo-derecha sobre % y barra) y card «Métodos de pago» con torta + tests
+- T13 · S13, S8 · inline · commit: 072cf78 · filtros sin modal: escritorio botón «Filtros» agrupado a la izquierda de «Agregar pago» con separador y popover (cierra al elegir, fuera y Escape); móvil chips entre resumen y lista; se borra `FilterModal` + tests
+- T14 · S13 · inline · commit: 3036751 · quitar el pie de totales de la tabla + tests
+- T15 · S13, S11 · inline · commit: 61a103b · header escritorio: correo + flecha con menú desplegable (tema, idioma, cerrar sesión) + tests
+- T16 · S13 · inline · commit: cc6c0b8 · verificación: `npm test`, `npm run lint`, `npm run build`, en vivo 390/1024 claro/oscuro y verificador independiente
 - T10 · S5 · inline · commit: b140d45 · verificación en vivo + arreglo de contenedor/overflow
 
 Detalle de cada etapa (archivos, tokens, decisiones abiertas y protocolo de verificación): `design/bills-ui/PLAN.md`.
@@ -63,3 +63,4 @@ Detalle de cada etapa (archivos, tokens, decisiones abiertas y protocolo de veri
 - **E7** (comentarios de canvas aplicados en `05-mejoras-desktop.html`) — totalizador sin la palabra «Total», abajo a la derecha sobre el % y la barra; el popover de filtros cierra al elegir una opción y ya no muestra la nota final; el header queda solo con el correo y una flecha que abre el menú (tema, idioma, «Cerrar sesión» en rojo), igual que en móvil.
 
 - **L9** — «Aplica las mejoras. No te detengas hasta cumplir el objetivo. Coore el verificador y valida que los test pasen limpios.»
+- **E8** (implementación de S13) — Bento de 4 cards: «Pagado» conserva el valor pagado y muestra el total del período en 11px muted abajo a la derecha sobre el % y la barra; «Métodos de pago» con torta `conic-gradient` y leyenda porcentual (reparto por monto, redondeo de mayor resto para sumar 100, se omiten métodos con 0%). Filtros: se eliminó `FilterModal` y sus botones; en escritorio botón «Filtros» a la izquierda de «Agregar pago» con línea separadora y popover que cierra al elegir, al tocar fuera y con Escape (devuelve foco); en móvil los chips quedan entre el bento y «Facturas». Tabla sin pie de totales. Header: solo correo + flecha con menú de tema, idioma y cerrar sesión (el móvil conserva el botón de 3 puntos y el correo dentro del menú). Verificado en vivo (390 y 1024, claro y oscuro) y con `npm test` 8 archivos / 67 tests, `npm run lint` y `npm run build` en verde.
