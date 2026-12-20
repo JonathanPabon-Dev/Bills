@@ -29,6 +29,8 @@ export const summarizeBills = (bills = [], today = new Date()) => {
       acc.totalPaid += paid;
       acc.remaining += Math.max(amount - paid, 0);
       acc.count += 1;
+      const method = bill.paymentMethod || "";
+      acc.methods[method] = (acc.methods[method] || 0) + amount;
       if (isOverdue) acc.overdueCount += 1;
       else if (!isPaid) acc.pendingCount += 1;
       return acc;
@@ -40,6 +42,7 @@ export const summarizeBills = (bills = [], today = new Date()) => {
       count: 0,
       pendingCount: 0,
       overdueCount: 0,
+      methods: {},
     },
   );
 };
@@ -51,7 +54,9 @@ const PaymentService = {
         throw new Error("Connection error!");
       }
       const query = applyPaymentFilters(
-        supabase.from("bills").select("amount, totalPaid, paymentDeadline"),
+        supabase
+          .from("bills")
+          .select("amount, totalPaid, paymentDeadline, paymentMethod"),
         filters,
       );
       const { data, error } = await query;
