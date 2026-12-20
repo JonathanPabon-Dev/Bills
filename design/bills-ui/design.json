@@ -5,10 +5,10 @@
   "artboards": [
     {
       "file": "01-mobile-dashboard.html",
-      "title": "Móvil · dashboard",
-      "tradeoff": "Visual y escaneable: el estado se lee por borde pastel + chip pastel sobre una superficie única de card, así la lista no se vuelve un arcoíris. Se mantiene la etiqueta para no depender solo del color.",
+      "title": "Móvil · dashboard pastel oscuro",
+      "tradeoff": "Bento de 4 cards (Pagado con totalizador del período, Pendientes, Vencidas y Métodos de pago con torta), chips de filtro rápidos entre el bento y la lista, y cards con borde y chip pastel por estado para que el estado no dependa solo del color.",
       "width": 430,
-      "height": 932
+      "height": 1180
     },
     {
       "file": "02-mobile-detail.html",
@@ -27,7 +27,7 @@
     {
       "file": "04-desktop.html",
       "title": "Escritorio · dashboard (tema claro)",
-      "tradeoff": "La tabla mantiene disciplina (reglas, tabular-nums, acciones sutiles) con columna Estado en píldora pastel y bento de resumen con superficie blanca y borde pastel; el acento menta reemplaza al índigo como color de acción.",
+      "tradeoff": "Bento de 4 cards con totalizador en Pagado y torta de métodos de pago, filtros agrupados en un botón separado de Agregar pago, header con solo el correo y una flecha, y tabla de 8 columnas con Estado en píldora pastel y sin pie de totales.",
       "width": 1440,
       "height": 900
     },
