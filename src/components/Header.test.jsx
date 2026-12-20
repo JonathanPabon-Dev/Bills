@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Header from "./Header";
@@ -18,6 +18,23 @@ vi.mock("../hooks/useAuth", () => ({
 }));
 vi.mock("react-toastify", () => ({ toast: mocks.toast }));
 
+const originalNotification = Object.getOwnPropertyDescriptor(
+  window,
+  "Notification",
+);
+
+const setNotification = (value) => {
+  if (value === undefined) {
+    delete window.Notification;
+    return;
+  }
+  Object.defineProperty(window, "Notification", {
+    configurable: true,
+    writable: true,
+    value,
+  });
+};
+
 const renderHeader = () => {
   localStorage.setItem("lang", "es");
   return render(
@@ -32,6 +49,15 @@ const renderHeader = () => {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.signOut.mockResolvedValue({ success: true });
+});
+
+afterEach(() => {
+  if (originalNotification) {
+    Object.defineProperty(window, "Notification", originalNotification);
+  } else {
+    delete window.Notification;
+  }
+  localStorage.clear();
 });
 
 describe("Header", () => {
@@ -117,5 +143,73 @@ describe("Header", () => {
     const menu = screen.getByRole("menu");
     expect(menu).toHaveTextContent("prueba@prueba.com");
     expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+  });
+});
+
+describe("Header · recordatorios", () => {
+  it("oculta la campana cuando Notification no está soportado", () => {
+    setNotification(undefined);
+    renderHeader();
+
+    expect(
+      screen.queryByRole("button", {
+        name: "Activar recordatorios de vencimiento",
+      }),
+    ).toBeNull();
+  });
+
+  it("activa y desactiva recordatorios desde la campana", async () => {
+    const user = userEvent.setup();
+    const FakeNotification = vi.fn();
+    FakeNotification.permission = "default";
+    FakeNotification.requestPermission = vi
+      .fn()
+      .mockResolvedValue("granted");
+    setNotification(FakeNotification);
+    renderHeader();
+
+    const bell = screen.getByRole("button", {
+      name: "Activar recordatorios de vencimiento",
+    });
+    const trigger = screen.getByRole("button", {
+      name: "Cuenta y preferencias",
+    });
+    expect(
+      bell.compareDocumentPosition(trigger) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(bell).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(bell);
+    await waitFor(() =>
+      expect(bell).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(localStorage.getItem("bills-notifications")).toBe("on");
+
+    await user.click(bell);
+    expect(bell).toHaveAttribute("aria-pressed", "false");
+    expect(localStorage.getItem("bills-notifications")).toBe("off");
+  });
+
+  it("deja los recordatorios apagados si el permiso se deniega", async () => {
+    const user = userEvent.setup();
+    const FakeNotification = vi.fn();
+    FakeNotification.permission = "default";
+    FakeNotification.requestPermission = vi
+      .fn()
+      .mockResolvedValue("denied");
+    setNotification(FakeNotification);
+    renderHeader();
+
+    const bell = screen.getByRole("button", {
+      name: "Activar recordatorios de vencimiento",
+    });
+    await user.click(bell);
+
+    await waitFor(() =>
+      expect(FakeNotification.requestPermission).toHaveBeenCalledTimes(1),
+    );
+    expect(bell).toHaveAttribute("aria-pressed", "false");
+    expect(localStorage.getItem("bills-notifications")).not.toBe("on");
   });
 });

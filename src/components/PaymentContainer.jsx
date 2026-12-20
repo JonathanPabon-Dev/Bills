@@ -11,20 +11,25 @@ import {
 import PaymentService from "../api/PaymentService";
 import PaymentForm from "./PaymentForm";
 import PaymentList from "./PaymentList";
+import DueReminders from "./DueReminders";
 import { FilterIcon } from "../assets/Icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import {
+  addIsoDays,
   currentMonthKey,
   formatMoney,
   initialFilters,
+  isoToday,
   localDateTime,
   methodsList,
   monthKeyFromFilters,
   monthRange,
   quickFilters,
+  reminderBuckets,
   shiftMonth,
 } from "../utils/utils";
+import { showDueReminderNotifications } from "../pwa/notifications";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -110,6 +115,8 @@ MonthNav.propTypes = {
 const PaymentContainer = () => {
   const { t, locale } = useLanguage();
   const [summary, setSummary] = useState(null);
+  const [reminders, setReminders] = useState([]);
+  const remindersRequestRef = useRef(0);
   const summaryRequestRef = useRef(0);
   const [paymentData, setPaymentData] = useState(null);
   const [storedPayments, setStoredPayments] = useState([]);
@@ -257,6 +264,31 @@ const PaymentContainer = () => {
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
+  const loadReminders = useCallback(() => {
+    const todayISO = isoToday();
+    const requestId = remindersRequestRef.current + 1;
+    remindersRequestRef.current = requestId;
+    PaymentService.getUpcomingBills({
+      from: todayISO,
+      until: addIsoDays(todayISO, 2),
+    })
+      .then((data) => {
+        if (remindersRequestRef.current !== requestId) return;
+        const buckets = reminderBuckets(data, todayISO);
+        setReminders(buckets);
+        Promise.resolve(
+          showDueReminderNotifications(buckets, t, todayISO),
+        ).catch((error) => {
+          console.error("Error notifying reminders:", error);
+        });
+      })
+      .catch((error) => {
+        if (remindersRequestRef.current !== requestId) return;
+        console.error("Error loading reminders:", error);
+        setReminders([]);
+      });
+  }, [t]);
+
   const loadData = useCallback(
     (newPage = 1) => {
       const currentPageSize = pagination.pageSize;
@@ -264,6 +296,7 @@ const PaymentContainer = () => {
       setLoadError("");
       const requestId = summaryRequestRef.current + 1;
       summaryRequestRef.current = requestId;
+      loadReminders();
       PaymentService.getPaymentsSummary(filters)
         .then((data) => {
           if (summaryRequestRef.current === requestId) setSummary(data);
@@ -293,7 +326,7 @@ const PaymentContainer = () => {
         })
         .finally(() => setLoading(false));
     },
-    [filters, pagination.pageSize, t],
+    [filters, pagination.pageSize, loadReminders, t],
   );
 
   const handlePageChange = (newPage) => {
@@ -673,6 +706,7 @@ const PaymentContainer = () => {
               </section>
             </>
           )}
+          <DueReminders buckets={reminders} />
           <nav
             aria-label={t("quickFilter.label")}
             className="mb-3 mt-4 flex flex-nowrap gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"

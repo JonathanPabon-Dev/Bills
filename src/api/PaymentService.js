@@ -130,6 +130,27 @@ const PaymentService = {
     }
   },
 
+  getUpcomingBills: async ({ from, until }) => {
+    try {
+      if (!(await validateConnection())) {
+        throw new Error("Connection error!");
+      }
+      const { data, error } = await supabase
+        .from("bills")
+        .select(
+          "id, billName, description, amount, totalPaid, paymentDeadline, paymentMethod",
+        )
+        .gte("paymentDeadline", from)
+        .lte("paymentDeadline", until)
+        .order("paymentDeadline", { ascending: true });
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error("Error fetching upcoming bills:", error);
+      throw error;
+    }
+  },
+
   createPayment: async (payment) => {
     try {
       if (!(await validateConnection())) {

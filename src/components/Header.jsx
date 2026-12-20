@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faBell,
   faChevronDown,
   faEllipsisVertical,
 } from "@fortawesome/free-solid-svg-icons";
@@ -10,6 +11,12 @@ import { useLanguage } from "../hooks/useLanguage";
 import { useTheme } from "../hooks/useTheme";
 import { toast } from "react-toastify";
 import { Button } from "./ui/button";
+import {
+  notificationsEnabled,
+  notificationsSupported,
+  requestNotificationPermission,
+  setNotificationsPreference,
+} from "../pwa/notifications";
 
 const menuItemClass =
   "flex w-full items-center px-3 py-2.5 text-left text-sm hover:bg-muted";
@@ -20,6 +27,9 @@ const Header = () => {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [notificationsOn, setNotificationsOn] = useState(() =>
+    notificationsEnabled(),
+  );
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
 
@@ -65,6 +75,16 @@ const Header = () => {
     setMenuOpen((open) => !open);
   };
 
+  const handleToggleNotifications = async () => {
+    if (notificationsOn) {
+      setNotificationsPreference(false);
+      setNotificationsOn(false);
+      return;
+    }
+    const permission = await requestNotificationPermission();
+    if (permission === "granted") setNotificationsOn(true);
+  };
+
   return (
     <header className="border-b border-border bg-card text-card-foreground">
       <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-3 px-4 py-3">
@@ -73,8 +93,27 @@ const Header = () => {
           <span className="text-sm font-semibold tracking-tight">Bills</span>
         </div>
 
-        <div className="relative" ref={menuRef}>
-          <Button
+        <div className="flex items-center gap-1">
+          {notificationsSupported() && (
+            <Button
+              variant="ghost"
+              size="icon"
+              type="button"
+              aria-label={t("reminders.toggleLabel")}
+              aria-pressed={notificationsOn}
+              onClick={handleToggleNotifications}
+              className="text-muted-foreground"
+            >
+              <FontAwesomeIcon
+                icon={faBell}
+                aria-hidden="true"
+                style={{ fontSize: "18px" }}
+              />
+            </Button>
+          )}
+
+          <div className="relative" ref={menuRef}>
+            <Button
             variant="ghost"
             size="icon"
             type="button"
@@ -152,6 +191,7 @@ const Header = () => {
               </button>
             </div>
           )}
+          </div>
         </div>
       </div>
     </header>
