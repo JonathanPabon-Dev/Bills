@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PaymentForm from "./PaymentForm";
 import { renderWithLanguage } from "../test/render";
@@ -9,8 +9,13 @@ const renderForm = (props = {}) =>
     <PaymentForm onSubmit={() => {}} onCancel={() => {}} {...props} />,
   );
 
+const pickBill = async (user, label = "Luz") => {
+  await user.click(screen.getByRole("button", { name: /Factura/ }));
+  await user.click(screen.getByRole("option", { name: label }));
+};
+
 const fillRequired = async (user, { amount = "150000" } = {}) => {
-  await user.selectOptions(screen.getByLabelText("Factura"), "Luz");
+  await pickBill(user, "Luz");
   await user.type(screen.getByLabelText("Monto"), amount);
   await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
 };
@@ -19,15 +24,55 @@ describe("PaymentForm", () => {
   it("muestra los campos del pago con su ayuda", () => {
     renderForm();
 
-    expect(screen.getByLabelText("Factura")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Factura/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Medio de pago/ }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Monto")).toBeInTheDocument();
     expect(screen.getByLabelText("Vencimiento")).toBeInTheDocument();
-    expect(screen.getByLabelText("Medio de pago")).toBeInTheDocument();
     expect(screen.getByLabelText("Fecha de pago")).toBeInTheDocument();
     expect(screen.getByLabelText(/Total pagado/)).toBeInTheDocument();
     expect(
       screen.getByText("Si lo dejás vacío, se usa el monto completo."),
     ).toBeInTheDocument();
+  });
+
+  it("abre la lista de facturas con el estilo del menú y marca la elegida", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    const trigger = screen.getByRole("button", { name: /Factura/ });
+    await user.click(trigger);
+
+    const listbox = screen.getByRole("listbox", { name: "Factura" });
+    expect(within(listbox).getAllByRole("option").length).toBeGreaterThan(1);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(within(listbox).getByRole("option", { name: "Gas" }));
+
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(trigger).toHaveTextContent("Gas");
+    expect(trigger).toHaveFocus();
+
+    await user.click(trigger);
+    expect(
+      screen.getByRole("option", { name: "Gas" }),
+    ).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("cierra la lista con Escape y al tocar afuera", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    const trigger = screen.getByRole("button", { name: /Factura/ });
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(trigger).toHaveFocus();
+
+    await user.click(trigger);
+    await user.click(screen.getByRole("heading", { name: "Nuevo pago" }));
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("pide el nombre de la factura solo cuando se elige Otro", async () => {
@@ -36,9 +81,24 @@ describe("PaymentForm", () => {
 
     expect(screen.queryByLabelText("Nombre de la factura")).toBeNull();
 
-    await user.selectOptions(screen.getByLabelText("Factura"), "Otro");
+    await pickBill(user, "Otro");
     const nameInput = screen.getByLabelText("Nombre de la factura");
     expect(nameInput).toBeRequired();
+  });
+
+  it("exige elegir una factura antes de guardar", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderForm({ onSubmit });
+
+    await user.type(screen.getByLabelText("Monto"), "150000");
+    await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Seleccioná una factura",
+    );
   });
 
   it("envía el pago con monto y vencimiento", async () => {
@@ -100,7 +160,7 @@ describe("PaymentForm", () => {
         description: "",
         totalPaid: null,
         paymentDate: null,
-        paymentMethod: null,
+        paymentMethod: "Efectivo",
       },
     });
 
@@ -108,5 +168,11 @@ describe("PaymentForm", () => {
       screen.getByRole("heading", { name: "Editar pago" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Factura/ })).toHaveTextContent(
+      "Agua",
+    );
+    expect(
+      screen.getByRole("button", { name: /Medio de pago/ }),
+    ).toHaveTextContent("Efectivo");
   });
 });

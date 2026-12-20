@@ -102,6 +102,7 @@ export const translations = {
 
     "form.cancel": "Cancel",
     "form.back": "Back",
+    "form.billRequired": "Select a bill",
     "form.totalPaidHint": "If left empty, the full amount is used.",
     "form.send": "Save",
     "form.saveChanges": "Save Changes",
@@ -235,6 +236,7 @@ export const translations = {
 
     "form.cancel": "Cancelar",
     "form.back": "Volver",
+    "form.billRequired": "Seleccioná una factura",
     "form.totalPaidHint": "Si lo dejás vacío, se usa el monto completo.",
     "form.send": "Guardar",
     "form.saveChanges": "Guardar cambios",

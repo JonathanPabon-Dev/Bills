@@ -300,7 +300,8 @@ describe("PaymentContainer", () => {
     await screen.findByText(money(332000));
 
     await user.click(screen.getByRole("button", { name: "Agregar pago" }));
-    await user.selectOptions(screen.getByLabelText("Factura"), "Luz");
+    await user.click(screen.getByRole("button", { name: /Factura/ }));
+    await user.click(screen.getByRole("option", { name: "Luz" }));
     await user.type(screen.getByLabelText("Monto"), "150000");
     await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
     await user.click(screen.getByRole("button", { name: "Guardar" }));
