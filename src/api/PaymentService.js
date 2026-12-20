@@ -50,7 +50,7 @@ export const summarizeBills = (bills = [], today = new Date()) => {
 const PaymentService = {
   getPaymentsSummary: async (filters = {}) => {
     try {
-      if (!validateConnection) {
+      if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
       const query = applyPaymentFilters(
@@ -70,7 +70,7 @@ const PaymentService = {
 
   getPayments: async (filters = {}, page = 1, pageSize = 10) => {
     try {
-      if (!validateConnection) {
+      if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
 
@@ -132,43 +132,49 @@ const PaymentService = {
 
   createPayment: async (payment) => {
     try {
-      if (!validateConnection) {
+      if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
       const response = await supabase.from("bills").insert({ ...payment });
+      if (response.error) throw response.error;
       return response;
     } catch (error) {
       console.error(error);
+      throw error;
     }
   },
 
   updatePayment: async (payment) => {
     try {
-      if (!validateConnection) {
+      if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
       const response = await supabase
         .from("bills")
         .update({ ...payment })
         .eq("id", payment.id);
+      if (response.error) throw response.error;
       return response;
     } catch (error) {
       console.error(error);
+      throw error;
     }
   },
 
   deletePayment: async (paymentId) => {
     try {
-      if (!validateConnection) {
+      if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
       const response = await supabase
         .from("bills")
         .delete()
         .eq("id", paymentId);
+      if (response.error) throw response.error;
       return response;
     } catch (error) {
       console.error(error);
+      throw error;
     }
   },
 };

@@ -12,7 +12,7 @@ import PaymentList from "./PaymentList";
 import { FilterIcon } from "../assets/Icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
-import { initialFilters, quickFilters } from "../utils/utils";
+import { formatMoney, initialFilters, quickFilters } from "../utils/utils";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -73,17 +73,20 @@ const PaymentContainer = () => {
   const handleSubmit = async (payment) => {
     setSubmitting(true);
     setSubmitError("");
+    const failureMessage = paymentData
+      ? t("errors.update")
+      : t("errors.create");
     try {
       if (paymentData) {
         const response = await PaymentService.updatePayment(payment);
-        if (response.status !== 204) {
-          throw new Error(t("errors.update"));
+        if (!response || response.status !== 204) {
+          throw new Error(failureMessage);
         }
         toast.success(t("toast.updated"));
       } else {
         const response = await PaymentService.createPayment(payment);
-        if (response.status !== 201) {
-          throw new Error(t("errors.create"));
+        if (!response || response.status !== 201) {
+          throw new Error(failureMessage);
         }
         toast.success(t("toast.created"));
       }
@@ -92,7 +95,7 @@ const PaymentContainer = () => {
       loadData(1);
     } catch (error) {
       console.error("Error saving payment:", error);
-      setSubmitError(error?.message || t("errors.save"));
+      setSubmitError(failureMessage);
     } finally {
       setSubmitting(false);
     }
@@ -122,14 +125,19 @@ const PaymentContainer = () => {
       cancelButtonText: t("confirm.cancel"),
     }).then((result) => {
       if (result.isConfirmed) {
-        PaymentService.deletePayment(paymentId).then((response) => {
-          if (response.status === 204) {
-            toast.success(t("toast.deleted"));
-            loadData();
-          } else {
+        PaymentService.deletePayment(paymentId)
+          .then((response) => {
+            if (response?.status === 204) {
+              toast.success(t("toast.deleted"));
+              loadData();
+            } else {
+              toast.error(t("toast.deleteError"));
+            }
+          })
+          .catch((error) => {
+            console.error("Error deleting payment:", error);
             toast.error(t("toast.deleteError"));
-          }
-        });
+          });
       }
     });
   };
@@ -223,8 +231,6 @@ const PaymentContainer = () => {
     filters.billName !== initialFilters.billName ||
     filters.deadlineSince !== initialFilters.deadlineSince ||
     filters.deadlineUntil !== initialFilters.deadlineUntil;
-
-  const formatMoney = (value) => `$${Number(value || 0).toLocaleString(locale)}`;
 
   const periodLabel = useMemo(() => {
     const since = filters.deadlineSince;
@@ -410,7 +416,7 @@ const PaymentContainer = () => {
                   id="period-total"
                   className="mt-1 text-[40px] font-semibold leading-none tracking-tight tabular-nums"
                 >
-                  {formatMoney(summary.remaining)}
+                  {formatMoney(summary.remaining, locale)}
                 </h2>
                 <p className="mt-1.5 text-[13px] text-muted-foreground">
                   {t("summary.bills", { count: summary.count })}
@@ -426,12 +432,12 @@ const PaymentContainer = () => {
                       {t("summary.paid")}
                     </span>
                     <p className="mt-1 text-[22px] font-semibold tracking-tight tabular-nums md:text-2xl">
-                      {formatMoney(summary.totalPaid)}
+                      {formatMoney(summary.totalPaid, locale)}
                     </p>
                   </div>
                   <div className="md:flex md:items-center md:gap-3">
                     <span className="mb-1 block text-right text-[11px] font-medium text-muted-foreground tabular-nums md:order-2 md:mb-0 md:shrink-0">
-                      {formatMoney(summary.totalAmount)}
+                      {formatMoney(summary.totalAmount, locale)}
                     </span>
                     <div className="flex items-center gap-3 md:flex-1">
                       <div
