@@ -73,6 +73,8 @@ export const translations = {
     "quickFilter.month": "This month",
     "quickFilter.next30": "Next 30 days",
     "quickFilter.all": "All",
+    "monthNav.previous": "Previous month",
+    "monthNav.next": "Next month",
 
 
     "list.colBillName": "Bill Name",
@@ -212,6 +214,8 @@ export const translations = {
     "quickFilter.month": "Este mes",
     "quickFilter.next30": "Próximos 30 días",
     "quickFilter.all": "Todas",
+    "monthNav.previous": "Mes anterior",
+    "monthNav.next": "Mes siguiente",
 
 
     "list.colBillName": "Factura",

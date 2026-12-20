@@ -5,9 +5,12 @@ import {
   formatMoney,
   formatPaymentDate,
   isoToday,
+  monthKeyFromFilters,
+  monthRange,
   parseLocalDate,
   paymentStatus,
   quickFilters,
+  shiftMonth,
 } from "./utils";
 
 describe("utils · fechas", () => {
@@ -99,6 +102,54 @@ describe("utils · quickFilters", () => {
 
   it("all no aplica fechas", () => {
     expect(valueOf("all")).toEqual({ deadlineSince: "", deadlineUntil: "" });
+  });
+});
+
+describe("utils · navegación de meses", () => {
+  it("monthRange cubre del primer al último día del mes", () => {
+    expect(monthRange("2027-01")).toEqual({
+      deadlineSince: "2027-01-01",
+      deadlineUntil: "2027-01-31",
+    });
+    expect(monthRange("2027-04")).toEqual({
+      deadlineSince: "2027-04-01",
+      deadlineUntil: "2027-04-30",
+    });
+    expect(monthRange("2028-02")).toEqual({
+      deadlineSince: "2028-02-01",
+      deadlineUntil: "2028-02-29",
+    });
+    expect(monthRange("2027-02")).toEqual({
+      deadlineSince: "2027-02-01",
+      deadlineUntil: "2027-02-28",
+    });
+  });
+
+  it("shiftMonth cruza el cambio de año en ambos sentidos", () => {
+    expect(shiftMonth("2027-12", 1)).toBe("2028-01");
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+    expect(shiftMonth("2027-01", 1)).toBe("2027-02");
+  });
+
+  it("monthKeyFromFilters reconoce el rango de mes y rechaza otros filtros", () => {
+    expect(
+      monthKeyFromFilters({
+        deadlineSince: "2027-02-01",
+        deadlineUntil: "2027-02-28",
+      }),
+    ).toBe("2027-02");
+    expect(
+      monthKeyFromFilters({ deadlineSince: "2027-02-01", deadlineUntil: "" }),
+    ).toBe("2027-02");
+    expect(
+      monthKeyFromFilters({
+        deadlineSince: "2027-02-01",
+        deadlineUntil: "2027-03-15",
+      }),
+    ).toBeNull();
+    expect(
+      monthKeyFromFilters({ deadlineSince: "", deadlineUntil: "" }),
+    ).toBeNull();
   });
 });
 

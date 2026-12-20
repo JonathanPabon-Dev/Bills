@@ -246,6 +246,108 @@ describe("PaymentContainer", () => {
     );
   });
 
+  it("navega mes a mes con botones a los lados del período mostrado", async () => {
+    const user = userEvent.setup();
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    const rangeOf = (monthDate) => {
+      const year = monthDate.getFullYear();
+      const month = pad(monthDate.getMonth() + 1);
+      const lastDay = new Date(year, monthDate.getMonth() + 1, 0).getDate();
+      return {
+        deadlineSince: `${year}-${month}-01`,
+        deadlineUntil: `${year}-${month}-${pad(lastDay)}`,
+      };
+    };
+    const labelOf = (monthDate) => {
+      const monthName = monthDate
+        .toLocaleDateString("es-CO", { month: "long" })
+        .replace(/^./, (letter) => letter.toUpperCase());
+      return `${monthName} ${monthDate.getFullYear()}`;
+    };
+    const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const previousMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const hero = document.getElementById("period-total").closest("section");
+    const heroButtons = within(hero).getAllByRole("button");
+    expect(heroButtons).toHaveLength(2);
+    expect(heroButtons[0]).toHaveAccessibleName("Mes anterior");
+    expect(heroButtons[1]).toHaveAccessibleName("Mes siguiente");
+    expect(within(hero).getByText(labelOf(currentMonth))).toBeInTheDocument();
+
+    const clickNav = async (name) => {
+      const [button] = screen.getAllByRole("button", { name });
+      await user.click(button);
+    };
+
+    await clickNav("Mes siguiente");
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
+        { ...rangeOf(nextMonth), billName: "" },
+        1,
+        10,
+      ),
+    );
+    expect(screen.getAllByText(labelOf(nextMonth)).length).toBeGreaterThan(0);
+
+    await clickNav("Mes anterior");
+    await clickNav("Mes anterior");
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
+        { ...rangeOf(previousMonth), billName: "" },
+        1,
+        10,
+      ),
+    );
+    expect(
+      screen.getAllByText(labelOf(previousMonth)).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("oculta los botones de mes si el filtro no es un mes calendario", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    expect(
+      screen.getAllByRole("button", { name: "Mes siguiente" }).length,
+    ).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "Todas" }));
+    await waitFor(() =>
+      expect(
+        mocks.paymentService.getPayments,
+      ).toHaveBeenCalledWith(
+        { deadlineSince: "", deadlineUntil: "", billName: "" },
+        1,
+        10,
+      ),
+    );
+    expect(screen.queryAllByRole("button", { name: "Mes anterior" })).toEqual(
+      [],
+    );
+    expect(screen.queryAllByRole("button", { name: "Mes siguiente" })).toEqual(
+      [],
+    );
+    expect(screen.getAllByText("Todos los períodos").length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "Vencidas" }));
+    await waitFor(() =>
+      expect(screen.queryAllByRole("button", { name: "Mes siguiente" })).toEqual(
+        [],
+      ),
+    );
+    expect(screen.getAllByText("Período filtrado").length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "Este mes" }));
+    expect(
+      await screen.findAllByRole("button", { name: "Mes siguiente" }),
+    ).toHaveLength(2);
+  });
+
   it("muestra el esqueleto mientras carga", () => {
     mocks.paymentService.getPayments.mockReturnValue(new Promise(() => {}));
     mocks.paymentService.getPaymentsSummary.mockReturnValue(new Promise(() => {}));
