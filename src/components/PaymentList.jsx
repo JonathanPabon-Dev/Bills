@@ -169,17 +169,17 @@ const PaymentList = ({
       <div className="hidden rounded-2xl border border-border bg-card text-card-foreground md:block">
         <Table>
           <TableHeader className="border-b border-border">
-            <TableRow className="text-center hover:bg-transparent">
-              <TableHead className="text-center">{t("list.colBillName")}</TableHead>
-              <TableHead className="text-center">{t("list.colStatus")}</TableHead>
-              <TableHead className="text-center">{t("list.colDeadline")}</TableHead>
-              <TableHead className="text-center">{t("list.colAmount")}</TableHead>
-              <TableHead className="text-center">{t("list.colPaymentDate")}</TableHead>
-              <TableHead className="text-center">{t("list.colTotalPaid")}</TableHead>
-              <TableHead className="text-center">
-                {t("list.colPaymentMethod")}
+            <TableRow className="hover:bg-transparent">
+              <TableHead>{t("list.colBillName")}</TableHead>
+              <TableHead>{t("list.colDeadline")}</TableHead>
+              <TableHead>{t("list.colPaymentDate")}</TableHead>
+              <TableHead className="text-right">{t("list.colAmount")}</TableHead>
+              <TableHead className="text-right">{t("list.colTotalPaid")}</TableHead>
+              <TableHead>{t("list.colPaymentMethod")}</TableHead>
+              <TableHead>{t("list.colStatus")}</TableHead>
+              <TableHead className="text-right">
+                <span className="sr-only">{t("list.colActions")}</span>
               </TableHead>
-              <TableHead className="text-center">{t("list.colActions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -194,28 +194,28 @@ const PaymentList = ({
                     <TableCell className="font-semibold">
                       {displayName(payment)}
                     </TableCell>
-                    <TableCell className="text-center">
+                    <TableCell className="tabular-nums">
+                      {formatDate(payment.paymentDeadline, locale)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatPaymentDate(payment.paymentDate, locale)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatMoney(payment.amount, locale)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatMoney(payment.totalPaid, locale)}
+                    </TableCell>
+                    <TableCell>{payment.paymentMethod || ""}</TableCell>
+                    <TableCell>
                       <span
                         className={`inline-flex h-[26px] items-center rounded-full px-2.5 text-xs font-semibold ${styles.tag}`}
                       >
                         {t(styles.labelKey)}
                       </span>
                     </TableCell>
-                    <TableCell className="text-center tabular-nums">
-                      {formatDate(payment.paymentDeadline, locale)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatMoney(payment.amount, locale)}
-                    </TableCell>
-                    <TableCell className="tabular-nums">
-                      {formatPaymentDate(payment.paymentDate, locale)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatMoney(payment.totalPaid, locale)}
-                    </TableCell>
-                    <TableCell>{payment.paymentMethod || ""}</TableCell>
-                    <TableCell className="w-[120px] p-0">
-                      <div className="flex justify-center gap-1">
+                    <TableCell className="w-[100px] p-0 pr-4">
+                      <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"
                           size="iconSm"
@@ -266,11 +266,10 @@ const PaymentList = ({
               <TableCell className="text-right tabular-nums">
                 {formatMoney(totalAmount, locale)}
               </TableCell>
-              <TableCell />
               <TableCell className="text-right tabular-nums">
                 {formatMoney(totalPaid, locale)}
               </TableCell>
-              <TableCell colSpan={2} />
+              <TableCell colSpan={3} />
             </TableRow>
           </tfoot>
         </Table>
