@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import PropTypes from "prop-types";
+import { useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import Header from "../components/Header";
@@ -419,6 +422,7 @@ CatalogSection.propTypes = {
 
 const Admin = () => {
   const { t, locale } = useLanguage();
+  const navigate = useNavigate();
   const {
     billNames: contextBillNames,
     paymentMethods: contextMethods,
@@ -720,7 +724,21 @@ const Admin = () => {
     <div className="flex size-full flex-col">
       <Header />
       <main className="mx-auto w-full max-w-[1180px] px-4 py-6">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          onClick={() => navigate("/dashboard")}
+          className="rounded-full"
+        >
+          <FontAwesomeIcon
+            icon={faArrowLeft}
+            aria-hidden="true"
+            style={{ fontSize: "14px" }}
+          />
+          {t("admin.backToDashboard")}
+        </Button>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">
           {t("admin.title")}
         </h1>
 

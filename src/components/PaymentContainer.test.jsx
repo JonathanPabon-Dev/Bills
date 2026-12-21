@@ -185,7 +185,8 @@ describe("PaymentContainer", () => {
     renderWithLanguage(<PaymentContainer />);
     await screen.findByText(money(332000));
 
-    await user.click(screen.getByRole("button", { name: "Hoy" }));
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    await user.click(within(bento).getByText("Vencidas").closest("button"));
     await waitFor(() =>
       expect(mocks.paymentService.getUpcomingBills).toHaveBeenCalledTimes(2),
     );
@@ -336,81 +337,6 @@ describe("PaymentContainer", () => {
 
     await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(2));
     expect(screen.getByRole("table")).toBeInTheDocument();
-  });
-
-  it("agrupa los filtros en un botón a la izquierda de Agregar pago", async () => {
-    const user = userEvent.setup();
-    renderWithLanguage(<PaymentContainer />);
-    await screen.findByText(money(332000));
-
-    const filtersBtn = screen.getByRole("button", { name: "Filtros" });
-    const addBtn = screen.getByRole("button", { name: "Agregar pago" });
-    expect(
-      filtersBtn.compareDocumentPosition(addBtn) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(screen.queryByRole("dialog")).toBeNull();
-
-    await user.click(filtersBtn);
-    const popover = screen.getByRole("group", { name: "Filtros rápidos" });
-    expect(within(popover).getAllByRole("button")).toHaveLength(5);
-    expect(filtersBtn).toHaveAttribute("aria-expanded", "true");
-
-    await user.keyboard("{Escape}");
-    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
-    expect(filtersBtn).toHaveFocus();
-  });
-
-  it("aplica la opción elegida en el popover y lo cierra", async () => {
-    const user = userEvent.setup();
-    renderWithLanguage(<PaymentContainer />);
-    await screen.findByText(money(332000));
-
-    await user.click(screen.getByRole("button", { name: "Filtros" }));
-    const popover = screen.getByRole("group", { name: "Filtros rápidos" });
-    await user.click(within(popover).getByRole("button", { name: "Todas" }));
-
-    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
-    await waitFor(() =>
-      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
-        { deadlineSince: "", deadlineUntil: "", billName: "" },
-        1,
-        10,
-      ),
-    );
-    expect(screen.getByRole("button", { name: "Filtros" })).toHaveFocus();
-  });
-
-  it("cierra el popover al tocar fuera", async () => {
-    const user = userEvent.setup();
-    renderWithLanguage(<PaymentContainer />);
-    await screen.findByText(money(332000));
-
-    await user.click(screen.getByRole("button", { name: "Filtros" }));
-    expect(screen.getByRole("group", { name: "Filtros rápidos" })).toBeInTheDocument();
-
-    await user.click(screen.getByRole("region", { name: "Resumen del período" }));
-    expect(screen.queryByRole("group", { name: "Filtros rápidos" })).toBeNull();
-  });
-
-  it("aplica el filtro rápido al tocar un chip", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2027, 0, 15, 10, 0));
-    const user = userEvent.setup();
-    renderWithLanguage(<PaymentContainer />);
-    await screen.findByText(money(332000));
-
-    const chip = screen.getByRole("button", { name: "Hoy" });
-    await user.click(chip);
-
-    expect(chip).toHaveAttribute("aria-pressed", "true");
-    await waitFor(() =>
-      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
-        { deadlineSince: "2027-01-15", deadlineUntil: "2027-01-15", billName: "" },
-        1,
-        10,
-      ),
-    );
   });
 
   it("navega mes a mes con botones a los lados del período mostrado", async () => {
@@ -723,7 +649,7 @@ describe("PaymentContainer", () => {
     expect(mocks.paymentService.getPayments).toHaveBeenCalledTimes(callsBefore);
   });
 
-  it("oculta los botones de mes si el filtro no es un mes calendario", async () => {
+  it("oculta los botones de mes en Todos los períodos y los muestra al elegir un mes", async () => {
     const user = userEvent.setup();
     renderWithLanguage(<PaymentContainer />);
     await screen.findByText(money(332000));
@@ -731,11 +657,14 @@ describe("PaymentContainer", () => {
       screen.getAllByRole("button", { name: "Mes siguiente" }).length,
     ).toBeGreaterThan(0);
 
-    await user.click(screen.getByRole("button", { name: "Todas" }));
+    await user.click(
+      screen.getAllByRole("button", { name: /^Elegir período:/ })[0],
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Todos los períodos" }),
+    );
     await waitFor(() =>
-      expect(
-        mocks.paymentService.getPayments,
-      ).toHaveBeenCalledWith(
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
         { deadlineSince: "", deadlineUntil: "", billName: "" },
         1,
         10,
@@ -749,18 +678,31 @@ describe("PaymentContainer", () => {
     );
     expect(screen.getAllByText("Todos los períodos").length).toBeGreaterThan(0);
 
-    await user.click(screen.getByRole("button", { name: "Vencidas" }));
-    await waitFor(() =>
-      expect(screen.queryAllByRole("button", { name: "Mes siguiente" })).toEqual(
-        [],
-      ),
+    await user.click(
+      screen.getAllByRole("button", { name: /^Elegir período:/ })[0],
     );
-    expect(screen.getAllByText("Período filtrado").length).toBeGreaterThan(0);
-
-    await user.click(screen.getByRole("button", { name: "Este mes" }));
+    const now = new Date();
+    const monthName = now
+      .toLocaleDateString("es-CO", { month: "long" })
+      .replace(/^./, (letter) => letter.toUpperCase());
+    await user.click(
+      screen.getByRole("button", {
+        name: `${monthName} ${now.getFullYear()}`,
+      }),
+    );
     expect(
       await screen.findAllByRole("button", { name: "Mes siguiente" }),
     ).toHaveLength(2);
+  });
+
+  it("no muestra chips ni botón de filtros rápidos", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    expect(screen.queryByRole("button", { name: "Filtros" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Hoy" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Próximos 30 días" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Todas" })).toBeNull();
   });
 
   it("filtra por estado con las cards Pagado, Pendientes y Vencidas", async () => {

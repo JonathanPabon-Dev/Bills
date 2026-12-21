@@ -13,7 +13,6 @@ import {
   parseLocalDate,
   paymentStatus,
   pendingTemplateOccurrences,
-  quickFilters,
   reminderBuckets,
   shiftMonth,
 } from "./utils";
@@ -62,51 +61,6 @@ describe("utils · fechas", () => {
   it("formatMoney agrupa miles y tolera vacíos", () => {
     expect(formatMoney(1395500, "en-US")).toBe("$1,395,500");
     expect(formatMoney(null, "en-US")).toBe("$0");
-  });
-});
-
-describe("utils · quickFilters", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2027, 0, 15, 10, 30));
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  const valueOf = (id) => quickFilters.find((f) => f.id === id).get();
-
-  it("overdue vence hasta ayer", () => {
-    expect(valueOf("overdue")).toEqual({
-      deadlineSince: "",
-      deadlineUntil: "2027-01-14",
-    });
-  });
-
-  it("today cubre solo el día de hoy", () => {
-    expect(valueOf("today")).toEqual({
-      deadlineSince: "2027-01-15",
-      deadlineUntil: "2027-01-15",
-    });
-  });
-
-  it("month arranca el día 1 sin tope", () => {
-    expect(valueOf("month")).toEqual({
-      deadlineSince: "2027-01-01",
-      deadlineUntil: "",
-    });
-  });
-
-  it("next30 cubre de hoy a 30 días", () => {
-    expect(valueOf("next30")).toEqual({
-      deadlineSince: "2027-01-15",
-      deadlineUntil: "2027-02-14",
-    });
-  });
-
-  it("all no aplica fechas", () => {
-    expect(valueOf("all")).toEqual({ deadlineSince: "", deadlineUntil: "" });
   });
 });
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Admin from "./Admin";
 import { LanguageProvider } from "../context/LanguageContext";
 import { CatalogContext } from "../context/CatalogContext";
@@ -530,5 +530,28 @@ describe("Admin · listas de la app", () => {
     );
     expect(mocks.toast.success).toHaveBeenCalledWith("Registro eliminado");
     expect(refreshCatalogs).toHaveBeenCalled();
+  });
+});
+
+describe("Admin · navegación", () => {
+  it("muestra un botón visible para volver al panel principal", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("lang", "es");
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/dashboard" element={<div>Panel principal</div>} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    const back = await screen.findByRole("button", {
+      name: "Volver al panel",
+    });
+    await user.click(back);
+    expect(screen.getByText("Panel principal")).toBeInTheDocument();
   });
 });
