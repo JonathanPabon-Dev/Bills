@@ -12,6 +12,7 @@ import PaymentService from "../api/PaymentService";
 import PaymentForm from "./PaymentForm";
 import PaymentList from "./PaymentList";
 import DueReminders from "./DueReminders";
+import PeriodPicker from "./PeriodPicker";
 import { FilterIcon } from "../assets/Icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
@@ -61,56 +62,27 @@ PaymentSkeleton.propTypes = {
   label: PropTypes.string,
 };
 
-const MonthNav = ({
-  children,
-  onPrev,
-  onNext,
-  prevLabel,
-  nextLabel,
-  className = "",
-  labelClassName = "",
-}) => (
-  <div className={`inline-flex items-center gap-1 ${className}`}>
-    <Button
-      variant="ghost"
-      size="iconSm"
-      type="button"
-      aria-label={prevLabel}
-      onClick={onPrev}
-      className="text-muted-foreground"
-    >
-      <FontAwesomeIcon
-        icon={faChevronLeft}
-        aria-hidden="true"
-        style={{ fontSize: "12px" }}
-      />
-    </Button>
-    <span className={labelClassName}>{children}</span>
-    <Button
-      variant="ghost"
-      size="iconSm"
-      type="button"
-      aria-label={nextLabel}
-      onClick={onNext}
-      className="text-muted-foreground"
-    >
-      <FontAwesomeIcon
-        icon={faChevronRight}
-        aria-hidden="true"
-        style={{ fontSize: "12px" }}
-      />
-    </Button>
-  </div>
+const MonthArrow = ({ label, icon, onClick }) => (
+  <Button
+    variant="ghost"
+    size="iconSm"
+    type="button"
+    aria-label={label}
+    onClick={onClick}
+    className="text-muted-foreground"
+  >
+    <FontAwesomeIcon
+      icon={icon}
+      aria-hidden="true"
+      style={{ fontSize: "12px" }}
+    />
+  </Button>
 );
 
-MonthNav.propTypes = {
-  children: PropTypes.node,
-  onPrev: PropTypes.func.isRequired,
-  onNext: PropTypes.func.isRequired,
-  prevLabel: PropTypes.string.isRequired,
-  nextLabel: PropTypes.string.isRequired,
-  className: PropTypes.string,
-  labelClassName: PropTypes.string,
+MonthArrow.propTypes = {
+  label: PropTypes.string.isRequired,
+  icon: PropTypes.object.isRequired,
+  onClick: PropTypes.func.isRequired,
 };
 
 const PaymentContainer = () => {
@@ -415,6 +387,14 @@ const PaymentContainer = () => {
     setFilters((prev) => ({ ...prev, ...monthRange(target) }));
   };
 
+  const selectPeriodMonth = (monthKey) => {
+    setFilters((prev) => ({ ...prev, ...monthRange(monthKey) }));
+  };
+
+  const selectAllPeriods = () => {
+    setFilters((prev) => ({ ...prev, deadlineSince: "", deadlineUntil: "" }));
+  };
+
   const paidPercent = summary?.totalAmount
     ? Math.min(100, Math.round((summary.totalPaid / summary.totalAmount) * 100))
     : 0;
@@ -475,22 +455,33 @@ const PaymentContainer = () => {
                 : t("dashboard.newPayment")
               : t("dashboard.payments")}
           </h2>
-          {!toggleForm && summary && viewedMonth && (
-            <MonthNav
-              className="mt-1 hidden md:inline-flex"
-              labelClassName="text-sm text-muted-foreground"
-              prevLabel={t("monthNav.previous")}
-              nextLabel={t("monthNav.next")}
-              onPrev={() => shiftViewedMonth(-1)}
-              onNext={() => shiftViewedMonth(1)}
-            >
-              {periodLabel} · {t("summary.bills", { count: summary.count })}
-            </MonthNav>
-          )}
-          {!toggleForm && summary && !viewedMonth && (
-            <p className="mt-1 hidden text-sm text-muted-foreground md:block">
-              {periodLabel} · {t("summary.bills", { count: summary.count })}
-            </p>
+          {!toggleForm && summary && (
+            <div className="mt-1 hidden items-center gap-1 md:inline-flex">
+              {viewedMonth && (
+                <MonthArrow
+                  label={t("monthNav.previous")}
+                  icon={faChevronLeft}
+                  onClick={() => shiftViewedMonth(-1)}
+                />
+              )}
+              <PeriodPicker
+                label={periodLabel}
+                monthKey={viewedMonth}
+                onSelectMonth={selectPeriodMonth}
+                onSelectAll={selectAllPeriods}
+                panelClassName="left-0"
+              />
+              {viewedMonth && (
+                <MonthArrow
+                  label={t("monthNav.next")}
+                  icon={faChevronRight}
+                  onClick={() => shiftViewedMonth(1)}
+                />
+              )}
+              <span className="text-sm text-muted-foreground">
+                · {t("summary.bills", { count: summary.count })}
+              </span>
+            </div>
           )}
         </div>
         {!toggleForm && (
@@ -595,20 +586,33 @@ const PaymentContainer = () => {
                 className="pt-1 text-center md:hidden"
               >
                 {viewedMonth ? (
-                  <MonthNav
-                    className="justify-center"
-                    labelClassName="text-[13px] text-muted-foreground"
-                    prevLabel={t("monthNav.previous")}
-                    nextLabel={t("monthNav.next")}
-                    onPrev={() => shiftViewedMonth(-1)}
-                    onNext={() => shiftViewedMonth(1)}
-                  >
-                    {periodLabel}
-                  </MonthNav>
+                  <div className="flex items-center justify-center gap-1">
+                    <MonthArrow
+                      label={t("monthNav.previous")}
+                      icon={faChevronLeft}
+                      onClick={() => shiftViewedMonth(-1)}
+                    />
+                    <PeriodPicker
+                      label={periodLabel}
+                      monthKey={viewedMonth}
+                      onSelectMonth={selectPeriodMonth}
+                      onSelectAll={selectAllPeriods}
+                    />
+                    <MonthArrow
+                      label={t("monthNav.next")}
+                      icon={faChevronRight}
+                      onClick={() => shiftViewedMonth(1)}
+                    />
+                  </div>
                 ) : (
-                  <p className="text-[13px] text-muted-foreground">
-                    {periodLabel}
-                  </p>
+                  <div className="flex justify-center">
+                    <PeriodPicker
+                      label={periodLabel}
+                      monthKey={viewedMonth}
+                      onSelectMonth={selectPeriodMonth}
+                      onSelectAll={selectAllPeriods}
+                    />
+                  </div>
                 )}
                 <h2
                   id="period-total"

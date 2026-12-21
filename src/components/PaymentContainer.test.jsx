@@ -441,9 +441,12 @@ describe("PaymentContainer", () => {
 
     const hero = document.getElementById("period-total").closest("section");
     const heroButtons = within(hero).getAllByRole("button");
-    expect(heroButtons).toHaveLength(2);
+    expect(heroButtons).toHaveLength(3);
     expect(heroButtons[0]).toHaveAccessibleName("Mes anterior");
-    expect(heroButtons[1]).toHaveAccessibleName("Mes siguiente");
+    expect(heroButtons[1]).toHaveAccessibleName(
+      `Elegir período: ${labelOf(currentMonth)}`,
+    );
+    expect(heroButtons[2]).toHaveAccessibleName("Mes siguiente");
     expect(within(hero).getByText(labelOf(currentMonth))).toBeInTheDocument();
 
     const clickNav = async (name) => {
@@ -473,6 +476,76 @@ describe("PaymentContainer", () => {
     expect(
       screen.getAllByText(labelOf(previousMonth)).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("permite elegir cualquier mes desde el botón del período y volver a todos", async () => {
+    const user = userEvent.setup();
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    const target = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const rangeOf = (monthDate) => {
+      const year = monthDate.getFullYear();
+      const month = pad(monthDate.getMonth() + 1);
+      const lastDay = new Date(year, monthDate.getMonth() + 1, 0).getDate();
+      return {
+        deadlineSince: `${year}-${month}-01`,
+        deadlineUntil: `${year}-${month}-${pad(lastDay)}`,
+      };
+    };
+    const monthNameOf = (monthDate) =>
+      monthDate
+        .toLocaleDateString("es-CO", { month: "long" })
+        .replace(/^./, (letter) => letter.toUpperCase());
+    const labelOf = (monthDate) =>
+      `${monthNameOf(monthDate)} ${monthDate.getFullYear()}`;
+
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(
+      screen.getAllByRole("button", { name: /^Elegir período:/ })[0],
+    );
+    if (target.getFullYear() !== now.getFullYear()) {
+      await user.click(
+        screen.getByRole("button", { name: "Año siguiente" }),
+      );
+    }
+    await user.click(
+      screen.getByRole("button", {
+        name: `${monthNameOf(target)} ${target.getFullYear()}`,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
+        { ...rangeOf(target), billName: "" },
+        1,
+        10,
+      ),
+    );
+    expect(screen.getAllByText(labelOf(target)).length).toBeGreaterThan(0);
+
+    await user.click(
+      screen
+        .getAllByRole("button", { name: /^Elegir período:/ })
+        .find((button) =>
+          button.getAttribute("aria-label").includes(labelOf(target)),
+        ),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Todos los períodos" }),
+    );
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenCalledWith(
+        { deadlineSince: "", deadlineUntil: "", billName: "" },
+        1,
+        10,
+      ),
+    );
+    expect(screen.getAllByText("Todos los períodos").length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole("button", { name: "Mes siguiente" })).toEqual(
+      [],
+    );
   });
 
   it("marca un pago como pagado en un clic y recarga la lista", async () => {
