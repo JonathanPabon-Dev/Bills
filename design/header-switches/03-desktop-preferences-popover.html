@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bills · Propuesta B · popover de preferencias</title>
+    <style>
+      :root {
+        --background: 220 20% 97%;
+        --foreground: 222 47% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 11%;
+        --muted: 220 14% 93%;
+        --muted-foreground: 220 9% 42%;
+        --border: 220 13% 88%;
+        --input: 220 13% 85%;
+        --field: 0 0% 100%;
+        --ring: 222 65% 45%;
+        --primary: 222 65% 45%;
+        --primary-foreground: 0 0% 100%;
+        --danger: 0 65% 47%;
+        --danger-foreground: 0 0% 100%;
+        --accent: 79 75% 78%;
+        --accent-foreground: 222 47% 11%;
+        --paid: 79 75% 78%;
+        --pending: 194 72% 80%;
+        --partial: 268 55% 86%;
+        --overdue: 5 85% 84%;
+        --status-ink: 222 47% 11%;
+      }
+      .dark {
+        --background: 222 47% 11%;
+        --foreground: 210 40% 96%;
+        --card: 222 38% 15%;
+        --card-foreground: 210 40% 96%;
+        --muted: 220 25% 20%;
+        --muted-foreground: 218 16% 68%;
+        --border: 219 22% 24%;
+        --input: 219 22% 28%;
+        --field: 222 34% 18%;
+        --ring: 219 90% 70%;
+        --primary: 219 90% 70%;
+        --primary-foreground: 222 47% 11%;
+        --accent: 79 75% 78%;
+        --accent-foreground: 222 47% 11%;
+        --paid: 79 75% 78%;
+        --pending: 194 72% 80%;
+        --partial: 268 55% 86%;
+        --overdue: 5 85% 84%;
+        --status-ink: 222 47% 11%;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: hsl(var(--background));
+        color: hsl(var(--foreground));
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+      :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 6px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      button { font: inherit; color: inherit; }
+
+      header { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
+      .topbar { position: relative; max-width: 1180px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      .brand svg { width: 24px; height: 24px; color: hsl(var(--paid)); }
+      .controls { display: flex; align-items: center; gap: 6px; }
+      .icon-btn { width: 40px; height: 40px; border: 0; border-radius: 9999px; background: transparent; color: hsl(var(--muted-foreground)); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+      .icon-btn:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+      .prefs-btn { height: 40px; padding: 0 14px; border-radius: 9999px; border: 1px solid hsl(var(--border)); background: hsl(var(--field)); color: hsl(var(--foreground)); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+      .prefs-btn:hover { background: hsl(var(--muted)); }
+      .prefs-btn svg { width: 16px; height: 16px; color: hsl(var(--muted-foreground)); }
+      .account { height: 38px; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; border-radius: 9999px; padding: 0 12px; font-size: 14px; color: hsl(var(--muted-foreground)); cursor: pointer; }
+      .account:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+      .account svg { width: 12px; height: 12px; }
+
+      .popover { position: absolute; right: 16px; top: 56px; z-index: 20; width: 288px; border-radius: 16px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); padding: 16px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+      .popover[hidden] { display: none; }
+      .popover h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      .pref-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+      .pref-row + .pref-row { border-top: 1px solid hsl(var(--border)); }
+      .pref-icon { flex: none; width: 32px; height: 32px; border-radius: 9999px; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); display: inline-flex; align-items: center; justify-content: center; }
+      .pref-icon svg { width: 16px; height: 16px; }
+      .pref-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      .pref-name { font-size: 14px; font-weight: 600; }
+      .pref-desc { font-size: 12px; color: hsl(var(--muted-foreground)); }
+      .pref-foot { margin: 8px 0 0; font-size: 12px; color: hsl(var(--muted-foreground)); }
+
+      .switch { border: 0; background: transparent; padding: 8px 2px; height: 44px; display: inline-flex; align-items: center; cursor: pointer; flex: none; }
+      .switch .track { position: relative; display: block; width: 52px; height: 28px; border-radius: 9999px; background: hsl(var(--muted)); border: 1px solid hsl(var(--border)); transition: background-color 0.2s ease-out, border-color 0.2s ease-out; }
+      .switch[aria-checked="true"] .track { background: hsl(var(--accent)); border-color: hsl(var(--accent)); }
+      .switch .thumb { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 9999px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); display: flex; align-items: center; justify-content: center; color: hsl(var(--muted-foreground)); transition: transform 0.2s ease-out, background-color 0.2s ease-out, color 0.2s ease-out; }
+      .switch[aria-checked="true"] .thumb { transform: translateX(24px); background: hsl(var(--status-ink)); border-color: hsl(var(--status-ink)); color: hsl(var(--paid)); }
+      .switch .thumb svg { width: 14px; height: 14px; }
+      .switch[aria-checked="false"] .icon-moon { display: none; }
+      .switch[aria-checked="true"] .icon-sun { display: none; }
+      .switch--lang .track { width: 68px; }
+      .switch--lang .thumb { width: 30px; height: 22px; background: hsl(var(--accent)); border-color: hsl(var(--accent)); color: hsl(var(--status-ink)); }
+      .switch--lang[aria-checked="true"] .thumb { transform: translateX(32px); background: hsl(var(--accent)); border-color: hsl(var(--accent)); }
+      .lang-label { position: absolute; top: 0; width: 50%; height: 100%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: hsl(var(--muted-foreground)); z-index: 1; pointer-events: none; }
+      .lang-label:first-of-type { left: 0; }
+      .lang-label:last-of-type { right: 0; }
+      .switch--lang[aria-checked="false"] .lang-es,
+      .switch--lang[aria-checked="true"] .lang-en { color: hsl(var(--status-ink)); }
+
+      main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; }
+      .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+      .page-head h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.025em; }
+      .period-row { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+      .period-chip { height: 40px; padding: 0 16px; border-radius: 9999px; border: 0; background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: 14px; font-weight: 500; cursor: pointer; }
+      .btn-accent { height: 40px; padding: 0 16px; border-radius: 9999px; border: 0; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-size: 14px; font-weight: 600; cursor: pointer; }
+
+      .bento { display: grid; grid-template-columns: 1.35fr 0.7fr 0.7fr 1.45fr; gap: 12px; margin-top: 20px; }
+      .tile { border-radius: 20px; border: 1.5px solid hsl(var(--border)); background: hsl(var(--card)); padding: 16px 18px; height: 140px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+      .tile-paid { border-color: hsl(var(--paid)); }
+      .tile-pending { border-color: hsl(var(--pending)); }
+      .tile-overdue { border-color: hsl(var(--overdue)); }
+      .chip-label { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: hsl(var(--status-ink)); }
+      .chip-paid { background: hsl(var(--paid)); }
+      .chip-pending { background: hsl(var(--pending)); }
+      .chip-overdue { background: hsl(var(--overdue)); }
+      .chip-muted { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+      .tile-value { margin: 4px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .tile-count { margin: 4px 0 0; font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .total-row { display: flex; align-items: center; gap: 12px; }
+      .total-amount { order: 2; font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .progress { flex: 1; height: 6px; border-radius: 9999px; background: hsl(var(--muted)); overflow: hidden; }
+      .progress i { display: block; width: 62%; height: 100%; border-radius: 9999px; background: hsl(var(--paid)); }
+      .pie-row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+      .pie { flex: none; width: 68px; height: 68px; border-radius: 50%; background: conic-gradient(hsl(var(--pending)) 0 52%, hsl(var(--paid)) 52% 90%, hsl(var(--partial)) 90% 100%); }
+      .legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 0; }
+      .legend li { display: flex; align-items: center; gap: 8px; color: hsl(var(--muted-foreground)); }
+      .legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+      .legend b { margin-left: auto; color: hsl(var(--foreground)); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+      .records { margin-top: 20px; border-radius: 16px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); overflow: hidden; }
+      table { width: 100%; border-collapse: collapse; }
+      th { height: 44px; padding: 0 16px; text-align: left; font-size: 12px; font-weight: 500; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
+      td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid hsl(var(--border)); }
+      tr:last-child td { border-bottom: 0; }
+      td.name { font-weight: 600; }
+      .status { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: hsl(var(--status-ink)); }
+      .status-paid { background: hsl(var(--paid)); }
+      .status-pending { background: hsl(var(--pending)); }
+      .status-partial { background: hsl(var(--partial)); }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <span class="brand">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" fill="currentColor" />
+            <path d="M9 8h6M9 12h6" stroke="hsl(var(--card))" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          Bills
+        </span>
+
+        <div class="controls">
+          <button class="icon-btn" type="button" aria-label="Recordatorios de vencimiento" title="Recordatorios de vencimiento">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M10 21a2 2 0 0 0 4 0" />
+            </svg>
+          </button>
+
+          <button class="prefs-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="prefs-popover" data-prefs-toggle>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h6M14 12h6" />
+              <circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /><circle cx="12" cy="12" r="2" />
+            </svg>
+            <span data-es="Preferencias" data-en="Preferences">Preferencias</span>
+          </button>
+
+          <button class="account" type="button" aria-haspopup="menu" aria-expanded="false">
+            jonathan@bills.app
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="popover" id="prefs-popover" role="dialog" aria-label="Preferencias">
+          <h2 data-es="Preferencias" data-en="Preferences">Preferencias</h2>
+
+          <div class="pref-row">
+            <span class="pref-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+              </svg>
+            </span>
+            <div class="pref-text">
+              <span class="pref-name" data-es="Tema oscuro" data-en="Dark theme">Tema oscuro</span>
+              <span class="pref-desc" data-es="Claro u oscuro en este dispositivo" data-en="Light or dark on this device">Claro u oscuro en este dispositivo</span>
+            </div>
+            <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro" data-theme-switch>
+              <span class="track">
+                <span class="thumb">
+                  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                  </svg>
+                  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <div class="pref-row">
+            <span class="pref-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+              </svg>
+            </span>
+            <div class="pref-text">
+              <span class="pref-name" data-es="Idioma" data-en="Language">Idioma</span>
+              <span class="pref-desc" data-es="Español / English" data-en="Español / English">Español / English</span>
+            </div>
+            <button class="switch switch--lang" type="button" role="switch" aria-checked="false" aria-label="Idioma: Español, cambiar a English" data-lang-switch>
+              <span class="track">
+                <span class="lang-label lang-es" aria-hidden="true">ES</span>
+                <span class="lang-label lang-en" aria-hidden="true">EN</span>
+                <span class="thumb" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <p class="pref-foot" data-es="Se guarda en este dispositivo." data-en="Saved on this device.">Se guarda en este dispositivo.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="page-head">
+        <div>
+          <h1 data-es="Pagos" data-en="Payments">Pagos</h1>
+          <div class="period-row">
+            <button class="icon-btn" type="button" aria-label="Mes anterior">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <button class="period-chip" type="button" aria-haspopup="dialog" data-es="Diciembre 2026" data-en="December 2026">Diciembre 2026</button>
+            <button class="icon-btn" type="button" aria-label="Mes siguiente">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+            <span style="font-size:13px;color:hsl(var(--muted-foreground))">· <span data-es="4 facturas" data-en="4 bills">4 facturas</span></span>
+          </div>
+        </div>
+        <button class="btn-accent" type="button" data-es="Agregar pago" data-en="Add payment">Agregar pago</button>
+      </div>
+
+      <section class="bento" aria-label="Resumen del período">
+        <article class="tile tile-paid">
+          <div>
+            <span class="chip-label chip-paid" data-es="Pagado" data-en="Paid">Pagado</span>
+            <p class="tile-value">$1.150.000</p>
+          </div>
+          <div class="total-row">
+            <span class="total-amount">$1.850.000</span>
+            <div class="progress" role="img" aria-label="62% del total pagado"><i></i></div>
+          </div>
+        </article>
+        <article class="tile tile-pending">
+          <span class="chip-label chip-pending" data-es="Pendientes" data-en="Pending">Pendientes</span>
+          <p class="tile-count">2</p>
+        </article>
+        <article class="tile tile-overdue">
+          <span class="chip-label chip-overdue" data-es="Vencidas" data-en="Overdue">Vencidas</span>
+          <p class="tile-count">1</p>
+        </article>
+        <article class="tile">
+          <span class="chip-label chip-muted" data-es="Métodos de pago" data-en="Payment methods">Métodos de pago</span>
+          <div class="pie-row">
+            <div class="pie" role="img" aria-label="Transferencia 52%, Efectivo 38%, Crédito 10%"></div>
+            <ul class="legend">
+              <li><i style="background:hsl(var(--pending))"></i>Transferencia <b>52%</b></li>
+              <li><i style="background:hsl(var(--paid))"></i>Efectivo <b>38%</b></li>
+              <li><i style="background:hsl(var(--partial))"></i>Crédito <b>10%</b></li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="records" aria-label="Facturas del período">
+        <table>
+          <thead>
+            <tr>
+              <th data-es="Factura" data-en="Bill">Factura</th>
+              <th data-es="Vencimiento" data-en="Deadline">Vencimiento</th>
+              <th data-es="Monto" data-en="Amount">Monto</th>
+              <th data-es="Estado" data-en="Status">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">Arriendo</td><td>05/12/2026</td><td>$1.150.000</td><td><span class="status status-paid" data-es="Pagado" data-en="Paid">Pagado</span></td></tr>
+            <tr><td class="name">Luz</td><td>18/12/2026</td><td>$210.000</td><td><span class="status status-paid" data-es="Pagado" data-en="Paid">Pagado</span></td></tr>
+            <tr><td class="name">Agua</td><td>20/12/2026</td><td>$95.000</td><td><span class="status status-pending" data-es="Pendiente" data-en="Pending">Pendiente</span></td></tr>
+            <tr><td class="name">Internet</td><td>28/12/2026</td><td>$80.000</td><td><span class="status status-partial" data-es="Parcial" data-en="Partial">Parcial</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var themeSwitch = document.querySelector("[data-theme-switch]");
+        var langSwitch = document.querySelector("[data-lang-switch]");
+        var prefsToggle = document.querySelector("[data-prefs-toggle]");
+        var popover = document.getElementById("prefs-popover");
+
+        themeSwitch.addEventListener("click", function () {
+          var next = themeSwitch.getAttribute("aria-checked") !== "true";
+          root.classList.toggle("dark", next);
+          themeSwitch.setAttribute("aria-checked", String(next));
+        });
+
+        langSwitch.addEventListener("click", function () {
+          var english = langSwitch.getAttribute("aria-checked") !== "true";
+          root.setAttribute("lang", english ? "en" : "es");
+          document.querySelectorAll("[data-es][data-en]").forEach(function (el) {
+            el.textContent = english ? el.getAttribute("data-en") : el.getAttribute("data-es");
+          });
+          langSwitch.setAttribute("aria-checked", String(english));
+          langSwitch.setAttribute(
+            "aria-label",
+            english
+              ? "Language: English, switch to Español"
+              : "Idioma: Español, cambiar a English"
+          );
+        });
+
+        prefsToggle.addEventListener("click", function () {
+          var open = popover.hasAttribute("hidden");
+          if (open) popover.removeAttribute("hidden");
+          else popover.setAttribute("hidden", "");
+          prefsToggle.setAttribute("aria-expanded", String(open));
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && !popover.hasAttribute("hidden")) {
+            popover.setAttribute("hidden", "");
+            prefsToggle.setAttribute("aria-expanded", "false");
+            prefsToggle.focus();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

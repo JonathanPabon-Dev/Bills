@@ -1,0 +1,27 @@
+{
+  "title": "Bills · switches de tema e idioma en el header",
+  "brief": "Propuesta de switches visibles para cambiar tema (claro/oscuro) e idioma (ES/EN) en la página principal de Bills, basada en el sistema pastel y los tokens actuales.",
+  "artboards": [
+    {
+      "file": "01-desktop-inline-switches.html",
+      "title": "Escritorio · switches inline en el header (Propuesta A)",
+      "tradeoff": "Tema e idioma quedan a un toque, visibles junto a la campana y la cuenta; el header suma dos controles con etiqueta y algo de densidad, y en pantallas angostas necesita la variante compacta.",
+      "width": 1280,
+      "height": 860
+    },
+    {
+      "file": "02-mobile-compact-switches.html",
+      "title": "Móvil · switches compactos en el header (Propuesta A móvil)",
+      "tradeoff": "Los dos switches siempre visibles en la barra superior móvil con áreas táctiles de 44 px y sin texto visible (íconos y ES/EN con nombre accesible); el header móvil queda más cargado y el pulgar compite con la campana y el menú.",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "03-desktop-preferences-popover.html",
+      "title": "Escritorio · popover de Preferencias (Propuesta B)",
+      "tradeoff": "Header más limpio con un solo botón «Preferencias» que abre un popover con switches etiquetados y descripción; requiere dos toques, cubre contenido y añade un overlay que hay que cerrar.",
+      "width": 1280,
+      "height": 860
+    }
+  ]
+}
