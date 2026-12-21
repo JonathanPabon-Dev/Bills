@@ -6,6 +6,7 @@ import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import Header from "../components/Header";
+import { EditIcon, DeleteIcon } from "../assets/Icons";
 import { Button } from "../components/ui/button";
 import SelectMenu from "../components/ui/select-menu";
 import AdminService from "../api/AdminService";
@@ -294,7 +295,7 @@ const CatalogSection = ({
               items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-col gap-2 rounded-xl border border-border px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2"
                 >
                   {editingId === item.id ? (
                     <form
@@ -331,30 +332,48 @@ const CatalogSection = ({
                     </form>
                   ) : (
                     <>
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold">
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-sm font-semibold">
                           {item.name}
                         </span>
-                        <code className="text-xs text-muted-foreground">
+                        <code className="truncate text-xs text-muted-foreground">
                           {item.value}
                         </code>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex shrink-0 items-center gap-1">
                         <Button
                           variant="outline"
-                          size="sm"
+                          size="iconSm"
                           type="button"
+                          aria-label={t("admin.edit")}
+                          title={t("admin.edit")}
                           onClick={() => startEdit(item)}
+                          className="md:h-9 md:w-auto md:px-3"
                         >
-                          {t("admin.edit")}
+                          <EditIcon
+                            className="size-[16px]"
+                            stroke="currentColor"
+                          />
+                          <span className="hidden md:inline">
+                            {t("admin.edit")}
+                          </span>
                         </Button>
                         <Button
                           variant="danger"
-                          size="sm"
+                          size="iconSm"
                           type="button"
+                          aria-label={t("admin.delete")}
+                          title={t("admin.delete")}
                           onClick={() => onDelete(item)}
+                          className="md:h-9 md:w-auto md:px-3"
                         >
-                          {t("admin.delete")}
+                          <DeleteIcon
+                            className="size-[16px]"
+                            stroke="currentColor"
+                          />
+                          <span className="hidden md:inline">
+                            {t("admin.delete")}
+                          </span>
                         </Button>
                       </div>
                     </>
@@ -867,7 +886,10 @@ const Admin = () => {
           )}
         </section>
 
-        <section aria-labelledby="admin-lists-title" className="mt-10">
+        <section
+          aria-labelledby="admin-lists-title"
+          className="mt-12 border-t border-border pt-8"
+        >
           <h2
             id="admin-lists-title"
             className="text-xl font-semibold tracking-tight"

@@ -147,6 +147,27 @@ describe("Admin · listado", () => {
     ).toBeInTheDocument();
   });
 
+  it("muestra la info a la izquierda y los botones de editar/eliminar como iconos a la derecha", async () => {
+    renderAdmin();
+    const billsRegion = await findBillsRegion();
+    const admonRow = (await within(billsRegion).findByText("Admon")).closest("li");
+    expect(admonRow.className).not.toContain("flex-col");
+
+    const info = admonRow.firstElementChild;
+    const actions = admonRow.lastElementChild;
+    expect(info).toHaveTextContent("Administración");
+    expect(actions.className).toContain("shrink-0");
+
+    const editButton = within(actions).getByRole("button", { name: "Editar" });
+    const deleteButton = within(actions).getByRole("button", {
+      name: "Eliminar",
+    });
+    expect(editButton.querySelector("svg")).not.toBeNull();
+    expect(deleteButton.querySelector("svg")).not.toBeNull();
+    expect(editButton.className).toContain("md:w-auto");
+    expect(deleteButton.className).toContain("md:w-auto");
+  });
+
   it("muestra estados vacíos cuando no hay plantillas ni elementos", async () => {
     mocks.adminService.getTemplates.mockResolvedValueOnce([]);
     mocks.adminService.getCatalogs.mockResolvedValueOnce([]);
