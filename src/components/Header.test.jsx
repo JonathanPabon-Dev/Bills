@@ -81,32 +81,40 @@ describe("Header", () => {
 
     await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
     const menu = screen.getByRole("menu");
-    expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
+    expect(within(menu).getAllByRole("menuitem")).toHaveLength(2);
     expect(
       within(menu).getByRole("menuitem", { name: "Administración" }),
     ).toBeInTheDocument();
     expect(
-      within(menu).getByRole("menuitem", { name: "Cambiar a tema oscuro" }),
-    ).toBeInTheDocument();
-    expect(
       within(menu).getByRole("menuitem", { name: "Cerrar sesión" }),
     ).toBeInTheDocument();
+    const themeSwitch = within(menu).getByRole("switch", {
+      name: "Tema oscuro",
+    });
+    const langSwitch = within(menu).getByRole("switch", { name: "Idioma" });
+    expect(themeSwitch).toHaveAttribute("aria-checked", "false");
+    expect(langSwitch).toHaveAttribute("aria-checked", "false");
 
-    await user.click(
-      within(menu).getByRole("menuitem", { name: "Cambiar a tema oscuro" }),
-    );
+    await user.click(themeSwitch);
     expect(document.documentElement).toHaveClass("dark");
-    expect(screen.queryByRole("menu")).toBeNull();
+    expect(themeSwitch).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
-  it("cambia el idioma desde el menú", async () => {
+  it("cambia el idioma desde el menú sin cerrarlo", async () => {
     const user = userEvent.setup();
     renderHeader();
 
     await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
-    await user.click(screen.getByRole("menuitem", { name: "English" }));
+    const langSwitch = screen.getByRole("switch", { name: "Idioma" });
+    await user.click(langSwitch);
 
     expect(document.documentElement.lang).toBe("en");
+    expect(langSwitch).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "Language" }),
+    ).toHaveAttribute("aria-checked", "true");
   });
 
   it("cierra el menú con Escape y al tocar afuera", async () => {
@@ -145,7 +153,8 @@ describe("Header", () => {
     await user.click(screen.getByRole("button", { name: "Acciones" }));
     const menu = screen.getByRole("menu");
     expect(menu).toHaveTextContent("prueba@prueba.com");
-    expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
+    expect(within(menu).getAllByRole("menuitem")).toHaveLength(2);
+    expect(within(menu).getAllByRole("switch")).toHaveLength(2);
   });
 
   it("navega a administración desde el menú y lo cierra", async () => {

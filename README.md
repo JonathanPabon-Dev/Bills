@@ -18,7 +18,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Pagos recurrentes automáticos:** al abrir el panel se generan los registros del período que corresponda desde las plantillas activas: en los últimos 5 días del mes se crea el mes siguiente y, si la app no se abrió en la ventana, se completa el mes en curso (catch-up). El día de vencimiento se acota al último día del mes destino, el monto de la plantilla queda como valor por defecto editable y nunca se duplica un registro por plantilla y período (restricción única `templateId + period`).
 - **Administración (`/admin`):** pantalla protegida accesible desde el menú de la cuenta (con botón para volver al panel) para administrar plantillas recurrentes (alta, edición, pausa/activación y borrado) y las listas de la app (facturas y métodos de pago: agregar, renombrar y eliminar). Cada usuario tiene sus propias plantillas y listas: no hay rol de administrador ni datos compartidos. Los formularios y el listado usan estas listas dinámicas.
 - **Cuenta:** registro e inicio de sesión con Supabase Auth; recuperación de contraseña por correo; rutas privadas protegidas.
-- **Preferencias:** español/inglés y tema claro/oscuro.
+- **Preferencias:** español/inglés y tema claro/oscuro mediante switches dentro del menú de la cuenta; el menú permanece abierto al cambiarlos.
 - **Estados de UI:** esqueleto de carga, error con reintento y estados vacíos.
 - **Instalable (PWA):** manifest con íconos 192/512 y maskable, y service worker que registra `sw.js` bajo el base de la app; cachea los assets con hash de Vite para arranques más rápidos (los datos de Supabase siguen requiriendo conexión).
 
