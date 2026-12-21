@@ -28,7 +28,7 @@ React 18 · Vite 5 · Tailwind CSS 3 · react-router-dom 6 · Supabase (Auth + P
 
 ## Puesta en marcha
 
-Requiere Node 20 o superior.
+Requiere Node 22 o superior.
 
 ```bash
 npm install
