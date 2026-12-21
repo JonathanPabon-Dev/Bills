@@ -721,7 +721,8 @@ const PaymentContainer = () => {
             </>
           )}
           <DueReminders buckets={reminders} />
-          {loading ? (
+          <div className="mt-4 md:mt-5">
+            {loading ? (
             <PaymentSkeleton label={t("dashboard.loading")} />
           ) : loadError ? (
             <div
@@ -782,6 +783,7 @@ const PaymentContainer = () => {
               </Button>
             </div>
           )}
+          </div>
         </>
       )}
       {!toggleForm && (

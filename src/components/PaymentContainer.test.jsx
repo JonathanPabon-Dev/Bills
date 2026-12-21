@@ -859,6 +859,16 @@ describe("PaymentContainer", () => {
     );
   });
 
+  it("separa el contenedor de pagos del bloque de cards del resumen", async () => {
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const table = screen.getByRole("table");
+    const wrapper = table.closest("div.mt-4");
+    expect(wrapper).not.toBeNull();
+    expect(wrapper.className).toContain("md:mt-5");
+  });
+
   it("muestra el esqueleto mientras carga", () => {
     mocks.paymentService.getPayments.mockReturnValue(new Promise(() => {}));
     mocks.paymentService.getPaymentsSummary.mockReturnValue(new Promise(() => {}));
