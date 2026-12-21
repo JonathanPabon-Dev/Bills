@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../supabase/supabaseClient", () => ({
-  supabase: { from: vi.fn() },
+  supabase: { from: vi.fn(), rpc: vi.fn() },
   validateConnection: vi.fn(async () => true),
 }));
 
@@ -214,5 +214,136 @@ describe("PaymentService · errores de red y conexión", () => {
     });
 
     await expect(PaymentService.createPayment({})).resolves.toBe(response);
+  });
+});
+
+describe("PaymentService · getPayments con filtro de estado", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    validateConnection.mockResolvedValue(true);
+    supabase.from.mockReset();
+    supabase.rpc.mockReset();
+  });
+
+  it("consulta la RPC paginada con el estado y los filtros del período", async () => {
+    const rows = [{ id: "a", billName: "Luz", amount: 100, totalPaid: 0 }];
+    supabase.rpc.mockResolvedValue({
+      data: { data: rows, count: 12 },
+      error: null,
+    });
+
+    await expect(
+      PaymentService.getPayments(
+        {
+          status: "overdue",
+          billName: "Luz",
+          deadlineSince: "2027-01-01",
+          deadlineUntil: "2027-01-31",
+        },
+        2,
+        10,
+      ),
+    ).resolves.toEqual({
+      data: rows,
+      page: 2,
+      pageSize: 10,
+      totalItems: 12,
+      totalPages: 2,
+    });
+    expect(supabase.rpc).toHaveBeenCalledWith("get_bills_page", {
+      p_status: "overdue",
+      p_bill_name: "Luz",
+      p_deadline_since: "2027-01-01",
+      p_deadline_until: "2027-01-31",
+      p_today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      p_page: 2,
+      p_page_size: 10,
+    });
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it("acepta respuestas con el payload envuelto en arreglo y lista vacía", async () => {
+    supabase.rpc.mockResolvedValue({
+      data: [{ data: null, count: 0 }],
+      error: null,
+    });
+
+    await expect(
+      PaymentService.getPayments({ status: "paid" }, 1, 10),
+    ).resolves.toEqual({
+      data: [],
+      page: 1,
+      pageSize: 10,
+      totalItems: 0,
+      totalPages: 0,
+    });
+  });
+
+  it("propaga el error de la RPC", async () => {
+    const dbError = new Error("boom");
+    supabase.rpc.mockResolvedValue({ data: null, error: dbError });
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(
+      PaymentService.getPayments({ status: "pending" }, 1, 10),
+    ).rejects.toBe(dbError);
+    expect(consoleSpy).toHaveBeenCalled();
+  });
+
+  it("corta cuando validateConnection devuelve false sin llamar a la RPC", async () => {
+    validateConnection.mockResolvedValueOnce(false);
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(
+      PaymentService.getPayments({ status: "overdue" }, 1, 10),
+    ).rejects.toThrow("Connection error!");
+    expect(supabase.rpc).not.toHaveBeenCalled();
+    expect(consoleSpy).toHaveBeenCalled();
+  });
+
+  it("sin estado mantiene la consulta paginada existente con count y range", async () => {
+    const rows = [{ id: "a" }];
+    const countChain = {
+      eq: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(),
+      lte: vi.fn().mockReturnThis(),
+      then: (resolve) => resolve({ count: 1 }),
+    };
+    const dataChain = {
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(),
+      lte: vi.fn().mockReturnThis(),
+      then: (resolve) => resolve({ data: rows, error: null }),
+    };
+    let call = 0;
+    supabase.from.mockImplementation(() => {
+      call += 1;
+      if (call === 1) {
+        return { select: vi.fn().mockReturnValue(countChain) };
+      }
+      return { select: vi.fn().mockReturnValue(dataChain) };
+    });
+
+    await expect(
+      PaymentService.getPayments(
+        {
+          billName: "Luz",
+          deadlineSince: "2027-01-01",
+          deadlineUntil: "2027-01-31",
+        },
+        2,
+        10,
+      ),
+    ).resolves.toEqual({
+      data: rows,
+      page: 2,
+      pageSize: 10,
+      totalItems: 1,
+      totalPages: 1,
+    });
+    expect(dataChain.range).toHaveBeenCalledWith(10, 19);
+    expect(supabase.rpc).not.toHaveBeenCalled();
   });
 });

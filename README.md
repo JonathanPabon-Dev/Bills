@@ -49,7 +49,7 @@ VITE_SUPABASE_KEY=...
 
 ## Base de datos
 
-Antes de usar la pantalla de administración y la generación automática, ejecutá en orden en el **SQL editor** de Supabase [`supabase/migrations/001_admin_lists_and_templates.sql`](supabase/migrations/001_admin_lists_and_templates.sql) y [`supabase/migrations/002_template_generation.sql`](supabase/migrations/002_template_generation.sql). El script es idempotente: crea las tablas con `userId` (dueño de cada fila), habilita RLS para que cada usuario autenticado lea y modifique solo sus propios datos (`auth.uid() = "userId"`), y no carga datos globales. Al primer inicio de sesión de cada cuenta, la app siembra sus listas iniciales (facturas y métodos de pago) en esa cuenta si todavía no tiene catálogos.
+Antes de usar la pantalla de administración y la generación automática, ejecutá en orden en el **SQL editor** de Supabase [`supabase/migrations/001_admin_lists_and_templates.sql`](supabase/migrations/001_admin_lists_and_templates.sql) y [`supabase/migrations/002_template_generation.sql`](supabase/migrations/002_template_generation.sql) y [`supabase/migrations/003_bills_status_filter.sql`](supabase/migrations/003_bills_status_filter.sql) (función `get_bills_page` para filtrar por estado con paginación en servidor). El script es idempotente: crea las tablas con `userId` (dueño de cada fila), habilita RLS para que cada usuario autenticado lea y modifique solo sus propios datos (`auth.uid() = "userId"`), y no carga datos globales. Al primer inicio de sesión de cada cuenta, la app siembra sus listas iniciales (facturas y métodos de pago) en esa cuenta si todavía no tiene catálogos.
 
 Tabla `bills` (pagos):
 
@@ -93,7 +93,7 @@ Tabla `bill_templates` (plantillas recurrentes):
 
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 191 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 196 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 

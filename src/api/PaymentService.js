@@ -1,4 +1,5 @@
 import { supabase, validateConnection } from "../supabase/supabaseClient";
+import { isoToday } from "../utils/utils";
 
 const applyPaymentFilters = (query, filters = {}) => {
   let filtered = query;
@@ -72,6 +73,29 @@ const PaymentService = {
     try {
       if (!(await validateConnection())) {
         throw new Error("Connection error!");
+      }
+
+      if (filters.status) {
+        const { data, error } = await supabase.rpc("get_bills_page", {
+          p_status: filters.status,
+          p_bill_name: filters.billName || null,
+          p_deadline_since: filters.deadlineSince || null,
+          p_deadline_until: filters.deadlineUntil || null,
+          p_today: isoToday(),
+          p_page: page,
+          p_page_size: pageSize,
+        });
+        if (error) throw error;
+        const payload = Array.isArray(data) ? data[0] : data;
+        const rows = Array.isArray(payload?.data) ? payload.data : [];
+        const totalItems = Number(payload?.count) || 0;
+        return {
+          data: rows,
+          page,
+          pageSize,
+          totalItems,
+          totalPages: Math.ceil(totalItems / pageSize),
+        };
       }
 
       const from = (page - 1) * pageSize;
