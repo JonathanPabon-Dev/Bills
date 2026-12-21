@@ -59,14 +59,32 @@ PaymentSkeleton.propTypes = {
 };
 
 const statusCardClasses = {
-  paid: { border: "border-paid", active: "bg-paid text-status-ink" },
+  paid: {
+    border: "border-paid",
+    active: "bg-paid text-status-ink",
+    inactive: "bg-card",
+    badge: "bg-paid text-status-ink",
+    badgeActive: "bg-status-ink text-paid",
+    mutedText: "text-muted-foreground",
+    mutedTextActive: "text-status-ink",
+    barTrack: "bg-muted",
+    barTrackActive: "bg-status-ink/20",
+    barFill: "bg-paid",
+    barFillActive: "bg-status-ink",
+  },
   pending: {
     border: "border-pending",
     active: "bg-pending text-status-ink",
+    inactive: "bg-card",
+    badge: "bg-pending text-status-ink",
+    badgeActive: "bg-status-ink text-pending",
   },
   overdue: {
     border: "border-overdue",
     active: "bg-overdue text-status-ink",
+    inactive: "bg-card",
+    badge: "bg-overdue text-status-ink",
+    badgeActive: "bg-status-ink text-overdue",
   },
 };
 
@@ -117,6 +135,8 @@ const PaymentContainer = () => {
   const [submitError, setSubmitError] = useState("");
   const [markingIds, setMarkingIds] = useState([]);
   const markingRef = useRef(new Set());
+  const latestLoadDataRef = useRef(null);
+  const currentPageRef = useRef(1);
 
   const handleSubmit = async (payment) => {
     setSubmitting(true);
@@ -223,7 +243,7 @@ const PaymentContainer = () => {
         throw new Error(t("toast.updateError"));
       }
       toast.success(t("toast.paid"));
-      loadData(pagination.page);
+      await latestLoadDataRef.current?.(currentPageRef.current);
     } catch (error) {
       console.error("Error marking payment as paid:", error);
       toast.error(t("toast.updateError"));
@@ -283,7 +303,7 @@ const PaymentContainer = () => {
       const queryFilters = statusFilter
         ? { ...filters, status: statusFilter }
         : filters;
-      PaymentService.getPayments(queryFilters, newPage, currentPageSize)
+      return PaymentService.getPayments(queryFilters, newPage, currentPageSize)
         .then((response) => {
           if (response) {
             setStoredPayments(response.data || []);
@@ -307,6 +327,9 @@ const PaymentContainer = () => {
     },
     [filters, pagination.pageSize, loadReminders, statusFilter, t],
   );
+
+  latestLoadDataRef.current = loadData;
+  currentPageRef.current = pagination.page;
 
   const handlePageChange = (newPage) => {
     loadData(newPage);
@@ -561,15 +584,15 @@ const PaymentContainer = () => {
                   className={`col-span-2 flex flex-col justify-between rounded-2xl border-[1.5px] p-4 text-left md:col-span-1 md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.paid.border} ${
                     statusFilter === "paid"
                       ? statusCardClasses.paid.active
-                      : "bg-card"
+                      : statusCardClasses.paid.inactive
                   }`}
                 >
                   <div>
                     <span
                       className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${
                         statusFilter === "paid"
-                          ? "bg-status-ink text-paid"
-                          : "bg-paid text-status-ink"
+                          ? statusCardClasses.paid.badgeActive
+                          : statusCardClasses.paid.badge
                       }`}
                     >
                       {t("summary.paid")}
@@ -582,8 +605,8 @@ const PaymentContainer = () => {
                     <span
                       className={`mb-1 block text-right text-[11px] font-medium tabular-nums md:order-2 md:mb-0 md:shrink-0 ${
                         statusFilter === "paid"
-                          ? "text-status-ink"
-                          : "text-muted-foreground"
+                          ? statusCardClasses.paid.mutedTextActive
+                          : statusCardClasses.paid.mutedText
                       }`}
                     >
                       {formatMoney(summary.totalAmount, locale)}
@@ -597,15 +620,15 @@ const PaymentContainer = () => {
                         })}
                         className={`group relative h-1.5 flex-1 rounded-full ${
                           statusFilter === "paid"
-                            ? "bg-status-ink/20"
-                            : "bg-muted"
+                            ? statusCardClasses.paid.barTrackActive
+                            : statusCardClasses.paid.barTrack
                         }`}
                       >
                         <div
                           className={`h-full rounded-full ${
                             statusFilter === "paid"
-                              ? "bg-status-ink"
-                              : "bg-paid"
+                              ? statusCardClasses.paid.barFillActive
+                              : statusCardClasses.paid.barFill
                           }`}
                           style={{ width: `${paidPercent}%` }}
                         />
@@ -621,8 +644,8 @@ const PaymentContainer = () => {
                       <p
                         className={`text-xs font-semibold md:hidden ${
                           statusFilter === "paid"
-                            ? "text-status-ink"
-                            : "text-muted-foreground"
+                            ? statusCardClasses.paid.mutedTextActive
+                            : statusCardClasses.paid.mutedText
                         }`}
                       >
                         {t("summary.ofTotal", { percent: paidPercent })}
@@ -637,14 +660,14 @@ const PaymentContainer = () => {
                   className={`flex flex-col justify-between rounded-2xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.pending.border} ${
                     statusFilter === "pending"
                       ? statusCardClasses.pending.active
-                      : "bg-card"
+                      : statusCardClasses.pending.inactive
                   }`}
                 >
                   <span
                     className={`inline-flex h-6 items-center self-start rounded-full px-2.5 text-xs font-semibold ${
                       statusFilter === "pending"
-                        ? "bg-status-ink text-pending"
-                        : "bg-pending text-status-ink"
+                        ? statusCardClasses.pending.badgeActive
+                        : statusCardClasses.pending.badge
                     }`}
                   >
                     {t("summary.pending")}
@@ -660,14 +683,14 @@ const PaymentContainer = () => {
                   className={`flex flex-col justify-between rounded-2xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.overdue.border} ${
                     statusFilter === "overdue"
                       ? statusCardClasses.overdue.active
-                      : "bg-card"
+                      : statusCardClasses.overdue.inactive
                   }`}
                 >
                   <span
                     className={`inline-flex h-6 items-center self-start rounded-full px-2.5 text-xs font-semibold ${
                       statusFilter === "overdue"
-                        ? "bg-status-ink text-overdue"
-                        : "bg-overdue text-status-ink"
+                        ? statusCardClasses.overdue.badgeActive
+                        : statusCardClasses.overdue.badge
                     }`}
                   >
                     {t("summary.overdue")}
