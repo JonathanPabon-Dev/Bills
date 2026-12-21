@@ -96,7 +96,7 @@ const SignIn = () => {
       <form
         onSubmit={handleSignIn}
         noValidate
-        className="flex flex-col rounded-3xl border border-border bg-card p-6 text-card-foreground"
+        className="flex flex-col rounded-2xl border border-border bg-card p-6 text-card-foreground"
       >
         <div className="flex flex-col">
           <label htmlFor="signin-email" className="mt-4 text-sm font-medium">

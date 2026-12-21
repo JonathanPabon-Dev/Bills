@@ -38,7 +38,7 @@ const PaymentSkeleton = ({ label }) => (
       {[0, 1, 2].map((item) => (
         <div
           key={item}
-          className="animate-pulse rounded-3xl border-[1.5px] border-border bg-card p-4 motion-reduce:animate-none"
+          className="animate-pulse rounded-2xl border-[1.5px] border-border bg-card p-4 motion-reduce:animate-none"
         >
           <div className="h-5 w-16 rounded-full bg-muted" />
           <div className="mt-3 h-4 w-1/3 rounded bg-muted" />
@@ -558,7 +558,7 @@ const PaymentContainer = () => {
                   type="button"
                   aria-pressed={statusFilter === "paid"}
                   onClick={() => toggleStatusFilter("paid")}
-                  className={`col-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] p-4 text-left md:col-span-1 md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.paid.border} ${
+                  className={`col-span-2 flex flex-col justify-between rounded-2xl border-[1.5px] p-4 text-left md:col-span-1 md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.paid.border} ${
                     statusFilter === "paid"
                       ? statusCardClasses.paid.active
                       : "bg-card"
@@ -634,7 +634,7 @@ const PaymentContainer = () => {
                   type="button"
                   aria-pressed={statusFilter === "pending"}
                   onClick={() => toggleStatusFilter("pending")}
-                  className={`flex flex-col justify-between rounded-3xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.pending.border} ${
+                  className={`flex flex-col justify-between rounded-2xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.pending.border} ${
                     statusFilter === "pending"
                       ? statusCardClasses.pending.active
                       : "bg-card"
@@ -657,7 +657,7 @@ const PaymentContainer = () => {
                   type="button"
                   aria-pressed={statusFilter === "overdue"}
                   onClick={() => toggleStatusFilter("overdue")}
-                  className={`flex flex-col justify-between rounded-3xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.overdue.border} ${
+                  className={`flex flex-col justify-between rounded-2xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.overdue.border} ${
                     statusFilter === "overdue"
                       ? statusCardClasses.overdue.active
                       : "bg-card"
@@ -676,7 +676,7 @@ const PaymentContainer = () => {
                     {summary.overdueCount}
                   </p>
                 </button>
-                <div className="col-span-2 flex flex-col rounded-3xl border-[1.5px] border-border bg-card p-4 md:col-span-1 md:h-[140px] md:justify-between md:rounded-[20px] md:px-[18px]">
+                <div className="col-span-2 flex flex-col rounded-2xl border-[1.5px] border-border bg-card p-4 md:col-span-1 md:h-[140px] md:justify-between md:rounded-[20px] md:px-[18px]">
                   <span className="inline-flex h-6 items-center self-start rounded-full bg-muted px-2.5 text-xs font-semibold text-muted-foreground">
                     {t("summary.methods")}
                   </span>
@@ -727,7 +727,7 @@ const PaymentContainer = () => {
           ) : loadError ? (
             <div
               role="alert"
-              className="flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-overdue bg-card p-6 text-center"
+              className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-overdue bg-card p-6 text-center"
             >
               <p className="font-semibold">{t("dashboard.loadError")}</p>
               <p className="text-sm text-muted-foreground">{loadError}</p>
@@ -751,7 +751,7 @@ const PaymentContainer = () => {
               pageSize={pagination.pageSize}
             />
           ) : hasActiveFilters ? (
-            <div className="flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-dashed border-border bg-card px-6 py-16 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-border bg-card px-6 py-16 text-center">
               <p className="text-base font-medium">
                 {t("dashboard.emptyFilterTitle")}
               </p>
@@ -767,7 +767,7 @@ const PaymentContainer = () => {
               </Button>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-dashed border-border bg-card px-6 py-16 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-border bg-card px-6 py-16 text-center">
               <p className="text-base font-medium">
                 {t("dashboard.emptyTitle")}
               </p>
