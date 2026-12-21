@@ -188,7 +188,9 @@ export const translations = {
 
     "theme.toLight": "Switch to light theme",
     "theme.toDark": "Switch to dark theme",
+    "theme.darkMode": "Dark theme",
     "misc.switchLanguage": "Switch language",
+    "misc.language": "Language",
     "misc.loading": "Loading…",
   },
   es: {
@@ -382,7 +384,9 @@ export const translations = {
 
     "theme.toLight": "Cambiar a tema claro",
     "theme.toDark": "Cambiar a tema oscuro",
+    "theme.darkMode": "Tema oscuro",
     "misc.switchLanguage": "Cambiar idioma",
+    "misc.language": "Idioma",
     "misc.loading": "Cargando…",
   },
 };

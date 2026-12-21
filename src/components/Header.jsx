@@ -4,6 +4,8 @@ import {
   faBell,
   faChevronDown,
   faEllipsisVertical,
+  faMoon,
+  faSun,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
@@ -172,21 +174,72 @@ const Header = () => {
               </button>
               <button
                 type="button"
-                role="menuitem"
-                className={menuItemClass}
-                onClick={runAndClose(toggleTheme)}
+                role="switch"
+                aria-checked={theme === "dark"}
+                aria-label={t("theme.darkMode")}
+                title={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+                className="flex h-11 w-full items-center px-3 text-left hover:bg-muted"
+                onClick={toggleTheme}
               >
-                {theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+                <span
+                  className={`relative inline-block h-7 w-[52px] rounded-full border transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                    theme === "dark"
+                      ? "border-accent bg-accent"
+                      : "border-border bg-muted"
+                  }`}
+                >
+                  <span
+                    className={`absolute left-[2px] top-[2px] flex size-[22px] items-center justify-center rounded-full border transition-[transform,background-color,color] duration-200 ease-out motion-reduce:transition-none ${
+                      theme === "dark"
+                        ? "translate-x-6 border-status-ink bg-status-ink text-paid"
+                        : "border-border bg-card text-muted-foreground"
+                    }`}
+                  >
+                    <FontAwesomeIcon
+                      icon={theme === "dark" ? faMoon : faSun}
+                      aria-hidden="true"
+                      style={{ fontSize: "10px" }}
+                    />
+                  </span>
+                </span>
               </button>
               <button
                 type="button"
-                role="menuitem"
-                className={menuItemClass}
-                onClick={runAndClose(() =>
-                  setLang(lang === "es" ? "en" : "es"),
-                )}
+                role="switch"
+                aria-checked={lang === "en"}
+                aria-label={t("misc.language")}
+                title={t("misc.switchLanguage")}
+                className="flex h-11 w-full items-center px-3 text-left hover:bg-muted"
+                onClick={() => setLang(lang === "es" ? "en" : "es")}
               >
-                {lang === "es" ? "English" : "Español"}
+                <span className="relative inline-block h-7 w-[68px] rounded-full border border-border bg-muted">
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 left-0 z-[1] inline-flex w-1/2 items-center justify-center text-[11px] font-bold ${
+                      lang === "es"
+                        ? "text-status-ink"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    ES
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 right-0 z-[1] inline-flex w-1/2 items-center justify-center text-[11px] font-bold ${
+                      lang === "en"
+                        ? "text-status-ink"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    EN
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-[2px] top-[2px] h-[22px] w-[30px] rounded-full border border-accent bg-accent transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                      lang === "en" ? "translate-x-8" : ""
+                    }`}
+                  />
+                </span>
               </button>
               <div className="my-1 border-t border-border" />
               <button
