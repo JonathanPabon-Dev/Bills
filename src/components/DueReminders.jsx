@@ -20,7 +20,7 @@ const DueReminders = ({ buckets = [] }) => {
   return (
     <section
       aria-label={t("reminders.title")}
-      className="mt-4 rounded-3xl border-[1.5px] border-border bg-card p-4 md:rounded-[20px] md:px-[18px]"
+      className="mt-4 rounded-2xl border-[1.5px] border-border bg-card p-4 md:rounded-[20px] md:px-[18px]"
     >
       <h2 className="text-base font-semibold tracking-tight">
         {t("reminders.title")}

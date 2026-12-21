@@ -75,7 +75,7 @@ const SignUp = () => {
       <form
         onSubmit={handleSignUp}
         noValidate
-        className="flex flex-col rounded-3xl border border-border bg-card p-6 text-card-foreground"
+        className="flex flex-col rounded-2xl border border-border bg-card p-6 text-card-foreground"
       >
         <div className="flex flex-col">
           <label htmlFor="signup-email" className="mt-4 text-sm font-medium">

@@ -79,7 +79,7 @@ const PaymentForm = ({
   const shownError = error || localError;
 
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto bg-background md:static md:z-auto md:mx-auto md:my-6 md:max-w-xl md:overflow-visible md:rounded-3xl md:border md:border-border md:bg-card">
+    <div className="fixed inset-0 z-30 overflow-y-auto bg-background md:static md:z-auto md:mx-auto md:my-6 md:max-w-xl md:overflow-visible md:rounded-2xl md:border md:border-border md:bg-card">
       <div className="flex items-center justify-between px-4 py-3 md:hidden">
         <button
           type="button"

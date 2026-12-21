@@ -61,14 +61,14 @@ const PaymentCard = ({ payment, expanded, onToggle, onEdit, onDelete, onMarkPaid
 
   return (
     <article
-      className={`relative rounded-3xl border-[1.5px] bg-card p-4 text-card-foreground ${styles.border}`}
+      className={`relative rounded-2xl border-[1.5px] bg-card p-4 text-card-foreground ${styles.border}`}
     >
       <button
         type="button"
         onClick={() => onToggle(payment.id)}
         aria-expanded={expanded}
         aria-controls={detailsId}
-        className="w-full rounded-3xl text-left"
+        className="w-full rounded-2xl text-left"
       >
         <span className="block truncate pr-28 text-base font-semibold tracking-tight">
           {displayName(payment, billNames)}
