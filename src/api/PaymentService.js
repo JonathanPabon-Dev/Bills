@@ -151,6 +151,38 @@ const PaymentService = {
     }
   },
 
+  getGeneratedTemplateIds: async (period) => {
+    try {
+      if (!(await validateConnection())) {
+        throw new Error("Connection error!");
+      }
+      const { data, error } = await supabase
+        .from("bills")
+        .select("templateId")
+        .eq("period", period)
+        .not("templateId", "is", null);
+      if (error) throw error;
+      return (data || []).map((row) => row.templateId);
+    } catch (error) {
+      console.error("Error fetching generated templates:", error);
+      throw error;
+    }
+  },
+
+  createGeneratedPayments: async (payments = []) => {
+    try {
+      if (!(await validateConnection())) {
+        throw new Error("Connection error!");
+      }
+      const response = await supabase.from("bills").insert(payments);
+      if (response.error) throw response.error;
+      return response;
+    } catch (error) {
+      console.error("Error creating generated payments:", error);
+      throw error;
+    }
+  },
+
   createPayment: async (payment) => {
     try {
       if (!(await validateConnection())) {

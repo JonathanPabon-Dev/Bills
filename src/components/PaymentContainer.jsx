@@ -29,6 +29,7 @@ import {
   shiftMonth,
 } from "../utils/utils";
 import { showDueReminderNotifications } from "../pwa/notifications";
+import { generateRecurringPayments } from "../templates/recurringPayments";
 import { Button } from "./ui/button";
 import { useLanguage } from "../hooks/useLanguage";
 import { useCatalog } from "../hooks/useCatalog";
@@ -345,9 +346,26 @@ const PaymentContainer = () => {
     }
   }, [filters, loadData]);
 
-  // Initial load
+  // Initial load: generate due recurring payments first, then load data
   useEffect(() => {
-    loadData(1);
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const result = await generateRecurringPayments();
+        if (!cancelled && result?.created > 0) {
+          toast.success(
+            t("toast.recurringGenerated", { count: result.created }),
+          );
+        }
+      } catch (error) {
+        console.error("Error generating recurring payments:", error);
+      }
+      if (!cancelled) loadData(1);
+    };
+    run();
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addIsoDays,
   defaultDate,
+  dueDateForPeriod,
+  generationPeriodFor,
   formatDate,
   formatMoney,
   formatPaymentDate,
@@ -10,6 +12,7 @@ import {
   monthRange,
   parseLocalDate,
   paymentStatus,
+  pendingTemplateOccurrences,
   quickFilters,
   reminderBuckets,
   shiftMonth,
@@ -258,5 +261,91 @@ describe("utils · paymentStatus", () => {
 
   it("sin fecha de vencimiento no vence", () => {
     expect(paymentStatus({ amount: 100, totalPaid: 0 }, today)).toBe("pending");
+  });
+});
+
+describe("utils · generación de plantillas", () => {
+  it("generationPeriodFor apunta al mes siguiente solo en los últimos 5 días", () => {
+    expect(generationPeriodFor("2026-01-26")).toBe("2026-01");
+    expect(generationPeriodFor("2026-01-27")).toBe("2026-02");
+    expect(generationPeriodFor("2026-01-31")).toBe("2026-02");
+    expect(generationPeriodFor("2027-02-23")).toBe("2027-02");
+    expect(generationPeriodFor("2027-02-24")).toBe("2027-03");
+    expect(generationPeriodFor("2028-02-24")).toBe("2028-02");
+    expect(generationPeriodFor("2028-02-25")).toBe("2028-03");
+    expect(generationPeriodFor("2027-04-25")).toBe("2027-04");
+    expect(generationPeriodFor("2027-04-26")).toBe("2027-05");
+    expect(generationPeriodFor("2027-12-27")).toBe("2028-01");
+  });
+
+  it("dueDateForPeriod acota el día al último día del mes destino", () => {
+    expect(dueDateForPeriod("2027-02", 31)).toBe("2027-02-28");
+    expect(dueDateForPeriod("2028-02", 31)).toBe("2028-02-29");
+    expect(dueDateForPeriod("2027-04", 31)).toBe("2027-04-30");
+    expect(dueDateForPeriod("2027-01", 15)).toBe("2027-01-15");
+  });
+
+  it("pendingTemplateOccurrences arma filas para plantillas activas sin registro previo", () => {
+    const templates = [
+      {
+        id: "t1",
+        billName: "Luz",
+        description: null,
+        amount: 150000,
+        dueDay: 31,
+        paymentMethod: "Efectivo",
+        isActive: true,
+      },
+      {
+        id: "t2",
+        billName: "Agua",
+        description: null,
+        amount: 90000,
+        dueDay: 5,
+        paymentMethod: "Transferencia",
+        isActive: true,
+      },
+      {
+        id: "t3",
+        billName: "Gas",
+        amount: 50000,
+        dueDay: 10,
+        isActive: false,
+      },
+      {
+        id: "t4",
+        billName: "Otro",
+        description: "Internet",
+        amount: 80000,
+        dueDay: 10,
+        paymentMethod: null,
+        isActive: true,
+      },
+    ];
+
+    expect(pendingTemplateOccurrences(templates, ["t2"], "2027-02")).toEqual([
+      {
+        billName: "Luz",
+        description: null,
+        amount: 150000,
+        paymentDeadline: "2027-02-28",
+        paymentDate: null,
+        totalPaid: 0,
+        paymentMethod: "Efectivo",
+        templateId: "t1",
+        period: "2027-02",
+      },
+      {
+        billName: "Otro",
+        description: "Internet",
+        amount: 80000,
+        paymentDeadline: "2027-02-10",
+        paymentDate: null,
+        totalPaid: 0,
+        paymentMethod: null,
+        templateId: "t4",
+        period: "2027-02",
+      },
+    ]);
   });
 });

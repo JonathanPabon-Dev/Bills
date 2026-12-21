@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   swal: { fire: vi.fn(() => Promise.resolve({ isConfirmed: false })) },
   notify: vi.fn(),
+  generateRecurringPayments: vi.fn(),
 }));
 
 vi.mock("../api/PaymentService", () => ({ default: mocks.paymentService }));
@@ -23,6 +24,9 @@ vi.mock("react-toastify", () => ({ toast: mocks.toast }));
 vi.mock("sweetalert2", () => ({ default: mocks.swal }));
 vi.mock("../pwa/notifications", () => ({
   showDueReminderNotifications: mocks.notify,
+}));
+vi.mock("../templates/recurringPayments", () => ({
+  generateRecurringPayments: mocks.generateRecurringPayments,
 }));
 
 const money = (value) => `$${Number(value).toLocaleString("es-CO")}`;
@@ -65,6 +69,10 @@ beforeEach(() => {
   mocks.paymentService.getPaymentsSummary.mockResolvedValue(summary);
   mocks.paymentService.getUpcomingBills.mockResolvedValue([]);
   mocks.notify.mockResolvedValue([]);
+  mocks.generateRecurringPayments.mockResolvedValue({
+    period: "",
+    created: 0,
+  });
   mocks.paymentService.createPayment.mockResolvedValue({ status: 201 });
   mocks.paymentService.updatePayment.mockResolvedValue({ status: 204 });
 });
@@ -680,6 +688,37 @@ describe("PaymentContainer", () => {
     expect(
       await screen.findAllByRole("button", { name: "Mes siguiente" }),
     ).toHaveLength(2);
+  });
+
+  it("genera pagos recurrentes al abrir el panel y avisa con toast", async () => {
+    mocks.generateRecurringPayments.mockResolvedValueOnce({
+      period: "2027-02",
+      created: 2,
+    });
+    renderWithLanguage(<PaymentContainer />);
+
+    expect(await screen.findByText(money(332000))).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mocks.toast.success).toHaveBeenCalledWith(
+        "Pagos recurrentes generados: 2",
+      ),
+    );
+  });
+
+  it("carga el panel aunque falle la generación de pagos recurrentes", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.generateRecurringPayments.mockRejectedValueOnce(
+      new Error("Failed to fetch"),
+    );
+    renderWithLanguage(<PaymentContainer />);
+
+    expect(await screen.findByText(money(332000))).toBeInTheDocument();
+    await waitFor(() =>
+      expect(errorSpy).toHaveBeenCalledWith(
+        "Error generating recurring payments:",
+        expect.any(Error),
+      ),
+    );
   });
 
   it("muestra el esqueleto mientras carga", () => {

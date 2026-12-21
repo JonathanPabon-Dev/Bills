@@ -16,6 +16,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Filtros rápidos:** vencidas, hoy, este mes, próximos 30 días y todas.
 - **Listado:** tabla con paginación en escritorio y tarjetas expandibles en móvil, con edición y eliminación por registro.
 - **Formulario de pago:** factura (con opción «Otro»), monto, vencimiento, medio de pago, fecha de pago y total pagado parcial.
+- **Pagos recurrentes automáticos:** al abrir el panel se generan los registros del período que corresponda desde las plantillas activas: en los últimos 5 días del mes se crea el mes siguiente y, si la app no se abrió en la ventana, se completa el mes en curso (catch-up). El día de vencimiento se acota al último día del mes destino, el monto de la plantilla queda como valor por defecto editable y nunca se duplica un registro por plantilla y período (restricción única `templateId + period`).
 - **Administración (`/admin`):** pantalla protegida accesible desde el menú de la cuenta para administrar plantillas recurrentes (alta, edición, pausa/activación y borrado) y las listas de la app (facturas y métodos de pago: agregar, renombrar y eliminar). Cada usuario tiene sus propias plantillas y listas: no hay rol de administrador ni datos compartidos. Los formularios y el listado usan estas listas dinámicas.
 - **Cuenta:** registro e inicio de sesión con Supabase Auth; recuperación de contraseña por correo; rutas privadas protegidas.
 - **Preferencias:** español/inglés y tema claro/oscuro.
@@ -48,7 +49,7 @@ VITE_SUPABASE_KEY=...
 
 ## Base de datos
 
-Antes de usar la pantalla de administración, ejecutá [`supabase/migrations/001_admin_lists_and_templates.sql`](supabase/migrations/001_admin_lists_and_templates.sql) en el **SQL editor** de Supabase. El script es idempotente: crea las tablas con `userId` (dueño de cada fila), habilita RLS para que cada usuario autenticado lea y modifique solo sus propios datos (`auth.uid() = "userId"`), y no carga datos globales. Al primer inicio de sesión de cada cuenta, la app siembra sus listas iniciales (facturas y métodos de pago) en esa cuenta si todavía no tiene catálogos.
+Antes de usar la pantalla de administración y la generación automática, ejecutá en orden en el **SQL editor** de Supabase [`supabase/migrations/001_admin_lists_and_templates.sql`](supabase/migrations/001_admin_lists_and_templates.sql) y [`supabase/migrations/002_template_generation.sql`](supabase/migrations/002_template_generation.sql). El script es idempotente: crea las tablas con `userId` (dueño de cada fila), habilita RLS para que cada usuario autenticado lea y modifique solo sus propios datos (`auth.uid() = "userId"`), y no carga datos globales. Al primer inicio de sesión de cada cuenta, la app siembra sus listas iniciales (facturas y métodos de pago) en esa cuenta si todavía no tiene catálogos.
 
 Tabla `bills` (pagos):
 
@@ -62,6 +63,8 @@ Tabla `bills` (pagos):
 | `totalPaid` | Total pagado (parcial o completo) |
 | `paymentMethod` | Efectivo, Transferencia o Crédito |
 | `description` | Detalle cuando la factura es «Otro» |
+| `templateId` | Plantilla que originó el registro (null si fue manual) |
+| `period` | Mes generado en formato `YYYY-MM` (para idempotencia) |
 
 Tabla `catalogs` (listas administrables):
 
@@ -90,7 +93,7 @@ Tabla `bill_templates` (plantillas recurrentes):
 
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 18 archivos y 178 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 19 archivos y 187 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 
@@ -126,6 +129,7 @@ src/hooks/        hooks de auth, idioma, tema y catálogos
 src/i18n/         traducciones es/en
 src/pages/        Home, Dashboard, Admin, SignIn, SignUp, Page404
 src/pwa/          registro del service worker y notificaciones de vencimiento
+src/templates/    generación de pagos recurrentes desde plantillas
 src/utils/        fechas, montos, estados, filtros y catálogos por defecto
 supabase/         migraciones SQL (catálogos y plantillas)
 public/           manifest.webmanifest, sw.js e íconos de la PWA
