@@ -8,8 +8,8 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 
 ## Funcionalidades
 
-- **Panel del período:** total del mes, monto pagado con barra de avance y porcentaje, pendientes, vencidas y torta de métodos de pago.
-- **Navegación por mes:** botones a los lados del período mostrado para ir al mes anterior o siguiente.
+- **Panel del período:** total del mes, monto pagado con barra de avance y porcentaje, pendientes, vencidas y torta de métodos de pago. Las cards de pagado, pendientes (incluye parciales) y vencidas filtran el listado por estado; al seleccionarlas toman el color de su estado y se pueden deseleccionar.
+- **Navegación por mes:** el período mostrado es un botón tipo chip que abre un selector de mes y año (con opción «Todos los períodos»), flanqueado por botones para ir al mes anterior o siguiente.
 - **Marcar como pagado:** acción de un clic en la tabla y en el menú de la tarjeta móvil para saldar un pago pendiente o parcial; se oculta en los pagados y, si la factura no tiene medio de pago, lo solicita antes de confirmar.
 - **Estados derivados:** pagado, parcial, vencido y pendiente, calculados a partir del vencimiento y lo pagado.
 - **Recordatorios de vencimiento:** avisos en el panel para facturas que vencen hoy, mañana o en 2 días (excluye pagadas), y campana opcional para notificaciones del navegador mientras la app está abierta, con deduplicación diaria.
@@ -49,7 +49,7 @@ VITE_SUPABASE_KEY=...
 
 ## Base de datos
 
-Antes de usar la pantalla de administración y la generación automática, ejecutá en orden en el **SQL editor** de Supabase [`supabase/migrations/001_admin_lists_and_templates.sql`](supabase/migrations/001_admin_lists_and_templates.sql) y [`supabase/migrations/002_template_generation.sql`](supabase/migrations/002_template_generation.sql). El script es idempotente: crea las tablas con `userId` (dueño de cada fila), habilita RLS para que cada usuario autenticado lea y modifique solo sus propios datos (`auth.uid() = "userId"`), y no carga datos globales. Al primer inicio de sesión de cada cuenta, la app siembra sus listas iniciales (facturas y métodos de pago) en esa cuenta si todavía no tiene catálogos.
+Antes de usar la pantalla de administración y la generación automática, ejecutá en orden en el **SQL editor** de Supabase [`supabase/migrations/001_admin_lists_and_templates.sql`](supabase/migrations/001_admin_lists_and_templates.sql) y [`supabase/migrations/002_template_generation.sql`](supabase/migrations/002_template_generation.sql) y [`supabase/migrations/003_bills_status_filter.sql`](supabase/migrations/003_bills_status_filter.sql) (función `get_bills_page` para filtrar por estado con paginación en servidor). El script es idempotente: crea las tablas con `userId` (dueño de cada fila), habilita RLS para que cada usuario autenticado lea y modifique solo sus propios datos (`auth.uid() = "userId"`), y no carga datos globales. Al primer inicio de sesión de cada cuenta, la app siembra sus listas iniciales (facturas y métodos de pago) en esa cuenta si todavía no tiene catálogos.
 
 Tabla `bills` (pagos):
 
@@ -93,7 +93,7 @@ Tabla `bill_templates` (plantillas recurrentes):
 
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 19 archivos y 187 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 199 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 

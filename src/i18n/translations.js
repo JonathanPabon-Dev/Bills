@@ -116,6 +116,11 @@ export const translations = {
     "quickFilter.all": "All",
     "monthNav.previous": "Previous month",
     "monthNav.next": "Next month",
+    "periodPicker.triggerLabel": "Choose period: {period}",
+    "periodPicker.dialogLabel": "Choose period",
+    "periodPicker.previousYear": "Previous year",
+    "periodPicker.nextYear": "Next year",
+    "periodPicker.monthsLabel": "Months of {year}",
 
     "reminders.title": "Upcoming due dates",
     "reminders.today": "Due today",
@@ -311,6 +316,11 @@ export const translations = {
     "quickFilter.all": "Todas",
     "monthNav.previous": "Mes anterior",
     "monthNav.next": "Mes siguiente",
+    "periodPicker.triggerLabel": "Elegir período: {period}",
+    "periodPicker.dialogLabel": "Elegir período",
+    "periodPicker.previousYear": "Año anterior",
+    "periodPicker.nextYear": "Año siguiente",
+    "periodPicker.monthsLabel": "Meses de {year}",
 
     "reminders.title": "Próximos vencimientos",
     "reminders.today": "Vence hoy",
