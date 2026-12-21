@@ -199,15 +199,6 @@ export const defaultDate = () => {
   return `${year}-${month}-${"01"}`;
 };
 
-const isoDate = (date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-
-const shiftDays = (days) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return isoDate(date);
-};
-
 export const monthRange = (monthKey) => {
   const match = /^(\d{4})-(\d{2})$/.exec(monthKey || "");
   if (!match) return null;
@@ -244,31 +235,3 @@ export const initialFilters = {
   deadlineUntil: "",
   billName: "",
 };
-
-export const quickFilters = [
-  {
-    id: "overdue",
-    labelKey: "quickFilter.overdue",
-    get: () => ({ deadlineSince: "", deadlineUntil: shiftDays(-1) }),
-  },
-  {
-    id: "today",
-    labelKey: "quickFilter.today",
-    get: () => ({ deadlineSince: shiftDays(0), deadlineUntil: shiftDays(0) }),
-  },
-  {
-    id: "month",
-    labelKey: "quickFilter.month",
-    get: () => ({ deadlineSince: defaultDate(), deadlineUntil: "" }),
-  },
-  {
-    id: "next30",
-    labelKey: "quickFilter.next30",
-    get: () => ({ deadlineSince: shiftDays(0), deadlineUntil: shiftDays(30) }),
-  },
-  {
-    id: "all",
-    labelKey: "quickFilter.all",
-    get: () => ({ deadlineSince: "", deadlineUntil: "" }),
-  },
-];

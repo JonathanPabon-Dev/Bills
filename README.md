@@ -13,11 +13,10 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Marcar como pagado:** acción de un clic en la tabla y en el menú de la tarjeta móvil para saldar un pago pendiente o parcial; se oculta en los pagados y, si la factura no tiene medio de pago, lo solicita antes de confirmar.
 - **Estados derivados:** pagado, parcial, vencido y pendiente, calculados a partir del vencimiento y lo pagado.
 - **Recordatorios de vencimiento:** avisos en el panel para facturas que vencen hoy, mañana o en 2 días (excluye pagadas), y campana opcional para notificaciones del navegador mientras la app está abierta, con deduplicación diaria.
-- **Filtros rápidos:** vencidas, hoy, este mes, próximos 30 días y todas.
 - **Listado:** tabla con paginación en escritorio y tarjetas expandibles en móvil, con edición y eliminación por registro.
 - **Formulario de pago:** factura (con opción «Otro»), monto, vencimiento, medio de pago, fecha de pago y total pagado parcial.
 - **Pagos recurrentes automáticos:** al abrir el panel se generan los registros del período que corresponda desde las plantillas activas: en los últimos 5 días del mes se crea el mes siguiente y, si la app no se abrió en la ventana, se completa el mes en curso (catch-up). El día de vencimiento se acota al último día del mes destino, el monto de la plantilla queda como valor por defecto editable y nunca se duplica un registro por plantilla y período (restricción única `templateId + period`).
-- **Administración (`/admin`):** pantalla protegida accesible desde el menú de la cuenta para administrar plantillas recurrentes (alta, edición, pausa/activación y borrado) y las listas de la app (facturas y métodos de pago: agregar, renombrar y eliminar). Cada usuario tiene sus propias plantillas y listas: no hay rol de administrador ni datos compartidos. Los formularios y el listado usan estas listas dinámicas.
+- **Administración (`/admin`):** pantalla protegida accesible desde el menú de la cuenta (con botón para volver al panel) para administrar plantillas recurrentes (alta, edición, pausa/activación y borrado) y las listas de la app (facturas y métodos de pago: agregar, renombrar y eliminar). Cada usuario tiene sus propias plantillas y listas: no hay rol de administrador ni datos compartidos. Los formularios y el listado usan estas listas dinámicas.
 - **Cuenta:** registro e inicio de sesión con Supabase Auth; recuperación de contraseña por correo; rutas privadas protegidas.
 - **Preferencias:** español/inglés y tema claro/oscuro.
 - **Estados de UI:** esqueleto de carga, error con reintento y estados vacíos.
@@ -93,7 +92,7 @@ Tabla `bill_templates` (plantillas recurrentes):
 
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 199 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 192 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 
