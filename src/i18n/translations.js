@@ -169,6 +169,7 @@ export const translations = {
     "toast.deleteError": "Error deleting record",
     "toast.paid": "Bill marked as paid",
     "toast.updateError": "Error updating record",
+    "toast.recurringGenerated": "Recurring payments generated: {count}",
     "toast.loadError": "Error loading payments",
 
     "errors.create": "Could not create the record",
@@ -363,6 +364,7 @@ export const translations = {
     "toast.deleteError": "Error al eliminar el registro",
     "toast.paid": "Factura marcada como pagada",
     "toast.updateError": "Error al actualizar el registro",
+    "toast.recurringGenerated": "Pagos recurrentes generados: {count}",
     "toast.loadError": "Error al cargar los pagos",
 
     "errors.create": "No se pudo crear el registro",

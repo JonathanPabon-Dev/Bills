@@ -81,6 +81,50 @@ export const addIsoDays = (iso, days) => {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 };
 
+export const generationPeriodFor = (todayISO = isoToday()) => {
+  const [year, month, day] = String(todayISO).slice(0, 10).split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const current = `${year}-${String(month).padStart(2, "0")}`;
+  return day >= lastDay - 4 ? shiftMonth(current, 1) : current;
+};
+
+export const dueDateForPeriod = (period, dueDay) => {
+  const match = /^(\d{4})-(\d{2})$/.exec(period || "");
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const day = Math.min(Math.max(Number(dueDay) || 1, 1), lastDay);
+  return `${period}-${String(day).padStart(2, "0")}`;
+};
+
+export const pendingTemplateOccurrences = (
+  templates = [],
+  existingTemplateIds = [],
+  period,
+) => {
+  const existing = new Set(existingTemplateIds.map(String));
+  return templates
+    .filter(
+      (template) =>
+        template &&
+        template.id &&
+        template.isActive !== false &&
+        !existing.has(String(template.id)),
+    )
+    .map((template) => ({
+      billName: template.billName,
+      description: template.description ?? null,
+      amount: Number(template.amount ?? 0),
+      paymentDeadline: dueDateForPeriod(period, template.dueDay),
+      paymentDate: null,
+      totalPaid: 0,
+      paymentMethod: template.paymentMethod || null,
+      templateId: template.id,
+      period,
+    }));
+};
+
 export const localDateTime = (date = new Date()) => {
   const pad = (value) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
