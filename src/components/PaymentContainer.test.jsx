@@ -625,6 +625,73 @@ describe("PaymentContainer", () => {
     expect(mocks.toast.success).toHaveBeenCalledTimes(1);
   });
 
+  it("recarga con los filtros vigentes al terminar de marcar como pagado", async () => {
+    const user = userEvent.setup();
+    let resolveUpdate;
+    mocks.paymentService.updatePayment.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveUpdate = resolve;
+        }),
+    );
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    await user.click(within(bento).getByText("Vencidas").closest("button"));
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: "overdue" }),
+        1,
+        10,
+      ),
+    );
+
+    const callsAfterFilter = mocks.paymentService.getPayments.mock.calls.length;
+    resolveUpdate({ status: 204 });
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments.mock.calls.length).toBeGreaterThan(
+        callsAfterFilter,
+      ),
+    );
+    const lastCall = mocks.paymentService.getPayments.mock.calls.at(-1);
+    expect(lastCall[0]).toMatchObject({ status: "overdue" });
+  });
+
+  it("mantiene la recarga pendiente antes de cerrar el bloqueo de pagado", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    let resolveReload;
+    mocks.paymentService.getPayments.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveReload = resolve;
+        }),
+    );
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+    await waitFor(() =>
+      expect(mocks.toast.success).toHaveBeenCalledWith(
+        "Factura marcada como pagada",
+      ),
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando pagos…");
+
+    resolveReload({ data: payments, totalItems: payments.length });
+    expect(
+      await screen.findAllByRole("button", { name: "Marcar como pagado" }),
+    ).not.toHaveLength(0);
+  });
+
   it("avisa si marcar como pagado falla sin recargar", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const user = userEvent.setup();
@@ -746,7 +813,16 @@ describe("PaymentContainer", () => {
     );
     expect(overdueCard).toHaveAttribute("aria-pressed", "true");
     expect(overdueCard.className).toContain("bg-overdue");
+    expect(within(overdueCard).getByText("Vencidas").className).toContain(
+      "bg-status-ink",
+    );
+    expect(within(overdueCard).getByText("Vencidas").className).toContain(
+      "text-overdue",
+    );
     expect(pendingCard).toHaveAttribute("aria-pressed", "false");
+    expect(within(pendingCard).getByText("Pendientes").className).toContain(
+      "bg-pending",
+    );
 
     await user.click(paidCard);
     await waitFor(() =>

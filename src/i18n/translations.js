@@ -122,6 +122,7 @@ export const translations = {
     "reminders.inTwoDays": "Due in 2 days",
     "reminders.notificationBody": "{bill} is due on {date}",
     "reminders.toggleLabel": "Enable due-date reminders",
+    "reminders.disableLabel": "Disable due-date reminders",
 
     "list.colBillName": "Bill Name",
     "list.colDeadline": "Deadline",
@@ -318,6 +319,7 @@ export const translations = {
     "reminders.inTwoDays": "Vence en 2 días",
     "reminders.notificationBody": "{bill} vence el {date}",
     "reminders.toggleLabel": "Activar recordatorios de vencimiento",
+    "reminders.disableLabel": "Desactivar recordatorios de vencimiento",
 
     "list.colBillName": "Factura",
     "list.colDeadline": "Vencimiento",

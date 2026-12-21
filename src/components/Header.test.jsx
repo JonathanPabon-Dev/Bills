@@ -242,10 +242,12 @@ describe("Header · recordatorios", () => {
     await waitFor(() =>
       expect(bell).toHaveAttribute("aria-pressed", "true"),
     );
+    expect(bell).toHaveAccessibleName("Desactivar recordatorios de vencimiento");
     expect(localStorage.getItem("bills-notifications")).toBe("on");
 
     await user.click(bell);
     expect(bell).toHaveAttribute("aria-pressed", "false");
+    expect(bell).toHaveAccessibleName("Activar recordatorios de vencimiento");
     expect(localStorage.getItem("bills-notifications")).toBe("off");
   });
 

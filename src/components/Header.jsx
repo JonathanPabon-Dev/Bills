@@ -101,7 +101,11 @@ const Header = () => {
               variant="ghost"
               size="icon"
               type="button"
-              aria-label={t("reminders.toggleLabel")}
+              aria-label={
+                notificationsOn
+                  ? t("reminders.disableLabel")
+                  : t("reminders.toggleLabel")
+              }
               aria-pressed={notificationsOn}
               onClick={handleToggleNotifications}
               className="text-muted-foreground"
