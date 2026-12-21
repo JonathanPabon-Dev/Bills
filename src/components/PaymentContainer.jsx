@@ -62,6 +62,18 @@ PaymentSkeleton.propTypes = {
   label: PropTypes.string,
 };
 
+const statusCardClasses = {
+  paid: { border: "border-paid", active: "bg-paid text-status-ink" },
+  pending: {
+    border: "border-pending",
+    active: "bg-pending text-status-ink",
+  },
+  overdue: {
+    border: "border-overdue",
+    active: "bg-overdue text-status-ink",
+  },
+};
+
 const MonthArrow = ({ label, icon, onClick }) => (
   <Button
     variant="ghost"
@@ -103,6 +115,7 @@ const PaymentContainer = () => {
   const [toggleForm, setToggleForm] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
+  const [statusFilter, setStatusFilter] = useState("");
   const filterMenuRef = useRef(null);
   const filterButtonRef = useRef(null);
   const [loading, setLoading] = useState(true);
@@ -234,6 +247,7 @@ const PaymentContainer = () => {
 
   const handleClearFilters = () => {
     setFilters(initialFilters);
+    setStatusFilter("");
     // Reset to first page when clearing filters
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
@@ -278,7 +292,10 @@ const PaymentContainer = () => {
         .catch(() => {
           if (summaryRequestRef.current === requestId) setSummary(null);
         });
-      PaymentService.getPayments(filters, newPage, currentPageSize)
+      const queryFilters = statusFilter
+        ? { ...filters, status: statusFilter }
+        : filters;
+      PaymentService.getPayments(queryFilters, newPage, currentPageSize)
         .then((response) => {
           if (response) {
             setStoredPayments(response.data || []);
@@ -300,23 +317,25 @@ const PaymentContainer = () => {
         })
         .finally(() => setLoading(false));
     },
-    [filters, pagination.pageSize, loadReminders, t],
+    [filters, pagination.pageSize, loadReminders, statusFilter, t],
   );
 
   const handlePageChange = (newPage) => {
     loadData(newPage);
   };
 
-  // Only reset to first page when filters change
-  const prevFiltersRef = useRef(filters);
+  // Only reset to first page when filters or status filter change
+  const prevQueryRef = useRef({ filters, statusFilter });
 
   useEffect(() => {
-    // Only reset if filters actually changed
-    if (JSON.stringify(prevFiltersRef.current) !== JSON.stringify(filters)) {
-      prevFiltersRef.current = filters;
+    const nextQuery = { filters, statusFilter };
+    if (
+      JSON.stringify(prevQueryRef.current) !== JSON.stringify(nextQuery)
+    ) {
+      prevQueryRef.current = nextQuery;
       loadData(1);
     }
-  }, [filters, loadData]);
+  }, [filters, statusFilter, loadData]);
 
   // Initial load: generate due recurring payments first, then load data
   useEffect(() => {
@@ -363,7 +382,8 @@ const PaymentContainer = () => {
   const hasActiveFilters =
     filters.billName !== initialFilters.billName ||
     filters.deadlineSince !== initialFilters.deadlineSince ||
-    filters.deadlineUntil !== initialFilters.deadlineUntil;
+    filters.deadlineUntil !== initialFilters.deadlineUntil ||
+    statusFilter !== "";
 
   const periodLabel = useMemo(() => {
     const monthKey = monthKeyFromFilters(filters);
@@ -393,6 +413,10 @@ const PaymentContainer = () => {
 
   const selectAllPeriods = () => {
     setFilters((prev) => ({ ...prev, deadlineSince: "", deadlineUntil: "" }));
+  };
+
+  const toggleStatusFilter = (status) => {
+    setStatusFilter((current) => (current === status ? "" : status));
   };
 
   const paidPercent = summary?.totalAmount
@@ -628,9 +652,24 @@ const PaymentContainer = () => {
                 aria-label={t("summary.title")}
                 className="grid grid-cols-2 gap-2.5 pt-4 md:grid-cols-[1.35fr_0.7fr_0.7fr_1.45fr] md:gap-3 md:pt-0"
               >
-                <div className="col-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] border-paid bg-card p-4 md:col-span-1 md:h-[140px] md:rounded-[20px] md:px-[18px]">
+                <button
+                  type="button"
+                  aria-pressed={statusFilter === "paid"}
+                  onClick={() => toggleStatusFilter("paid")}
+                  className={`col-span-2 flex flex-col justify-between rounded-3xl border-[1.5px] p-4 text-left md:col-span-1 md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.paid.border} ${
+                    statusFilter === "paid"
+                      ? statusCardClasses.paid.active
+                      : "bg-card"
+                  }`}
+                >
                   <div>
-                    <span className="inline-flex h-6 items-center rounded-full bg-paid px-2.5 text-xs font-semibold text-status-ink">
+                    <span
+                      className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${
+                        statusFilter === "paid"
+                          ? "bg-status-ink text-paid"
+                          : "bg-paid text-status-ink"
+                      }`}
+                    >
                       {t("summary.paid")}
                     </span>
                     <p className="mt-1 text-[22px] font-semibold tracking-tight tabular-nums md:text-2xl">
@@ -638,7 +677,13 @@ const PaymentContainer = () => {
                     </p>
                   </div>
                   <div className="md:flex md:items-center md:gap-3">
-                    <span className="mb-1 block text-right text-[11px] font-medium text-muted-foreground tabular-nums md:order-2 md:mb-0 md:shrink-0">
+                    <span
+                      className={`mb-1 block text-right text-[11px] font-medium tabular-nums md:order-2 md:mb-0 md:shrink-0 ${
+                        statusFilter === "paid"
+                          ? "text-status-ink"
+                          : "text-muted-foreground"
+                      }`}
+                    >
                       {formatMoney(summary.totalAmount, locale)}
                     </span>
                     <div className="flex items-center gap-3 md:flex-1">
@@ -648,10 +693,18 @@ const PaymentContainer = () => {
                         aria-label={t("summary.progressAria", {
                           percent: paidPercent,
                         })}
-                        className="group relative h-1.5 flex-1 rounded-full bg-muted"
+                        className={`group relative h-1.5 flex-1 rounded-full ${
+                          statusFilter === "paid"
+                            ? "bg-status-ink/20"
+                            : "bg-muted"
+                        }`}
                       >
                         <div
-                          className="h-full rounded-full bg-paid"
+                          className={`h-full rounded-full ${
+                            statusFilter === "paid"
+                              ? "bg-status-ink"
+                              : "bg-paid"
+                          }`}
                           style={{ width: `${paidPercent}%` }}
                         />
                         <span
@@ -663,28 +716,64 @@ const PaymentContainer = () => {
                           <span className="absolute left-1/2 top-full -translate-x-1/2 border-[5px] border-transparent border-t-foreground" />
                         </span>
                       </div>
-                      <p className="text-xs font-semibold text-muted-foreground md:hidden">
+                      <p
+                        className={`text-xs font-semibold md:hidden ${
+                          statusFilter === "paid"
+                            ? "text-status-ink"
+                            : "text-muted-foreground"
+                        }`}
+                      >
                         {t("summary.ofTotal", { percent: paidPercent })}
                       </p>
                     </div>
                   </div>
-                </div>
-                <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-pending bg-card p-4 md:h-[140px] md:rounded-[20px] md:px-[18px]">
-                  <span className="inline-flex h-6 items-center self-start rounded-full bg-pending px-2.5 text-xs font-semibold text-status-ink">
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={statusFilter === "pending"}
+                  onClick={() => toggleStatusFilter("pending")}
+                  className={`flex flex-col justify-between rounded-3xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.pending.border} ${
+                    statusFilter === "pending"
+                      ? statusCardClasses.pending.active
+                      : "bg-card"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex h-6 items-center self-start rounded-full px-2.5 text-xs font-semibold ${
+                      statusFilter === "pending"
+                        ? "bg-status-ink text-pending"
+                        : "bg-pending text-status-ink"
+                    }`}
+                  >
                     {t("summary.pending")}
                   </span>
                   <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
                     {summary.pendingCount}
                   </p>
-                </div>
-                <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-overdue bg-card p-4 md:h-[140px] md:rounded-[20px] md:px-[18px]">
-                  <span className="inline-flex h-6 items-center self-start rounded-full bg-overdue px-2.5 text-xs font-semibold text-status-ink">
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={statusFilter === "overdue"}
+                  onClick={() => toggleStatusFilter("overdue")}
+                  className={`flex flex-col justify-between rounded-3xl border-[1.5px] p-4 text-left md:h-[140px] md:rounded-[20px] md:px-[18px] ${statusCardClasses.overdue.border} ${
+                    statusFilter === "overdue"
+                      ? statusCardClasses.overdue.active
+                      : "bg-card"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex h-6 items-center self-start rounded-full px-2.5 text-xs font-semibold ${
+                      statusFilter === "overdue"
+                        ? "bg-status-ink text-overdue"
+                        : "bg-overdue text-status-ink"
+                    }`}
+                  >
                     {t("summary.overdue")}
                   </span>
                   <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight tabular-nums md:text-[28px]">
                     {summary.overdueCount}
                   </p>
-                </div>
+                </button>
                 <div className="col-span-2 flex flex-col rounded-3xl border-[1.5px] border-border bg-card p-4 md:col-span-1 md:h-[140px] md:justify-between md:rounded-[20px] md:px-[18px]">
                   <span className="inline-flex h-6 items-center self-start rounded-full bg-muted px-2.5 text-xs font-semibold text-muted-foreground">
                     {t("summary.methods")}

@@ -8,7 +8,7 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 
 ## Funcionalidades
 
-- **Panel del período:** total del mes, monto pagado con barra de avance y porcentaje, pendientes, vencidas y torta de métodos de pago.
+- **Panel del período:** total del mes, monto pagado con barra de avance y porcentaje, pendientes, vencidas y torta de métodos de pago. Las cards de pagado, pendientes (incluye parciales) y vencidas filtran el listado por estado; al seleccionarlas toman el color de su estado y se pueden deseleccionar.
 - **Navegación por mes:** el período mostrado es un botón tipo chip que abre un selector de mes y año (con opción «Todos los períodos»), flanqueado por botones para ir al mes anterior o siguiente.
 - **Marcar como pagado:** acción de un clic en la tabla y en el menú de la tarjeta móvil para saldar un pago pendiente o parcial; se oculta en los pagados y, si la factura no tiene medio de pago, lo solicita antes de confirmar.
 - **Estados derivados:** pagado, parcial, vencido y pendiente, calculados a partir del vencimiento y lo pagado.
@@ -93,7 +93,7 @@ Tabla `bill_templates` (plantillas recurrentes):
 
 ## Tests
 
-`npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 196 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
+`npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 199 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
 ## Deploy
 

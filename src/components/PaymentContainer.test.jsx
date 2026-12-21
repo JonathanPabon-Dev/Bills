@@ -254,7 +254,7 @@ describe("PaymentContainer", () => {
     await screen.findByText(money(332000));
 
     const bento = screen.getByRole("region", { name: "Resumen del período" });
-    const tile = within(bento).getByText("Pagado").closest("div.col-span-2");
+    const tile = within(bento).getByText("Pagado").closest("button");
     expect(within(tile).getByText(money(461000))).toBeInTheDocument();
     const total = within(tile).getByText(money(793000));
     expect(total.className).toContain("text-[11px]");
@@ -274,7 +274,7 @@ describe("PaymentContainer", () => {
     await screen.findByText(money(332000));
 
     const bento = screen.getByRole("region", { name: "Resumen del período" });
-    const tile = within(bento).getByText("Pagado").closest("div.col-span-2");
+    const tile = within(bento).getByText("Pagado").closest("button");
     const bar = within(tile).getByRole("img");
     const tooltip = within(bar).getByText("58% del total", { selector: "span" });
     expect(tooltip).toHaveAttribute("aria-hidden", "true");
@@ -761,6 +761,129 @@ describe("PaymentContainer", () => {
     expect(
       await screen.findAllByRole("button", { name: "Mes siguiente" }),
     ).toHaveLength(2);
+  });
+
+  it("filtra por estado con las cards Pagado, Pendientes y Vencidas", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const paidCard = within(bento).getByText("Pagado").closest("button");
+    const pendingCard = within(bento).getByText("Pendientes").closest("button");
+    const overdueCard = within(bento).getByText("Vencidas").closest("button");
+    expect(within(bento).getAllByRole("button")).toHaveLength(3);
+    for (const card of [paidCard, pendingCard, overdueCard]) {
+      expect(card).toHaveAttribute("aria-pressed", "false");
+      expect(card.className).toContain("bg-card");
+    }
+
+    await user.click(pendingCard);
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          deadlineSince: expect.any(String),
+          status: "pending",
+        }),
+        1,
+        10,
+      ),
+    );
+    expect(pendingCard).toHaveAttribute("aria-pressed", "true");
+    expect(pendingCard.className).toContain("bg-pending");
+    expect(pendingCard.className).toContain("border-pending");
+    expect(pendingCard.className).toContain("text-status-ink");
+    expect(paidCard.className).toContain("bg-card");
+
+    await user.click(overdueCard);
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: "overdue" }),
+        1,
+        10,
+      ),
+    );
+    expect(overdueCard).toHaveAttribute("aria-pressed", "true");
+    expect(overdueCard.className).toContain("bg-overdue");
+    expect(pendingCard).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(paidCard);
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: "paid" }),
+        1,
+        10,
+      ),
+    );
+    expect(paidCard.className).toContain("bg-paid");
+    expect(paidCard.className).toContain("border-paid");
+    expect(within(paidCard).getByText("Pagado").className).toContain(
+      "bg-status-ink",
+    );
+    const paidBar = within(paidCard).getByRole("img");
+    expect(paidBar.className).toContain("bg-status-ink/20");
+    expect(paidBar.firstElementChild.className).toContain("bg-status-ink");
+
+    await user.click(paidCard);
+    await waitFor(() => {
+      const lastCall = mocks.paymentService.getPayments.mock.calls.at(-1);
+      expect(lastCall[0].status).toBeUndefined();
+    });
+    expect(paidCard).toHaveAttribute("aria-pressed", "false");
+    expect(paidCard.className).toContain("bg-card");
+  });
+
+  it("combina el filtro de estado con el período elegido y pagina de a 10", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const overdueCard = within(bento).getByText("Vencidas").closest("button");
+
+    await user.click(overdueCard);
+    const firstCall = mocks.paymentService.getPayments.mock.calls.at(-1);
+    expect(firstCall[0]).toEqual(expect.objectContaining({ status: "overdue" }));
+    expect(firstCall[1]).toBe(1);
+    expect(firstCall[2]).toBe(10);
+
+    const [next] = screen.getAllByRole("button", { name: "Mes siguiente" });
+    await user.click(next);
+    await waitFor(() => {
+      const lastCall = mocks.paymentService.getPayments.mock.calls.at(-1);
+      expect(lastCall[0]).toEqual(
+        expect.objectContaining({ status: "overdue" }),
+      );
+      expect(lastCall[0].deadlineSince).not.toBe(firstCall[0].deadlineSince);
+      expect(lastCall[2]).toBe(10);
+    });
+  });
+
+  it("limpia el filtro de estado con Ver todos cuando no hay resultados", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    mocks.paymentService.getPayments.mockResolvedValueOnce({
+      data: [],
+      totalItems: 0,
+    });
+    const bento = screen.getByRole("region", { name: "Resumen del período" });
+    const pendingCard = within(bento).getByText("Pendientes").closest("button");
+
+    await user.click(pendingCard);
+    expect(
+      await screen.findByText("Ningún pago coincide con el filtro"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ver todos" }));
+
+    await waitFor(() => {
+      const lastCall = mocks.paymentService.getPayments.mock.calls.at(-1);
+      expect(lastCall[0]).toEqual({
+        deadlineSince: expect.any(String),
+        deadlineUntil: "",
+        billName: "",
+      });
+    });
+    expect(pendingCard).toHaveAttribute("aria-pressed", "false");
+    expect(pendingCard.className).toContain("bg-card");
   });
 
   it("genera pagos recurrentes al abrir el panel y avisa con toast", async () => {
