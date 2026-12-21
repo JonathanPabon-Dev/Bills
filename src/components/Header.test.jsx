@@ -117,6 +117,27 @@ describe("Header", () => {
     ).toHaveAttribute("aria-checked", "true");
   });
 
+  it("solo alterna cuando el clic es sobre el switch y no sobre la fila del menú", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await user.click(screen.getByRole("button", { name: "Cuenta y preferencias" }));
+    const themeSwitch = screen.getByRole("switch", { name: "Tema oscuro" });
+    const langSwitch = screen.getByRole("switch", { name: "Idioma" });
+
+    await user.click(themeSwitch.parentElement);
+    await user.click(langSwitch.parentElement);
+    expect(document.documentElement).not.toHaveClass("dark");
+    expect(document.documentElement.lang).toBe("es");
+    expect(themeSwitch).toHaveAttribute("aria-checked", "false");
+    expect(langSwitch).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+
+    await user.click(themeSwitch);
+    expect(document.documentElement).toHaveClass("dark");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
   it("cierra el menú con Escape y al tocar afuera", async () => {
     const user = userEvent.setup();
     renderHeader();
