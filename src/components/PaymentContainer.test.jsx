@@ -510,6 +510,50 @@ describe("PaymentContainer", () => {
     vi.useRealTimers();
   });
 
+  it("mantiene el lock mientras la recarga posterior está en vuelo y no permite un segundo marcado", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    const callsBefore = mocks.paymentService.getPayments.mock.calls.length;
+
+    // La recarga que dispara el marcado queda pendiente hasta que el test la libera.
+    let releaseReload;
+    mocks.paymentService.getPayments.mockReturnValueOnce(
+      new Promise((resolve) => {
+        releaseReload = () =>
+          resolve({
+            data: payments,
+            totalItems: payments.length,
+          });
+      }),
+    );
+
+    const [markButton] = screen.getAllByRole("button", {
+      name: "Marcar como pagado",
+    });
+    await user.click(markButton);
+
+    await waitFor(() =>
+      expect(mocks.paymentService.getPayments.mock.calls.length).toBe(
+        callsBefore + 1,
+      ),
+    );
+
+    // Durante la recarga en vuelo el lock sigue activo: el botón está deshabilitado
+    // y un nuevo clic no dispara un segundo updatePayment.
+    expect(markButton).toBeDisabled();
+    await user.click(markButton);
+    expect(mocks.paymentService.updatePayment).toHaveBeenCalledTimes(1);
+
+    releaseReload();
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: "Marcar como pagado" })[0],
+      ).toBeEnabled(),
+    );
+    expect(mocks.paymentService.updatePayment).toHaveBeenCalledTimes(1);
+  });
+
   it("pide el medio de pago antes de marcar si la factura no lo tiene", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2027, 0, 15, 10, 30, 0));
