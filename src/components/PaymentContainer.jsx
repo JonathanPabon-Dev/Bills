@@ -328,8 +328,12 @@ const PaymentContainer = () => {
     [filters, pagination.pageSize, loadReminders, statusFilter, t],
   );
 
-  latestLoadDataRef.current = loadData;
-  currentPageRef.current = pagination.page;
+  // Keep the latest callback/page out of the render body: assignments happen
+  // in an effect after commit, not as a side effect during render.
+  useEffect(() => {
+    latestLoadDataRef.current = loadData;
+    currentPageRef.current = pagination.page;
+  });
 
   const handlePageChange = (newPage) => {
     loadData(newPage);
