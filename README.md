@@ -94,6 +94,10 @@ Tabla `bill_templates` (plantillas recurrentes):
 
 `npm test` corre Vitest con Testing Library sobre jsdom: 20 archivos y 197 pruebas que cubren servicios de datos y administración, catálogos dinámicos, utilidades de fecha/monto/estado, recordatorios y notificaciones, navegación de meses, traducciones, cabecera, pantalla de administración, tarjetas, tabla, formulario, contenedor del panel y PWA.
 
+## Estado y pendientes
+
+El estado actual del desarrollo y la lista de pendientes para próximas sesiones están en [`docs/PENDING.md`](docs/PENDING.md).
+
 ## Deploy
 
 Automático en GitHub Pages mediante [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
@@ -131,6 +135,7 @@ src/pwa/          registro del service worker y notificaciones de vencimiento
 src/templates/    generación de pagos recurrentes desde plantillas
 src/utils/        fechas, montos, estados, filtros y catálogos por defecto
 supabase/         migraciones SQL (catálogos y plantillas)
+docs/             capturas y pendientes (PENDING.md)
 public/           manifest.webmanifest, sw.js e íconos de la PWA
 design/           sistema de diseño y artboards HTML
 odd/              especificaciones y tareas de las features
