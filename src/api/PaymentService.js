@@ -221,23 +221,38 @@ const PaymentService = {
     return String(payment.paymentDeadline).slice(0, 7);
   },
 
+  // "Otro" records keep their real name in the description (legacy rows and
+  // the fallback name when the description is empty), so uniqueness must
+  // compare the effective name, not the stored placeholder.
+  effectivePaymentName: (row = {}) => {
+    const name = String(row.billName || "").trim();
+    if (name.toLowerCase() !== "otro") return name;
+    const description = String(row.description || "").trim();
+    return description || name;
+  },
+
   findDuplicatePayment: async (payment = {}) => {
     const period = PaymentService.periodFromPayment(payment);
-    const name = String(payment.billName || "").trim().toLowerCase();
+    const name = PaymentService.effectivePaymentName(payment)
+      .trim()
+      .toLowerCase();
     if (!period || !name) return null;
     try {
       const { data, error } = await supabase
         .from("bills")
-        .select("id,billName,paymentDeadline")
+        .select("id,billName,description,paymentDeadline")
         .eq("period", period);
       if (error) throw error;
-      return (
-        (data || []).find(
-          (row) =>
-            row.id !== payment.id &&
-            String(row.billName || "").trim().toLowerCase() === name,
-        ) || null
+      const duplicate = (data || []).find(
+        (row) =>
+          row.id !== payment.id &&
+          PaymentService.effectivePaymentName(row).trim().toLowerCase() === name,
       );
+      if (!duplicate) return null;
+      return {
+        ...duplicate,
+        effectiveName: PaymentService.effectivePaymentName(duplicate),
+      };
     } catch (error) {
       console.error("Error finding duplicate payment:", error);
       throw error;

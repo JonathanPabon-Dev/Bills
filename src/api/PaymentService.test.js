@@ -285,6 +285,52 @@ describe("PaymentService · unicidad de facturas por mes", () => {
     ).resolves.toBeNull();
   });
 
+  it("findDuplicatePayment compara los Otro viejos por su descripción (nombre efectivo)", async () => {
+    const eq = vi.fn().mockResolvedValue({
+      data: [
+        {
+          id: "3",
+          billName: "Otro",
+          description: "Gas 2026",
+          paymentDeadline: "2026-12-09",
+        },
+      ],
+      error: null,
+    });
+    supabase.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq }),
+    });
+
+    const duplicate = await PaymentService.findDuplicatePayment({
+      billName: "gas 2026",
+      paymentDeadline: "2026-12-20",
+    });
+    expect(duplicate?.id).toBe("3");
+    expect(duplicate?.effectiveName).toBe("Gas 2026");
+
+    // Un Otro sin descripción utilizable solo coincide con otro Otro.
+    eq.mockResolvedValueOnce({
+      data: [{ id: "4", billName: "Otro", paymentDeadline: "2026-12-09" }],
+      error: null,
+    });
+    await expect(
+      PaymentService.findDuplicatePayment({
+        billName: "Gas 2026",
+        paymentDeadline: "2026-12-20",
+      }),
+    ).resolves.toBeNull();
+    eq.mockResolvedValueOnce({
+      data: [{ id: "4", billName: "Otro", paymentDeadline: "2026-12-09" }],
+      error: null,
+    });
+    await expect(
+      PaymentService.findDuplicatePayment({
+        billName: "otro",
+        paymentDeadline: "2026-12-20",
+      }),
+    ).resolves.toMatchObject({ id: "4" });
+  });
+
   it("findDuplicatePayment ignora el propio registro al editar", async () => {
     const eq = vi.fn().mockResolvedValue({
       data: [{ id: "2", billName: "Agua", paymentDeadline: "2026-12-09" }],

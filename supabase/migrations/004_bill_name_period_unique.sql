@@ -2,15 +2,30 @@
 -- Idempotent: safe to run more than once in the Supabase SQL editor.
 --
 -- IMPORTANT: this index fails to create if the table already holds duplicate
--- rows (same user, same period, same bill name). Find them with:
+-- rows (same user, same period, same bill name). Find them with (this works
+-- both before and after the period backfill below, because it groups by the
+-- deadline month directly):
 --
---   select "userId", "period", "billName", count(*)
+--   select "userId", left("paymentDeadline"::text, 7) as mes, "billName", count(*)
 --   from public.bills
---   where "period" is not null and "billName" is not null
+--   where "paymentDeadline" is not null and "billName" is not null
 --   group by 1, 2, 3
 --   having count(*) > 1;
 --
 -- Delete or rename the extra rows first, then run this script.
+
+-- Legacy "Otro" records keep their real name in the description while
+-- "billName" holds the placeholder. Normalize them so the uniqueness rule
+-- applies to their real name (the app does the same on new records).
+update public.bills
+  set "billName" = btrim("description")
+  where "billName" = 'Otro'
+    and btrim(coalesce("description", '')) <> '';
+
+-- Fallback for "Otro" rows without a usable description: unique name per row.
+update public.bills
+  set "billName" = 'Otro-' || replace("id"::text, '-', '')
+  where "billName" = 'Otro';
 
 -- Backfill the period of manual records from their deadline (YYYY-MM), so the
 -- rule covers records created by hand, not only template-generated ones.

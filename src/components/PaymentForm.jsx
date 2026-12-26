@@ -54,9 +54,21 @@ const PaymentForm = ({
       return;
     }
     setLocalError("");
-    const newPayment = payment.paymentDate
-      ? { ...payment, totalPaid: payment.totalPaid || payment.amount }
-      : payment;
+    // "Otro" is a placeholder, not a bill name: store the real name so the
+    // per-month uniqueness rule applies to it (see 004 migration backfill).
+    const realName =
+      payment.billName === "Otro"
+        ? String(payment.description || "").trim()
+        : payment.billName;
+    const newPayment = {
+      ...payment,
+      ...(realName && realName !== payment.billName
+        ? { billName: realName }
+        : {}),
+      ...(payment.paymentDate
+        ? { totalPaid: payment.totalPaid || payment.amount }
+        : {}),
+    };
     onSubmit(newPayment);
   };
 

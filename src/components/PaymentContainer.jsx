@@ -156,7 +156,7 @@ const PaymentContainer = () => {
           icon: "warning",
           title: t("confirm.duplicateTitle"),
           text: t("confirm.duplicateText", {
-            name: duplicate.billName,
+            name: duplicate.effectiveName || duplicate.billName,
             month: formatDate(duplicate.paymentDeadline, locale),
           }),
           showCancelButton: true,
