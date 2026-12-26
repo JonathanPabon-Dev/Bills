@@ -181,6 +181,11 @@ export const translations = {
     "confirm.cancel": "Cancel",
     "confirm.markPaidTitle": "Choose the payment method",
     "confirm.markPaidConfirm": "Mark as paid",
+    "confirm.duplicateTitle": "Duplicate bill this month",
+    "confirm.duplicateText": "A bill named “{name}” already exists for {month}.",
+    "confirm.editExisting": "Edit the existing bill",
+    "confirm.backToForm": "Back to the form",
+    "toast.duplicateExists": "A bill with that name already exists in the same month",
 
     "notFound.title": "Page not found",
     "notFound.backPrefix": "Back to ",
@@ -378,6 +383,11 @@ export const translations = {
     "confirm.cancel": "Cancelar",
     "confirm.markPaidTitle": "Elige el medio de pago",
     "confirm.markPaidConfirm": "Marcar como pagado",
+    "confirm.duplicateTitle": "Factura duplicada en el mes",
+    "confirm.duplicateText": "Ya existe una factura «{name}» en {month}.",
+    "confirm.editExisting": "Editar la factura existente",
+    "confirm.backToForm": "Volver al formulario",
+    "toast.duplicateExists": "Ya existe una factura con ese nombre en el mismo mes",
 
     "notFound.title": "Página no encontrada",
     "notFound.backPrefix": "Volver al ",

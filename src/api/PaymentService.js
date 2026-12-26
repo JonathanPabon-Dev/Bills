@@ -198,11 +198,48 @@ const PaymentService = {
       if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
-      const response = await supabase.from("bills").insert(payments);
+      // ignoreDuplicates: when a manual bill with the same name already exists
+      // in the period, the manual record wins and the template insert is
+      // skipped (backed by the bills_user_period_name_unique index).
+      const response = await supabase.from("bills").upsert(payments, {
+        ignoreDuplicates: true,
+        onConflict: "userId,period,billName",
+      });
       if (response.error) throw response.error;
       return response;
     } catch (error) {
       console.error("Error creating generated payments:", error);
+      throw error;
+    }
+  },
+
+  // Whether a record was created by hand or from a template, every bill gets a
+  // period (YYYY-MM from its deadline) so the month uniqueness rule applies.
+  periodFromPayment: (payment = {}) => {
+    if (payment.period) return String(payment.period).slice(0, 7);
+    if (!payment.paymentDeadline) return null;
+    return String(payment.paymentDeadline).slice(0, 7);
+  },
+
+  findDuplicatePayment: async (payment = {}) => {
+    const period = PaymentService.periodFromPayment(payment);
+    const name = String(payment.billName || "").trim().toLowerCase();
+    if (!period || !name) return null;
+    try {
+      const { data, error } = await supabase
+        .from("bills")
+        .select("id,billName,paymentDeadline")
+        .eq("period", period);
+      if (error) throw error;
+      return (
+        (data || []).find(
+          (row) =>
+            row.id !== payment.id &&
+            String(row.billName || "").trim().toLowerCase() === name,
+        ) || null
+      );
+    } catch (error) {
+      console.error("Error finding duplicate payment:", error);
       throw error;
     }
   },
@@ -212,7 +249,10 @@ const PaymentService = {
       if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
-      const response = await supabase.from("bills").insert({ ...payment });
+      const response = await supabase.from("bills").insert({
+        ...payment,
+        period: PaymentService.periodFromPayment(payment),
+      });
       if (response.error) throw response.error;
       return response;
     } catch (error) {

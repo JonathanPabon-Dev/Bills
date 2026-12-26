@@ -217,6 +217,118 @@ describe("PaymentService · errores de red y conexión", () => {
   });
 });
 
+describe("PaymentService · unicidad de facturas por mes", () => {
+  it("createPayment deriva el período del vencimiento si el registro no lo trae", async () => {
+    const insert = vi.fn().mockResolvedValue({ status: 201, error: null });
+    supabase.from.mockReturnValue({ insert });
+
+    await PaymentService.createPayment({
+      billName: "Luz",
+      amount: 100,
+      paymentDeadline: "2026-12-09",
+    });
+
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({ period: "2026-12" }),
+    );
+  });
+
+  it("createPayment respeta el período explícito del registro", async () => {
+    const insert = vi.fn().mockResolvedValue({ status: 201, error: null });
+    supabase.from.mockReturnValue({ insert });
+
+    await PaymentService.createPayment({
+      billName: "Luz",
+      paymentDeadline: "2026-12-09",
+      period: "2026-11",
+    });
+
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({ period: "2026-11" }),
+    );
+  });
+
+  it("findDuplicatePayment compara el nombre sin distinguir mayúsculas dentro del período", async () => {
+    const eq = vi.fn().mockResolvedValue({
+      data: [
+        { id: "1", billName: "Agua", paymentDeadline: "2026-12-09" },
+        { id: "2", billName: "ARRIENDO", paymentDeadline: "2026-12-20" },
+      ],
+      error: null,
+    });
+    supabase.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq }),
+    });
+
+    const duplicate = await PaymentService.findDuplicatePayment({
+      billName: "arriendo",
+      paymentDeadline: "2026-12-05",
+    });
+    expect(duplicate?.id).toBe("2");
+    expect(eq).toHaveBeenCalledWith("period", "2026-12");
+  });
+
+  it("findDuplicatePayment devuelve null cuando no hay coincidencia en el período", async () => {
+    const eq = vi.fn().mockResolvedValue({
+      data: [{ id: "1", billName: "Agua", paymentDeadline: "2026-12-09" }],
+      error: null,
+    });
+    supabase.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq }),
+    });
+
+    await expect(
+      PaymentService.findDuplicatePayment({
+        billName: "Luz",
+        paymentDeadline: "2026-12-05",
+      }),
+    ).resolves.toBeNull();
+  });
+
+  it("findDuplicatePayment ignora el propio registro al editar", async () => {
+    const eq = vi.fn().mockResolvedValue({
+      data: [{ id: "2", billName: "Agua", paymentDeadline: "2026-12-09" }],
+      error: null,
+    });
+    supabase.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq }),
+    });
+
+    await expect(
+      PaymentService.findDuplicatePayment({
+        id: "2",
+        billName: "AGUA",
+        paymentDeadline: "2026-12-09",
+      }),
+    ).resolves.toBeNull();
+  });
+
+  it("findDuplicatePayment no consulta si falta el nombre o el período", async () => {
+    supabase.from.mockClear();
+
+    await expect(
+      PaymentService.findDuplicatePayment({ billName: "Agua" }),
+    ).resolves.toBeNull();
+    await expect(
+      PaymentService.findDuplicatePayment({ paymentDeadline: "2026-12-09" }),
+    ).resolves.toBeNull();
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it("createGeneratedPayments inserta ignorando duplicados del índice único", async () => {
+    const upsert = vi.fn().mockResolvedValue({ status: 201, error: null });
+    supabase.from.mockReturnValue({ upsert });
+    const payments = [{ billName: "Agua", period: "2026-12" }];
+
+    await PaymentService.createGeneratedPayments(payments);
+
+    expect(upsert).toHaveBeenCalledWith(payments, {
+      ignoreDuplicates: true,
+      onConflict: "userId,period,billName",
+    });
+  });
+});
+
 describe("PaymentService · getPayments con filtro de estado", () => {
   beforeEach(() => {
     vi.clearAllMocks();

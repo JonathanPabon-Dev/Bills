@@ -16,6 +16,7 @@ import { toast } from "react-toastify";
 import {
   addIsoDays,
   currentMonthKey,
+  formatDate,
   formatMoney,
   initialFilters,
   isoToday,
@@ -145,6 +146,30 @@ const PaymentContainer = () => {
       ? t("errors.update")
       : t("errors.create");
     try {
+      const duplicate = await PaymentService.findDuplicatePayment(payment);
+      if (duplicate) {
+        if (paymentData) {
+          toast.error(t("toast.duplicateExists"));
+          return;
+        }
+        const result = await Swal.fire({
+          icon: "warning",
+          title: t("confirm.duplicateTitle"),
+          text: t("confirm.duplicateText", {
+            name: duplicate.billName,
+            month: formatDate(duplicate.paymentDeadline, locale),
+          }),
+          showCancelButton: true,
+          confirmButtonText: t("confirm.editExisting"),
+          cancelButtonText: t("confirm.backToForm"),
+        });
+        if (result.isConfirmed) {
+          // Switch the open form to edit the existing record instead of
+          // creating a duplicate for the month.
+          setPaymentData(duplicate);
+        }
+        return;
+      }
       if (paymentData) {
         const response = await PaymentService.updatePayment(payment);
         if (!response || response.status !== 204) {
