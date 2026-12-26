@@ -90,6 +90,23 @@ describe("PaymentForm", () => {
     expect(nameInput).toBeRequired();
   });
 
+  it("guarda el nombre real en billName cuando se crea un pago con Otro", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderForm({ onSubmit });
+
+    await pickBill(user, "Otro");
+    await user.type(screen.getByLabelText("Nombre de la factura"), "Gas 2027");
+    await user.type(screen.getByLabelText("Monto"), "150000");
+    await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const submitted = onSubmit.mock.calls[0][0];
+    expect(submitted.billName).toBe("Gas 2027");
+    expect(submitted.description).toBe("Gas 2027");
+  });
+
   it("mantiene todos los campos y botones del mismo tamaño", () => {
     renderForm();
 

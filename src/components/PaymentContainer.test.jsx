@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
     createPayment: vi.fn(),
     updatePayment: vi.fn(),
     deletePayment: vi.fn(),
+    findDuplicatePayment: vi.fn(),
   },
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   swal: { fire: vi.fn(() => Promise.resolve({ isConfirmed: false })) },
@@ -75,6 +76,7 @@ beforeEach(() => {
   });
   mocks.paymentService.createPayment.mockResolvedValue({ status: 201 });
   mocks.paymentService.updatePayment.mockResolvedValue({ status: 204 });
+  mocks.paymentService.findDuplicatePayment.mockResolvedValue(null);
 });
 
 describe("PaymentContainer", () => {
@@ -1066,6 +1068,96 @@ describe("PaymentContainer", () => {
     expect(mocks.toast.success).toHaveBeenCalledWith("Registro creado");
     const paymentsCalls = mocks.paymentService.getPayments.mock.calls.length;
     expect(paymentsCalls).toBeGreaterThan(1);
+  });
+
+  it("pide confirmación al crear una factura repetida en el mes y cambia a editar la existente", async () => {
+    const user = userEvent.setup();
+    mocks.paymentService.findDuplicatePayment.mockResolvedValueOnce({
+      id: "dup",
+      billName: "Luz",
+      amount: 100000,
+      paymentDeadline: "2027-01-09",
+      period: "2027-01",
+    });
+    mocks.swal.fire.mockResolvedValueOnce({ isConfirmed: true });
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Agregar pago" }));
+    await user.click(screen.getByRole("button", { name: /Factura/ }));
+    await user.click(screen.getByRole("option", { name: "Luz" }));
+    await user.type(screen.getByLabelText("Monto"), "150000");
+    await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(mocks.swal.fire).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Factura duplicada en el mes",
+        }),
+      ),
+    );
+    expect(mocks.paymentService.createPayment).not.toHaveBeenCalled();
+
+    // Al confirmar, el formulario queda en modo edición con la factura existente.
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() =>
+      expect(mocks.paymentService.updatePayment).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "dup", billName: "Luz" }),
+      ),
+    );
+    expect(mocks.paymentService.createPayment).not.toHaveBeenCalled();
+  });
+
+  it("no crea la factura si el usuario cancela el aviso de duplicado", async () => {
+    const user = userEvent.setup();
+    mocks.paymentService.findDuplicatePayment.mockResolvedValueOnce({
+      id: "dup",
+      billName: "Luz",
+      paymentDeadline: "2027-01-09",
+      period: "2027-01",
+    });
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+
+    await user.click(screen.getByRole("button", { name: "Agregar pago" }));
+    await user.click(screen.getByRole("button", { name: /Factura/ }));
+    await user.click(screen.getByRole("option", { name: "Luz" }));
+    await user.type(screen.getByLabelText("Monto"), "150000");
+    await user.type(screen.getByLabelText("Vencimiento"), "2027-01-28");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(mocks.swal.fire).toHaveBeenCalledWith(
+        expect.objectContaining({
+          cancelButtonText: "Volver al formulario",
+        }),
+      ),
+    );
+    expect(mocks.paymentService.createPayment).not.toHaveBeenCalled();
+    expect(mocks.toast.success).not.toHaveBeenCalled();
+  });
+
+  it("bloquea la edición que generaría un duplicado en el mismo mes", async () => {
+    const user = userEvent.setup();
+    renderWithLanguage(<PaymentContainer />);
+    await screen.findByText(money(332000));
+    mocks.paymentService.findDuplicatePayment.mockResolvedValueOnce({
+      id: "a",
+      billName: "Agua",
+      paymentDeadline: "2099-01-09",
+      period: "2099-01",
+    });
+
+    // Edita la primera tarjeta vía su menú y guarda sin cambiar nada.
+    await user.click(screen.getAllByRole("button", { name: "Acciones" })[0]);
+    await user.click(screen.getByRole("menuitem", { name: "Editar pago" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    expect(mocks.paymentService.updatePayment).not.toHaveBeenCalled();
+    expect(mocks.toast.error).toHaveBeenCalledWith(
+      "Ya existe una factura con ese nombre en el mismo mes",
+    );
   });
 
   it("muestra el error traducido si crear falla por red y no recarga", async () => {

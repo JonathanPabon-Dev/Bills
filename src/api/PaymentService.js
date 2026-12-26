@@ -198,11 +198,63 @@ const PaymentService = {
       if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
-      const response = await supabase.from("bills").insert(payments);
+      // ignoreDuplicates: when a manual bill with the same name already exists
+      // in the period, the manual record wins and the template insert is
+      // skipped (backed by the bills_user_period_name_unique index).
+      const response = await supabase.from("bills").upsert(payments, {
+        ignoreDuplicates: true,
+        onConflict: "user_id,period,billName",
+      });
       if (response.error) throw response.error;
       return response;
     } catch (error) {
       console.error("Error creating generated payments:", error);
+      throw error;
+    }
+  },
+
+  // Whether a record was created by hand or from a template, every bill gets a
+  // period (YYYY-MM from its deadline) so the month uniqueness rule applies.
+  periodFromPayment: (payment = {}) => {
+    if (payment.period) return String(payment.period).slice(0, 7);
+    if (!payment.paymentDeadline) return null;
+    return String(payment.paymentDeadline).slice(0, 7);
+  },
+
+  // "Otro" records keep their real name in the description (legacy rows and
+  // the fallback name when the description is empty), so uniqueness must
+  // compare the effective name, not the stored placeholder.
+  effectivePaymentName: (row = {}) => {
+    const name = String(row.billName || "").trim();
+    if (name.toLowerCase() !== "otro") return name;
+    const description = String(row.description || "").trim();
+    return description || name;
+  },
+
+  findDuplicatePayment: async (payment = {}) => {
+    const period = PaymentService.periodFromPayment(payment);
+    const name = PaymentService.effectivePaymentName(payment)
+      .trim()
+      .toLowerCase();
+    if (!period || !name) return null;
+    try {
+      const { data, error } = await supabase
+        .from("bills")
+        .select("id,billName,description,paymentDeadline")
+        .eq("period", period);
+      if (error) throw error;
+      const duplicate = (data || []).find(
+        (row) =>
+          row.id !== payment.id &&
+          PaymentService.effectivePaymentName(row).trim().toLowerCase() === name,
+      );
+      if (!duplicate) return null;
+      return {
+        ...duplicate,
+        effectiveName: PaymentService.effectivePaymentName(duplicate),
+      };
+    } catch (error) {
+      console.error("Error finding duplicate payment:", error);
       throw error;
     }
   },
@@ -212,7 +264,10 @@ const PaymentService = {
       if (!(await validateConnection())) {
         throw new Error("Connection error!");
       }
-      const response = await supabase.from("bills").insert({ ...payment });
+      const response = await supabase.from("bills").insert({
+        ...payment,
+        period: PaymentService.periodFromPayment(payment),
+      });
       if (response.error) throw response.error;
       return response;
     } catch (error) {
