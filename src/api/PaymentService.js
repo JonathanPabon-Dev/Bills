@@ -203,7 +203,7 @@ const PaymentService = {
       // skipped (backed by the bills_user_period_name_unique index).
       const response = await supabase.from("bills").upsert(payments, {
         ignoreDuplicates: true,
-        onConflict: "userId,period,billName",
+        onConflict: "user_id,period,billName",
       });
       if (response.error) throw response.error;
       return response;

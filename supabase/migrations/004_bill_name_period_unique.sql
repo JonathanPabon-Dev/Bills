@@ -39,4 +39,4 @@ update public.bills
 -- index's WHERE (PostgREST can't repeat it), so the upsert needs this target;
 -- NULLS DISTINCT keeps rows without period conflict-free.
 drop index if exists bills_user_period_name_unique;
-create unique index if not exists bills_user_period_name_unique on public.bills ("userId", "period", "billName");
+create unique index if not exists bills_user_period_name_unique on public.bills ("user_id", "period", "billName");

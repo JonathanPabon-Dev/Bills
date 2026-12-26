@@ -370,7 +370,7 @@ describe("PaymentService · unicidad de facturas por mes", () => {
 
     expect(upsert).toHaveBeenCalledWith(payments, {
       ignoreDuplicates: true,
-      onConflict: "userId,period,billName",
+      onConflict: "user_id,period,billName",
     });
   });
 });
