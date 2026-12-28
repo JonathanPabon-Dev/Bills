@@ -3,7 +3,7 @@
   "short_name": "Bills",
   "description": "Gestor personal de facturas y pagos",
   "lang": "es",
-  "start_url": "./",
+  "start_url": "./dashboard",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#0f172a",

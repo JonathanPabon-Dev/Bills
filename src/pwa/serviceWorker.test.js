@@ -74,7 +74,7 @@ describe("PWA install assets", () => {
 
     expect(manifest.name).toBe("Bills");
     expect(manifest.short_name).toBe("Bills");
-    expect(manifest.start_url).toBe("./");
+    expect(manifest.start_url).toBe("./dashboard");
     expect(manifest.scope).toBe("./");
     expect(manifest.display).toBe("standalone");
     expect(manifest.theme_color).toBeTruthy();
