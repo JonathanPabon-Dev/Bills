@@ -8,6 +8,8 @@ import { LanguageProvider } from "../context/LanguageContext";
 const mocks = vi.hoisted(() => ({
   signOut: vi.fn(),
   toast: { error: vi.fn(), success: vi.fn() },
+  subscribeToPush: vi.fn().mockResolvedValue("subscribed"),
+  unsubscribeFromPush: vi.fn().mockResolvedValue("unsubscribed"),
 }));
 
 vi.mock("../hooks/useAuth", () => ({
@@ -17,6 +19,10 @@ vi.mock("../hooks/useAuth", () => ({
   }),
 }));
 vi.mock("react-toastify", () => ({ toast: mocks.toast }));
+vi.mock("../pwa/push", () => ({
+  subscribeToPush: mocks.subscribeToPush,
+  unsubscribeFromPush: mocks.unsubscribeFromPush,
+}));
 
 const originalNotification = Object.getOwnPropertyDescriptor(
   window,
@@ -249,6 +255,29 @@ describe("Header · recordatorios", () => {
     expect(bell).toHaveAttribute("aria-pressed", "false");
     expect(bell).toHaveAccessibleName("Activar recordatorios de vencimiento");
     expect(localStorage.getItem("bills-notifications")).toBe("off");
+  });
+
+  it("suscribe y desuscribe el push del servidor junto con la campana", async () => {
+    const user = userEvent.setup();
+    const FakeNotification = vi.fn();
+    FakeNotification.permission = "default";
+    FakeNotification.requestPermission = vi
+      .fn()
+      .mockResolvedValue("granted");
+    setNotification(FakeNotification);
+    renderHeader();
+
+    const bell = screen.getByRole("button", {
+      name: "Activar recordatorios de vencimiento",
+    });
+    await user.click(bell);
+
+    await waitFor(() =>
+      expect(mocks.subscribeToPush).toHaveBeenCalledWith({ lang: "es" }),
+    );
+
+    await user.click(bell);
+    expect(mocks.unsubscribeFromPush).toHaveBeenCalledTimes(1);
   });
 
   it("deja los recordatorios apagados si el permiso se deniega", async () => {

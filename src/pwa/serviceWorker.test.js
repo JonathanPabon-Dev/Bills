@@ -17,6 +17,12 @@ function pngSize(file) {
 function loadServiceWorker() {
   const listeners = {};
   const stores = new Map();
+  const showNotification = vi.fn().mockResolvedValue(undefined);
+  const claim = vi.fn().mockResolvedValue(undefined);
+  const focus = vi.fn().mockResolvedValue(undefined);
+  const openWindow = vi.fn().mockResolvedValue(undefined);
+  let matchAllResult = [];
+  const matchAll = vi.fn().mockImplementation(async () => matchAllResult);
   const caches = {
     open: async (name) => {
       if (!stores.has(name)) stores.set(name, new Map());
@@ -32,24 +38,39 @@ function loadServiceWorker() {
     delete: async (name) => stores.delete(name),
   };
   const fetch = vi.fn();
-  const context = vm.createContext({
-    self: {
-      location: { origin: "https://example.test" },
-      registration: { scope: "https://example.test/Bills/" },
-      clients: { claim: vi.fn().mockResolvedValue(undefined) },
-      skipWaiting: vi.fn(),
-      addEventListener: (type, handler) => {
-        listeners[type] = handler;
-      },
+  const self = {
+    location: { origin: "https://example.test" },
+    registration: { scope: "https://example.test/Bills/", showNotification },
+    clients: { claim, matchAll, openWindow },
+    skipWaiting: vi.fn(),
+    addEventListener: (type, handler) => {
+      listeners[type] = handler;
     },
+  };
+  const context = vm.createContext({
+    self,
     caches,
     URL,
+    JSON,
     fetch,
     Promise,
     Set,
   });
   vm.runInContext(readFileSync(`${publicDir}/sw.js`, "utf8"), context);
-  return { listeners, fetch, stores, context };
+  return {
+    listeners,
+    fetch,
+    stores,
+    context,
+    showNotification,
+    claim,
+    focus,
+    openWindow,
+    setClients: (clients) => {
+      matchAllResult = clients;
+      matchAll.mockResolvedValue(clients);
+    },
+  };
 }
 
 function fetchEvent(url, method = "GET") {
@@ -154,5 +175,88 @@ describe("PWA install assets", () => {
 
     expect([...stores.keys()]).toEqual(["other-app-cache"]);
     expect(context.self.clients.claim).toHaveBeenCalled();
+  });
+});
+
+describe("PWA push handlers", () => {
+  function pushEvent(payload) {
+    let waited;
+    const event = {
+      data: payload === undefined ? null : { json: () => payload },
+      waitUntil: (promise) => {
+        waited = promise;
+      },
+    };
+    return { event, done: () => Promise.resolve(waited) };
+  }
+
+  it("muestra la notificación del push con el payload del servidor", async () => {
+    const { listeners, showNotification } = loadServiceWorker();
+    const { event, done } = pushEvent({
+      title: "Recordatorio de vencimientos",
+      body: "Luz — hoy\nAgua — mañana",
+      url: "dashboard/",
+    });
+
+    listeners.push(event);
+    await done();
+
+    expect(showNotification).toHaveBeenCalledWith(
+      "Recordatorio de vencimientos",
+      {
+        body: "Luz — hoy\nAgua — mañana",
+        tag: "bills-due-reminders",
+        data: { url: "dashboard/" },
+      },
+    );
+  });
+
+  it("usa valores por defecto si el payload del push es inválido o vacío", async () => {
+    const { listeners, showNotification } = loadServiceWorker();
+    const broken = { event: { data: { json: () => { throw new Error("bad json"); } }, waitUntil: () => {} } };
+    listeners.push(broken.event);
+    const { event, done } = pushEvent(undefined);
+    listeners.push(event);
+    await done();
+
+    expect(showNotification).toHaveBeenCalledWith("Bills", {
+      body: "",
+      tag: "bills-due-reminders",
+      data: { url: "dashboard/" },
+    });
+  });
+
+  it("notificationclick enfoca una ventana abierta de la app", async () => {
+    const { listeners, focus, openWindow, setClients } = loadServiceWorker();
+    setClients([{ url: "https://example.test/Bills/dashboard", focus }]);
+
+    let clicked;
+    listeners.notificationclick({
+      notification: { close: vi.fn(), data: { url: "dashboard/" } },
+      waitUntil: (promise) => {
+        clicked = promise;
+      },
+    });
+    await clicked;
+
+    expect(focus).toHaveBeenCalled();
+    expect(openWindow).not.toHaveBeenCalled();
+  });
+
+  it("notificationclick abre /dashboard si no hay ventana de la app", async () => {
+    const { listeners, focus, openWindow, setClients } = loadServiceWorker();
+    setClients([{ url: "https://other.test/page", focus }]);
+
+    let clicked;
+    listeners.notificationclick({
+      notification: { close: vi.fn(), data: undefined },
+      waitUntil: (promise) => {
+        clicked = promise;
+      },
+    });
+    await clicked;
+
+    expect(openWindow).toHaveBeenCalledWith("https://example.test/Bills/dashboard");
+    expect(focus).not.toHaveBeenCalled();
   });
 });

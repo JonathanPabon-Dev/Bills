@@ -19,6 +19,7 @@ import {
   requestNotificationPermission,
   setNotificationsPreference,
 } from "../pwa/notifications";
+import { subscribeToPush, unsubscribeFromPush } from "../pwa/push";
 
 const menuItemClass =
   "flex w-full items-center px-3 py-2.5 text-left text-sm hover:bg-muted";
@@ -81,10 +82,18 @@ const Header = () => {
     if (notificationsOn) {
       setNotificationsPreference(false);
       setNotificationsOn(false);
+      // Local notifications off; drop the server-side push subscription too
+      // (fire-and-forget: the fallback already succeeded).
+      unsubscribeFromPush();
       return;
     }
     const permission = await requestNotificationPermission();
-    if (permission === "granted") setNotificationsOn(true);
+    if (permission === "granted") {
+      setNotificationsOn(true);
+      // Keep the local fallback working and add the server-side push so the
+      // reminder reaches the user even when the app is closed (Stage 6).
+      subscribeToPush({ lang });
+    }
   };
 
   return (
