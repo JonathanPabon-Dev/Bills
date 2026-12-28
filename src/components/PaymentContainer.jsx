@@ -128,7 +128,7 @@ const PaymentContainer = () => {
     totalPages: 1,
   });
   const [toggleForm, setToggleForm] = useState(false);
-  const [filters, setFilters] = useState(initialFilters);
+  const [filters, setFilters] = useState(initialFilters());
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -279,7 +279,7 @@ const PaymentContainer = () => {
   };
 
   const handleClearFilters = () => {
-    setFilters(initialFilters);
+    setFilters(initialFilters());
     setStatusFilter("");
     // Reset to first page when clearing filters
     setPagination((prev) => ({ ...prev, page: 1 }));
@@ -401,9 +401,9 @@ const PaymentContainer = () => {
   }, []);
 
   const hasActiveFilters =
-    filters.billName !== initialFilters.billName ||
-    filters.deadlineSince !== initialFilters.deadlineSince ||
-    filters.deadlineUntil !== initialFilters.deadlineUntil ||
+    filters.billName !== initialFilters().billName ||
+    filters.deadlineSince !== initialFilters().deadlineSince ||
+    filters.deadlineUntil !== initialFilters().deadlineUntil ||
     statusFilter !== "";
 
   const periodLabel = useMemo(() => {
