@@ -16,8 +16,10 @@ Notificaciones push reales server-side: un job diario (Supabase Edge Function + 
 - T3 · S4 · SW · `public/sw.js`: handlers `push` y `notificationclick` + tests vm
 - T4 · S2 · frontend · `src/api/PushService.js` (guardar/borrar suscripción) + `src/pwa/push.js` (`pushSupported`, subscribe/unsubscribe con VAPID `VITE_VAPID_PUBLIC_KEY`, base64url→Uint8Array) + tests
 - T5 · S3 · frontend · campana del `Header`: activar → permiso + suscripción push (si soportado); desactivar → unsubscribe + borrado + tests
-- T6 · S2 · infra/docs · claves VAPID generadas + instrucciones de secretos y deploy de la función; `docs/PENDING.md`/README; verificación completa (tests/lint/build) y en vivo
+- T6 · S2 · infra/docs · claves VAPID generadas + instrucciones de secretos y deploy de la función; `docs/PENDING.md`/README; verificación completa (tests/lint/build) y en vivo — commit: ab36442
 
 ## Log
 
 - **L1** — «web push con app cerrada funciona» (usuario constató la notificación local; tras explicación local-vs-server aprobó: «Implementar la Etapa 6»).
+- **E1** (implementación + revisión nativa, commit ab36442) — T1-T5 completos: migraciones 005/006, Edge Function, sw.js, PushService/pwa-push, campana. Suite 22 archivos / 227 pruebas en verde, lint y build limpios. Revisión nativa tier high (lineage review-9fa21bc9c3ad00f6, 3 lentes + refuter + validador): refuter detectó 2 CRITICAL reales (la función sin verificación de autorización y cron.unschedule abortando en instalación fresca) corregidos en el propio commit y validados. Hallazgos informativos no bloqueantes anotados en docs/PENDING.md para seguimiento.
+- **E2** (pendiente del usuario) — aplicar migraciones, configurar las credenciales VAPID donde corresponde, deploy de la función y prueba real de push. Detalle en docs/PENDING.md.
