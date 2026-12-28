@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PaymentContainer from "./PaymentContainer";
+import { currentMonthKey, monthRange } from "../utils/utils";
 import { renderWithLanguage } from "../test/render";
 
 const mocks = vi.hoisted(() => ({
@@ -941,8 +942,7 @@ describe("PaymentContainer", () => {
     await waitFor(() => {
       const lastCall = mocks.paymentService.getPayments.mock.calls.at(-1);
       expect(lastCall[0]).toEqual({
-        deadlineSince: expect.any(String),
-        deadlineUntil: "",
+        ...monthRange(currentMonthKey()),
         billName: "",
       });
     });

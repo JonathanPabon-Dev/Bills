@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addIsoDays,
-  defaultDate,
   dueDateForPeriod,
   generationPeriodFor,
   formatDate,
   formatMoney,
   formatPaymentDate,
+  initialFilters,
   isoToday,
   monthKeyFromFilters,
   monthRange,
@@ -27,8 +27,9 @@ describe("utils · fechas", () => {
     vi.useRealTimers();
   });
 
-  it("defaultDate devuelve el día 1 del mes actual", () => {
-    expect(defaultDate()).toBe("2027-01-01");
+  it("initialFilters cubre exactamente el mes calendario actual (rango cerrado)", () => {
+    expect(initialFilters().deadlineSince).toBe("2027-01-01");
+    expect(initialFilters().deadlineUntil).toBe("2027-01-31");
   });
 
   it("isoToday devuelve la fecha local en YYYY-MM-DD", () => {

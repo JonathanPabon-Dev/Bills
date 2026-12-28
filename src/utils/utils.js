@@ -192,13 +192,6 @@ export const statusStyles = {
   },
 };
 
-export const defaultDate = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  return `${year}-${month}-${"01"}`;
-};
-
 export const monthRange = (monthKey) => {
   const match = /^(\d{4})-(\d{2})$/.exec(monthKey || "");
   if (!match) return null;
@@ -230,8 +223,10 @@ export const monthKeyFromFilters = (filters = {}) => {
   return monthRange(key).deadlineUntil === filters.deadlineUntil ? key : null;
 };
 
-export const initialFilters = {
-  deadlineSince: defaultDate(),
-  deadlineUntil: "",
+// Closed calendar month: the default view (and clearing filters) must only
+// show bills whose deadline falls inside the current month, never an
+// open-ended range that leaks future months into the current one.
+export const initialFilters = () => ({
+  ...monthRange(currentMonthKey()),
   billName: "",
-};
+});
