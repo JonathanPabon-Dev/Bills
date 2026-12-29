@@ -20,12 +20,23 @@ Actualizado: 2026-12-21. Base: `main` en `e9dd28d` (PR #20 mergeado; deploy en G
 
 ## Pendientes
 
-### 1. Funcional — Etapa 6: Web Push con la app cerrada (anotada a pedido)
-Objetivo: notificación de vencimientos aunque la app no esté abierta. Diseño profesional recomendado:
-- Tablas `push_subscriptions` (`userId`, `endpoint`, `p256dh`, `auth`, `createdAt`, `userAgent`, unique endpoint, RLS por `auth.uid()`) y `notification_log` (`userId`, `billId`, día, canal, estado) con migración nueva.
-- Supabase Edge Function + `pg_cron`: selección de facturas impagas que vencen hoy/mañana/en 2 días (misma regla que `reminderBuckets`), envío consolidado diario con `web-push` y secretos VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), dedupe en servidor por (userId, billId, día, canal), poda de suscripciones 404/410, logs/observabilidad.
-- Service worker (`public/sw.js`): listeners `push` y `notificationclick`; frontend: campana conectada a `pushManager.subscribe`/`unsubscribe`, estados soportado/bloqueado, mantener fallback local actual. Zona horaria por usuario para “hoy/mañana” y hora del cron.
-- iOS requiere PWA instalada (16.4+); evaluar canal email de respaldo (Resend/Supabase) para usuarios sin push.
+### 1. Funcional — Etapa 6: Web Push con la app cerrada (implementada en `feat/web-push`, pendiente de PPRM y de activación)
+Estado del código (rama `feat/web-push`):
+- Migración `005_push_subscriptions.sql` — tablas `push_subscriptions` (`userId` camelCase, endpoint único, timezone, lang, RLS por usuario) y `notification_log` (dedupe único por `userId`+`billId`+`day`+`channel`; escrituras solo del service role, lectura propia del usuario).
+- Migración `006_push_cron.sql` — extensiones `pg_cron`/`pg_net` y schedule diario 13:00 UTC (08:00 UTC-3) que llama a la Edge Function; se salta solo si faltan los secrets de vault (`project_url`, `service_role_key`).
+- Edge Function `supabase/functions/send-due-reminders/` — Deno + `npm:web-push`: impagas con vencimiento en `[hoy..hoy+2]` en la zona horaria del suscriptor (misma regla que `reminderBuckets`, excluye pagadas), dedupe por `notification_log`, un push consolidado con textos es/en server-side, poda de suscripciones 404/410, secrets `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT`.
+- `public/sw.js` — handlers `push` (notificación con título/cuerpo del payload, tag `bills-due-reminders`) y `notificationclick` (enfoca la ventana abierta o abre `<scope>dashboard`, deep link vía 404.html).
+- `src/api/PushService.js` + `src/pwa/push.js` — upsert por endpoint único y borrado; `subscribeToPush`/`unsubscribeFromPush` con clave VAPID de `VITE_VAPID_PUBLIC_KEY` (base64url→Uint8Array), estados `subscribed/denied/unsupported/error`.
+- Campana del header — al activar: permiso + suscripción push (si soportado, fire-and-forget); al desactivar: `unsubscribe` + borrado. El fallback local queda intacto.
+- `deploy.yml` — inyecta `VITE_VAPID_PUBLIC_KEY` desde secrets del repo al build.
+
+**Pasos de activación que faltan (usuario):**
+1. Claves VAPID ya generadas — ver mensaje de entrega; la pública va en: local `.env.local` (`VITE_VAPID_PUBLIC_KEY`), secret del repo `VITE_VAPID_PUBLIC_KEY`, y secret de Supabase.
+2. `supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:...`
+3. Deploy de la función: `supabase functions deploy send-due-reminders`
+4. Aplicar migración `005` y luego `006` (tras crear los secrets de vault `project_url` y `service_role_key` que indica el propio script).
+5. Probar: activar la campana → verificar fila en `push_subscriptions`; `curl` a la función con el service key → notificación y filas en `notification_log`.
+- iOS requiere PWA instalada (16.4+); canal email de respaldo opcional (no comprometido).
 
 ### 2. Calidad / hallazgos informativos de revisiones (no bloqueantes)
 - **RPC `get_bills_page`:** dejar un contrato único de respuesta (eliminar la normalización array/objeto en `PaymentService`), compartir la regla canónica de estado cliente/servidor (`pending` incluye parciales) y agregar una prueba ejecutable del SQL/RPC (hoy solo se mockea).
@@ -43,3 +54,4 @@ Objetivo: notificación de vencimientos aunque la app no esté abierta. Diseño 
 - Datos: `supabase/migrations/001_admin_lists_and_templates.sql`, `002_template_generation.sql`, `003_bills_status_filter.sql`.
 - Comandos: `npm test`, `npm run lint`, `npm run build` (Node >= 22).
 - Memoria Engram: resumen de sesión `id: 5`; tema `bills/improvement-stages` (`id: 4`).
+- **Seguimiento de la revisión nativa de Etapa 6 (informativos, no bloqueantes):** (1) dedupe por usuario sin distinguir suscripción — con varios dispositivos solo uno recibe el recordatorio del día (R3-001/R4-001, refutados como CRITICAL); (2) el insert en `notification_log` no inspecciona errores — fallos ocultos y posible reenvío el mismo día (R3-002/R4-004); (3) `web-push` sin opción TTL — TTL 0 por defecto descarta el mensaje si el dispositivo está offline al cron (R4-003); (4) el handler `push` del SW no cubre payload JSON `null` (R3-003); (5) la campana suscribe fire-and-forget sin avisar al usuario si el push falló (R4-005); (6) si `unsubscribe()` falla, la suscripción queda viva en el servidor (R4-006).

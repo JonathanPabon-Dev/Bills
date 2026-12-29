@@ -43,3 +43,43 @@ self.addEventListener("fetch", (event) => {
     ),
   );
 });
+
+// Stage 6: server-side due-reminder pushes (Edge Function + pg_cron) wake the
+// service worker even when the app is closed and surface the notification.
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = {};
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title || "Bills", {
+      body: payload.body || "",
+      tag: "bills-due-reminders",
+      data: { url: payload.url || "dashboard/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const relative =
+    (event.notification.data && event.notification.data.url) || "dashboard/";
+  const target = new URL(
+    relative.replace(/\/+$/, "") || "dashboard/",
+    self.registration.scope,
+  ).href;
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if (client.url.startsWith(self.registration.scope) && client.focus) {
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(target);
+      }),
+  );
+});

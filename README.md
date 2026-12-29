@@ -20,7 +20,8 @@ Gestor personal de facturas y pagos. Registrás cada factura con su vencimiento,
 - **Cuenta:** registro e inicio de sesión con Supabase Auth; recuperación de contraseña por correo; rutas privadas protegidas.
 - **Preferencias:** español/inglés y tema claro/oscuro mediante switches dentro del menú de la cuenta; el menú permanece abierto al cambiarlos.
 - **Estados de UI:** esqueleto de carga, error con reintento y estados vacíos.
-- **Instalable (PWA):** manifest con íconos 192/512 y maskable, y service worker que registra `sw.js` bajo el base de la app; cachea los assets con hash de Vite para arranques más rápidos (los datos de Supabase siguen requiriendo conexión).
+- **Instalable (PWA):** manifest con íconos 192/512 y maskable, y service worker que registra `sw.js` bajo el base de la app; cachea los assets con hash de Vite para arranques más rápidos (los datos de Supabase siguen requiriendo conexión). `start_url` apunta a `/dashboard`.
+- **Web Push (Etapa 6):** la campana del panel suscribe al usuario a notificaciones push (`push_subscriptions`); un job diario (`pg_cron` → Edge Function `send-due-reminders`) envía un recordatorio consolidado de vencimientos (hoy/mañana/en 2 días, impagas, zona horaria por usuario) que despierta la app aunque esté cerrada. Requiere migraciones `005`/`006`, deploy de la función y secrets VAPID (ver `docs/PENDING.md`). La notificación local sigue como fallback.
 
 ## Stack
 
